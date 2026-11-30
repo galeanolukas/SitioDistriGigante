@@ -1,0 +1,96 @@
+{% extends 'panel/base.html' %}
+{% block title %}Oferta — Panel GIGANTE{% endblock %}
+
+{% block content %}
+<h1 class="seccion-titulo mb-1">
+    {% if oferta %}Editar oferta{% else %}Nueva oferta{% endif %}
+</h1>
+<p class="text-muted small mb-3">
+    <strong>{{ producto.nombre }}</strong>
+    {% if producto.marca %}— {{ producto.marca }}{% endif %}
+    — precio lista: ${{ producto.precio|floatformat:0 }}
+</p>
+
+<div class="panel-card">
+    <form method="post" class="row g-3">
+        {% csrf_token %}
+        <div class="col-md-4">
+            <label class="form-label">Tipo de oferta</label>
+            <select name="tipo_oferta" class="form-select oferta-tipo">
+                <option value="descuento" {% if oferta.tipo_oferta == 'descuento' %}selected{% endif %}>Descuento porcentual</option>
+                <option value="combinar" {% if oferta.tipo_oferta == 'combinar' %}selected{% endif %}>Combo con otro producto</option>
+                <option value="multiplicidad" {% if oferta.tipo_oferta == 'multiplicidad' %}selected{% endif %}>2x1, 3x2, etc.</option>
+            </select>
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label">Duración (días)</label>
+            <input type="number" name="duracion_dias" min="1"
+                   value="{{ oferta.duracion_dias|default:30 }}" class="form-control">
+        </div>
+        <div class="col-md-4 col-6">
+            <label class="form-label">Stock de oferta (0 = ilimitado)</label>
+            <input type="number" name="stock_oferta" min="0"
+                   value="{{ oferta.stock_oferta|default:0 }}" class="form-control">
+        </div>
+
+        <div class="col-md-4 campo-tipo" data-tipo="descuento">
+            <label class="form-label">Descuento %</label>
+            <input type="number" name="descuento" min="1" max="100"
+                   value="{{ oferta.descuento|default:'' }}" class="form-control" placeholder="Ej: 15">
+        </div>
+
+        <div class="col-md-6 campo-tipo" data-tipo="combinar">
+            <label class="form-label">Producto a combinar</label>
+            <select name="producto_combinar" class="form-select">
+                <option value="">— elegir producto —</option>
+                {% for pr in productos %}
+                <option value="{{ pr.id }}" {% if oferta.producto_combinar_id == pr.id %}selected{% endif %}>
+                    {{ pr.nombre|truncatechars:50 }} — ${{ pr.precio|floatformat:0 }}
+                </option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-md-3 campo-tipo" data-tipo="combinar">
+            <label class="form-label">Precio del combo $</label>
+            <input type="number" name="monto_combinar" step="0.01" min="0"
+                   value="{{ oferta.monto_combinar|default:'' }}" class="form-control">
+        </div>
+
+        <div class="col-md-4 campo-tipo" data-tipo="multiplicidad">
+            <label class="form-label">Multiplicidad</label>
+            <select name="tipo_multiplicidad" class="form-select">
+                <option value="">— elegir —</option>
+                {% for valor, label in tipos_multiplicidad %}
+                <option value="{{ valor }}" {% if oferta.tipo_multiplicidad == valor %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="col-12 d-flex gap-2">
+            <button type="submit" class="btn-cta">
+                <i class="bi bi-check-lg"></i> Guardar oferta
+            </button>
+            {% if request.GET.page %}
+            <a href="{% url 'panel_productos' %}?{{ request.GET.urlencode }}" class="btn btn-outline-secondary">Volver a productos</a>
+            {% else %}
+            <a href="{% url 'panel_ofertas' %}" class="btn btn-outline-secondary">Volver a ofertas</a>
+            {% endif %}
+        </div>
+    </form>
+</div>
+
+<script>
+(function () {
+    function refresh(sel) {
+        var form = sel.closest('form');
+        form.querySelectorAll('.campo-tipo').forEach(function (d) {
+            d.style.display = (d.dataset.tipo === sel.value) ? '' : 'none';
+        });
+    }
+    document.querySelectorAll('.oferta-tipo').forEach(function (sel) {
+        sel.addEventListener('change', function () { refresh(sel); });
+        refresh(sel);
+    });
+})();
+</script>
+{% endblock %}

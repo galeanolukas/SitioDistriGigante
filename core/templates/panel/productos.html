@@ -62,6 +62,11 @@
                         <a href="{% url 'panel_producto_editar' p.id %}?page={{ productos.number }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil"></i>
                         </a>
+                        <a href="{% url 'panel_oferta_producto' p.id %}?page={{ productos.number }}{% if q %}&q={{ q|urlencode }}{% endif %}"
+                           class="btn btn-sm {% if p.en_oferta %}btn-success{% else %}btn-outline-success{% endif %}"
+                           title="{% if p.en_oferta %}Editar oferta{% else %}Crear oferta{% endif %}">
+                            <i class="bi bi-tag"></i>
+                        </a>
                         <button form="del-{{ p.id }}" class="btn btn-sm btn-outline-danger"
                                 onclick="return confirm('¿Eliminar {{ p.nombre|truncatechars:30 }}?')">
                             <i class="bi bi-trash"></i>

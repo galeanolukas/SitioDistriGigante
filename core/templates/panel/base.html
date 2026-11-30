@@ -62,8 +62,11 @@
                 <a href="{% url 'panel_flyers' %}" class="cat-chip {% if request.resolver_match.url_name == 'panel_flyers' %}active{% endif %}">
                     <i class="bi bi-images"></i> Flyers
                 </a>
-                <a href="{% url 'panel_productos' %}" class="cat-chip {% if 'producto' in request.resolver_match.url_name %}active{% endif %}">
+                <a href="{% url 'panel_productos' %}" class="cat-chip {% if 'producto' in request.resolver_match.url_name and 'oferta' not in request.resolver_match.url_name %}active{% endif %}">
                     <i class="bi bi-box-seam"></i> Productos
+                </a>
+                <a href="{% url 'panel_ofertas' %}" class="cat-chip {% if 'oferta' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-tag"></i> Ofertas
                 </a>
                 <a href="{% url 'panel_cargar' %}" class="cat-chip {% if request.resolver_match.url_name == 'panel_cargar' %}active{% endif %}">
                     <i class="bi bi-file-earmark-excel"></i> Excel

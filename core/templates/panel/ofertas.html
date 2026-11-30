@@ -1,0 +1,196 @@
+{% extends 'panel/base.html' %}
+{% block title %}Ofertas — Panel GIGANTE{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="seccion-titulo mb-0">Ofertas / Promos</h1>
+</div>
+
+<div class="panel-card mb-3">
+    <form method="get" class="d-flex gap-2">
+        <input type="search" name="q" value="{{ q }}" class="form-control"
+               placeholder="Buscar producto sin oferta para promocionar...">
+        <button class="btn btn-dark px-4">Buscar</button>
+        {% if q %}<a href="{% url 'panel_ofertas' %}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+    </form>
+    {% if q %}
+        {% if candidatos %}
+        <div class="table-responsive mt-2">
+            <table class="table table-sm align-middle mb-0">
+                <tbody>
+                {% for p in candidatos %}
+                    <tr>
+                        <td>
+                            <strong>{{ p.nombre|truncatechars:50 }}</strong>
+                            {% if p.marca %}<br><small class="text-muted">{{ p.marca }}</small>{% endif %}
+                        </td>
+                        <td class="text-end text-muted">${{ p.precio|floatformat:0 }}</td>
+                        <td class="text-end">
+                            <a href="{% url 'panel_oferta_producto' p.id %}" class="btn btn-sm btn-success">
+                                <i class="bi bi-tag"></i> Crear oferta
+                            </a>
+                        </td>
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-muted small mb-0 mt-2">No hay productos sin oferta que coincidan con "{{ q }}".</p>
+        {% endif %}
+    {% endif %}
+</div>
+
+<div class="panel-card p-0 overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th>Producto</th>
+                    <th>Oferta</th>
+                    <th class="text-end">Precio oferta</th>
+                    <th class="d-none d-md-table-cell">Vigencia</th>
+                    <th class="d-none d-md-table-cell">Stock</th>
+                    <th>Estado</th>
+                    <th class="text-end">Acciones</th>
+                </tr>
+            </thead>
+            <tbody>
+            {% for o in ofertas %}
+                <tr class="{% if not o.activa %}table-secondary{% endif %}">
+                    <td>
+                        <strong>{{ o.producto.nombre|truncatechars:40 }}</strong>
+                        <br><small class="text-muted">lista: ${{ o.producto.precio|floatformat:0 }}</small>
+                    </td>
+                    <td>
+                        {% if o.tipo_oferta == 'descuento' %}
+                            <span class="badge text-bg-danger">-{{ o.descuento }}% OFF</span>
+                        {% elif o.tipo_oferta == 'combinar' %}
+                            <span class="badge text-bg-info">Combo</span>
+                            {% if o.producto_combinar %}
+                            <br><small class="text-muted">+ {{ o.producto_combinar.nombre|truncatechars:30 }}</small>
+                            {% endif %}
+                        {% else %}
+                            <span class="badge text-bg-primary">{{ o.tipo_multiplicidad }}</span>
+                        {% endif %}
+                    </td>
+                    <td class="text-end fw-bold">${{ o.precio_final|floatformat:0 }}</td>
+                    <td class="d-none d-md-table-cell">
+                        <small>{% if o.activa %}{{ o.dias_restantes }} días restantes{% else %}inactiva{% endif %}</small>
+                    </td>
+                    <td class="d-none d-md-table-cell">
+                        <small>{% if o.stock_oferta == 0 %}ilimitado{% else %}{{ o.stock_restante }} disp.{% endif %}</small>
+                    </td>
+                    <td>
+                        <form method="post" action="{% url 'panel_oferta_toggle' o.id %}">
+                            {% csrf_token %}
+                            {% if o.activa %}
+                            <button class="btn btn-sm btn-success" title="Desactivar">Activa</button>
+                            {% else %}
+                            <button class="btn btn-sm btn-outline-secondary" title="Activar">Inactiva</button>
+                            {% endif %}
+                        </form>
+                    </td>
+                    <td class="text-end text-nowrap">
+                        <button class="btn btn-sm btn-outline-primary" type="button"
+                                data-bs-toggle="collapse" data-bs-target="#oedit-{{ o.id }}">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button form="odel-{{ o.id }}" class="btn btn-sm btn-outline-danger"
+                                onclick="return confirm('¿Eliminar oferta de {{ o.producto.nombre|truncatechars:30 }}?')">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </td>
+                </tr>
+                <tr class="collapse" id="oedit-{{ o.id }}">
+                    <td colspan="7" class="bg-light p-0">
+                        <form method="post" action="{% url 'panel_oferta_producto' o.producto_id %}"
+                              class="row g-2 align-items-end p-3">
+                            {% csrf_token %}
+                            <div class="col-md-2 col-6">
+                                <label class="form-label small mb-1">Tipo</label>
+                                <select name="tipo_oferta" class="form-select form-select-sm oferta-tipo">
+                                    <option value="descuento" {% if o.tipo_oferta == 'descuento' %}selected{% endif %}>Descuento %</option>
+                                    <option value="combinar" {% if o.tipo_oferta == 'combinar' %}selected{% endif %}>Combo</option>
+                                    <option value="multiplicidad" {% if o.tipo_oferta == 'multiplicidad' %}selected{% endif %}>Multiplicidad</option>
+                                </select>
+                            </div>
+                            <div class="col-md-2 col-6 campo-tipo" data-tipo="descuento">
+                                <label class="form-label small mb-1">Descuento %</label>
+                                <input type="number" name="descuento" value="{{ o.descuento }}"
+                                       min="1" max="100" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-3 campo-tipo" data-tipo="combinar">
+                                <label class="form-label small mb-1">Producto combo</label>
+                                <select name="producto_combinar" class="form-select form-select-sm">
+                                    <option value="">—</option>
+                                    {% for pr in productos %}
+                                        {% if pr.id != o.producto_id %}
+                                        <option value="{{ pr.id }}" {% if o.producto_combinar_id == pr.id %}selected{% endif %}>
+                                            {{ pr.nombre|truncatechars:40 }}
+                                        </option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-2 col-6 campo-tipo" data-tipo="combinar">
+                                <label class="form-label small mb-1">Precio combo $</label>
+                                <input type="number" name="monto_combinar" value="{{ o.monto_combinar|floatformat:2 }}"
+                                       step="0.01" min="0" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-2 col-6 campo-tipo" data-tipo="multiplicidad">
+                                <label class="form-label small mb-1">Multiplicidad</label>
+                                <select name="tipo_multiplicidad" class="form-select form-select-sm">
+                                    <option value="">—</option>
+                                    {% for valor, label in tipos_multiplicidad %}
+                                    <option value="{{ valor }}" {% if o.tipo_multiplicidad == valor %}selected{% endif %}>{{ valor }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="col-md-1 col-6">
+                                <label class="form-label small mb-1">Días</label>
+                                <input type="number" name="duracion_dias" value="{{ o.duracion_dias }}"
+                                       min="1" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-1 col-6">
+                                <label class="form-label small mb-1">Stock</label>
+                                <input type="number" name="stock_oferta" value="{{ o.stock_oferta }}"
+                                       min="0" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-1 col-12">
+                                <button class="btn btn-sm btn-primary w-100">Guardar</button>
+                            </div>
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td colspan="7" class="text-center text-muted py-4">
+                    No hay ofertas cargadas. Buscá un producto arriba para crear la primera.
+                </td></tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% for o in ofertas %}
+<form id="odel-{{ o.id }}" method="post" action="{% url 'panel_oferta_borrar' o.id %}" class="d-none">
+    {% csrf_token %}
+</form>
+{% endfor %}
+
+<script>
+(function () {
+    function refresh(sel) {
+        var form = sel.closest('form');
+        form.querySelectorAll('.campo-tipo').forEach(function (d) {
+            d.style.display = (d.dataset.tipo === sel.value) ? '' : 'none';
+        });
+    }
+    document.querySelectorAll('.oferta-tipo').forEach(function (sel) {
+        sel.addEventListener('change', function () { refresh(sel); });
+        refresh(sel);
+    });
+})();
+</script>
+{% endblock %}

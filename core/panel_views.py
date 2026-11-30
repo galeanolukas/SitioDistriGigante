@@ -1,6 +1,7 @@
 import json
 import os
 import tempfile
+from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 
 from django.contrib import messages
@@ -17,7 +18,7 @@ from .forms import PanelProductForm, MercadoPagoCuentaForm
 from .importer import importar_lista_precios
 from .models import (Pedido, Product, MovimientoCaja, Category, Perfil,
                      DetallePedido, MercadoPagoCuenta, ConfiguracionTienda,
-                     Cliente, MainCategory)
+                     Cliente, MainCategory, Oferta)
 
 
 # ---------- Roles ----------
@@ -682,7 +683,8 @@ def productos(request):
         return redirect('panel')
 
     q = request.GET.get('q', '').strip()
-    qs = Product.objects.select_related('categoria').order_by('nombre')
+    qs = (Product.objects.select_related('categoria', 'en_oferta')
+          .order_by('nombre'))
     if q:
         qs = qs.filter(Q(nombre__icontains=q) | Q(marca__icontains=q)
                        | Q(numero__icontains=q))
@@ -733,6 +735,129 @@ def producto_borrar(request, product_id):
         producto.delete()
         messages.success(request, f"Producto '{producto.nombre}' eliminado.")
     return _redirect_productos(request)
+
+
+# ---------- Ofertas / Promos (solo admin) ----------
+
+@panel_access
+def ofertas(request):
+    """Gestión de ofertas: listado y buscador para crear una nueva"""
+    if not _solo_admin(request):
+        return redirect('panel')
+
+    Oferta.desactivar_ofertas_expiradas()
+
+    q = request.GET.get('q', '').strip()
+    candidatos = Product.objects.none()
+    if q:
+        candidatos = (Product.objects
+                      .filter(Q(nombre__icontains=q) | Q(marca__icontains=q)
+                              | Q(numero__icontains=q))
+                      .filter(en_oferta__isnull=True)
+                      .order_by('nombre')[:15])
+
+    context = {
+        'rol': request.rol,
+        'q': q,
+        'ofertas': (Oferta.objects
+                    .select_related('producto', 'producto_combinar')
+                    .order_by('-activa', '-fecha_creacion')),
+        'candidatos': candidatos,
+        'productos': Product.objects.order_by('nombre'),
+        'tipos_multiplicidad': Oferta.TIPO_MULTIPLICIDAD_CHOICES,
+    }
+    return render(request, 'panel/ofertas.html', context)
+
+
+@panel_access
+def oferta_form(request, product_id):
+    """Crear o editar la oferta de un producto (1 a 1)"""
+    if not _solo_admin(request):
+        return redirect('panel')
+
+    producto = get_object_or_404(Product, id=product_id)
+    oferta = Oferta.objects.filter(producto=producto).first()
+
+    if request.method == 'POST':
+        tipo = request.POST.get('tipo_oferta', 'descuento')
+        oferta = oferta or Oferta(producto=producto)
+        oferta.tipo_oferta = tipo
+        oferta.descuento = 0
+        oferta.monto_combinar = 0
+        oferta.producto_combinar = None
+        oferta.tipo_multiplicidad = None
+        error = None
+
+        try:
+            oferta.duracion_dias = max(1, int(request.POST.get('duracion_dias') or 30))
+            oferta.stock_oferta = max(0, int(request.POST.get('stock_oferta') or 0))
+        except ValueError:
+            error = "Duración y stock deben ser números válidos."
+
+        if not error and tipo == 'descuento':
+            try:
+                oferta.descuento = int(request.POST.get('descuento') or 0)
+            except ValueError:
+                oferta.descuento = 0
+            if not 1 <= oferta.descuento <= 100:
+                error = "El descuento debe ser entre 1 y 100."
+        elif not error and tipo == 'combinar':
+            oferta.producto_combinar = Product.objects.filter(
+                id=request.POST.get('producto_combinar')).first()
+            try:
+                oferta.monto_combinar = Decimal(request.POST.get('monto_combinar') or '0')
+            except InvalidOperation:
+                oferta.monto_combinar = 0
+            if not oferta.producto_combinar or oferta.monto_combinar <= 0:
+                error = "Elegí el producto a combinar y un monto mayor a 0."
+        elif not error and tipo == 'multiplicidad':
+            oferta.tipo_multiplicidad = request.POST.get('tipo_multiplicidad') or None
+            if not oferta.tipo_multiplicidad:
+                error = "Elegí el tipo de multiplicidad."
+
+        if error:
+            messages.error(request, error)
+        else:
+            oferta.save()
+            messages.success(request,
+                             f"Oferta de '{producto.nombre}' guardada.")
+            if request.GET.get('page'):
+                return _redirect_productos(request)
+            return redirect('panel_ofertas')
+
+    context = {
+        'rol': request.rol,
+        'producto': producto,
+        'oferta': oferta,
+        'productos': Product.objects.exclude(id=producto.id).order_by('nombre'),
+        'tipos_multiplicidad': Oferta.TIPO_MULTIPLICIDAD_CHOICES,
+    }
+    return render(request, 'panel/oferta_form.html', context)
+
+
+@panel_access
+@require_POST
+def oferta_toggle(request, oferta_id):
+    if not _solo_admin(request):
+        return redirect('panel')
+    oferta = get_object_or_404(Oferta, id=oferta_id)
+    oferta.activa = not oferta.activa
+    oferta.save()
+    estado = "activada" if oferta.activa else "desactivada"
+    messages.success(request, f"Oferta de '{oferta.producto.nombre}' {estado}.")
+    return redirect('panel_ofertas')
+
+
+@panel_access
+@require_POST
+def oferta_borrar(request, oferta_id):
+    if not _solo_admin(request):
+        return redirect('panel')
+    oferta = get_object_or_404(Oferta, id=oferta_id)
+    nombre = oferta.producto.nombre
+    oferta.delete()
+    messages.success(request, f"Oferta de '{nombre}' eliminada.")
+    return redirect('panel_ofertas')
 
 
 # ---------- Carga de lista Excel (solo admin) ----------
