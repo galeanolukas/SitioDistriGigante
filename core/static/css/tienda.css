@@ -179,8 +179,8 @@ body {
 }
 .flyer-slide img {
     width: 100%;
-    max-height: 340px;
-    object-fit: cover;
+    max-height: 400px;
+    object-fit: contain;
 }
 .flyer-caption {
     position: absolute;

@@ -11,7 +11,7 @@
             <div class="carousel-container">
                 {% for imagen in imagenes %}
                 <div class="mySlides w3-animate-sideflip">
-                    <div class="slide-content">
+                    <div class="slide-content" style="background-color: {{ imagen.color_fondo|default:'#000000' }};">
                         <img class="slide-image" src="{{ imagen.imagen.url }}" alt="Slide {{ forloop.counter }}">
                         <div class="slide-overlay w3-center">
                             {% if imagen.texto %}
