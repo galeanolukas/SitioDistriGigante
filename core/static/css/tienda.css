@@ -544,10 +544,78 @@ body {
 
 /* ---------- Estado de pedidos ---------- */
 .estado-pendiente { background: #fff3cd; color: #856404; }
+.estado-aprobado { background: #cfe2ff; color: #084298; }
+.estado-preparando { background: #cfe2ff; color: #084298; }
+.estado-despachado { background: #cfe2ff; color: #084298; }
 .estado-procesando { background: #cfe2ff; color: #084298; }
 .estado-entregado { background: #d1e7dd; color: #0f5132; }
 .estado-cancelado { background: #f8d7da; color: #842029; }
 .estado-pagado { background: #d1e7dd; color: #0f5132; }
+
+/* ---------- Mis pedidos ---------- */
+.mp-lookup { text-align: center; margin-bottom: 1.4rem; }
+.mp-lookup-icon {
+    width: 4.5rem; height: 4.5rem;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-size: 2.1rem;
+    display: flex; align-items: center; justify-content: center;
+    margin: 1rem auto .8rem;
+}
+.mp-saludo {
+    display: flex; align-items: center; justify-content: center; gap: .55rem;
+    margin-bottom: 1rem;
+    color: #333;
+    font-size: 1.05rem;
+}
+.mp-saludo i { font-size: 1.5rem; color: var(--blue); }
+
+.pedido-track {
+    display: flex;
+    justify-content: space-between;
+    margin-top: .9rem;
+    position: relative;
+}
+.pedido-track::before {
+    content: '';
+    position: absolute;
+    top: 14px; left: 10%; right: 10%;
+    height: 2px;
+    background: rgba(255, 255, 255, .25);
+}
+.pstep {
+    position: relative;
+    z-index: 1;
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center; gap: .25rem;
+}
+.pstep i {
+    width: 28px; height: 28px;
+    border-radius: 50%;
+    background: var(--blue);
+    border: 2px solid rgba(255, 255, 255, .3);
+    color: rgba(255, 255, 255, .35);
+    display: flex; align-items: center; justify-content: center;
+    font-size: .85rem;
+}
+.pstep.done i {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: var(--blue-dark);
+}
+.pstep span { font-size: .68rem; color: rgba(255, 255, 255, .6); }
+.pstep.done span { color: #fff; font-weight: 600; }
+
+.pedido-cancelado {
+    background: rgba(220, 53, 69, .3);
+    border: 1px solid rgba(255, 255, 255, .35);
+    color: #ffe3e7;
+    border-radius: .5rem;
+    padding: .5rem .75rem;
+    font-size: .9rem;
+}
+.pedido-card .border-top { border-color: rgba(255, 255, 255, .25) !important; }
 
 /* ---------- Varios ---------- */
 .empty-state {

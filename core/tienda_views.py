@@ -331,10 +331,14 @@ def mis_pedidos(request):
         tel = Cliente.normalizar_telefono(telefono)
         cliente = Cliente.objects.filter(telefono=tel).first()
         if cliente:
-            pedidos = (cliente.pedidos
-                       .select_related('opcion_envio')
-                       .prefetch_related('detalles_pedido__producto')
-                       .order_by('-fecha_pedido'))
+            pedidos = list(cliente.pedidos
+                           .select_related('opcion_envio')
+                           .prefetch_related('detalles_pedido__producto')
+                           .order_by('-fecha_pedido'))
+            pasos_map = {'pendiente': 1, 'aprobado': 2, 'procesando': 3,
+                         'preparando': 3, 'despachado': 4, 'entregado': 5}
+            for p in pedidos:
+                p.paso = 0 if p.estado == 'cancelado' else pasos_map.get(p.estado, 1)
         else:
             messages.info(request, "No encontramos pedidos para ese teléfono.")
 

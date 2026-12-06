@@ -3,26 +3,62 @@
 
 {% block content %}
 <div class="confirmado-wrap">
-    <h1 class="seccion-titulo"><i class="bi bi-receipt"></i> Mis pedidos</h1>
-    <p class="text-muted">Ingresá el teléfono con el que hiciste el pedido.</p>
+    <div class="mp-lookup">
+        <div class="mp-lookup-icon"><i class="bi bi-receipt"></i></div>
+        <h1 class="seccion-titulo mb-1">Mis pedidos</h1>
+        <p class="text-muted mb-3">Ingresá el teléfono con el que hiciste el pedido y vas a ver el estado de cada uno.</p>
 
-    <form method="get" class="d-flex gap-2 mb-4">
-        <input type="tel" name="telefono" class="form-control" required
-               value="{{ telefono }}" placeholder="Ej: 3705123456">
-        <button type="submit" class="btn btn-dark px-4">Buscar</button>
-    </form>
+        <form method="get" class="d-flex gap-2 mb-1" id="mp-form">
+            <input type="tel" name="telefono" id="mp-tel" class="form-control form-control-lg" required
+                   value="{{ telefono }}" placeholder="Ej: 3705123456" inputmode="tel" autocomplete="tel">
+            <button type="submit" class="btn btn-dark btn-lg px-4">Buscar</button>
+        </form>
+        <small class="text-muted">
+            ¿No encontrás tu pedido? <a href="https://wa.me/{{ wa_consulta_numero }}?text=Hola,%20no%20encuentro%20mi%20pedido%20en%20la%20web" target="_blank" rel="noopener">Escribinos por WhatsApp</a>
+        </small>
+    </div>
 
     {% if cliente %}
-        <p>Hola <strong>{{ cliente.nombre }}</strong>, estos son tus pedidos:</p>
+    <div class="mp-saludo">
+        <i class="bi bi-person-circle"></i>
+        <span>Hola <strong>{{ cliente.nombre }}</strong>, estos son tus pedidos:</span>
+    </div>
     {% endif %}
 
     {% for pedido in pedidos %}
     <div class="pedido-card">
-        <div class="d-flex justify-content-between align-items-center">
-            <strong>Pedido #{{ pedido.id }}</strong>
+        <div class="d-flex justify-content-between align-items-start flex-wrap gap-1">
+            <div>
+                <strong class="fs-6">Pedido #{{ pedido.id }}</strong>
+                <div class="text-muted small">{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</div>
+            </div>
             <span class="badge estado-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span>
         </div>
-        <small class="text-muted">{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</small>
+
+        {% if pedido.estado == 'cancelado' %}
+        <div class="pedido-cancelado mt-2">
+            <i class="bi bi-x-circle-fill"></i> Este pedido fue cancelado. Consultanos si fue un error.
+        </div>
+        {% else %}
+        <div class="pedido-track" aria-label="Estado del pedido">
+            <div class="pstep {% if pedido.paso >= 1 %}done{% endif %}">
+                <i class="bi bi-check-lg"></i><span>Recibido</span>
+            </div>
+            <div class="pstep {% if pedido.paso >= 2 %}done{% endif %}">
+                <i class="bi bi-check-lg"></i><span>Aprobado</span>
+            </div>
+            <div class="pstep {% if pedido.paso >= 3 %}done{% endif %}">
+                <i class="bi bi-check-lg"></i><span>Preparando</span>
+            </div>
+            <div class="pstep {% if pedido.paso >= 4 %}done{% endif %}">
+                <i class="bi bi-check-lg"></i><span>Despachado</span>
+            </div>
+            <div class="pstep {% if pedido.paso >= 5 %}done{% endif %}">
+                <i class="bi bi-check-lg"></i><span>Entregado</span>
+            </div>
+        </div>
+        {% endif %}
+
         <div class="resumen-items mt-2">
             {% for det in pedido.detalles_pedido.all %}
             <div class="resumen-item">
@@ -31,12 +67,30 @@
             </div>
             {% endfor %}
         </div>
-        <div class="d-flex justify-content-between align-items-center mt-2">
-            <strong>Total: ${{ pedido.total_precio|add:pedido.costo_envio|floatformat:0 }}</strong>
-            <a class="btn btn-sm btn-outline-success"
+
+        <div class="pedido-totales mt-2">
+            <div class="d-flex justify-content-between small text-muted">
+                <span>Productos</span><span>${{ pedido.total_precio|floatformat:0 }}</span>
+            </div>
+            {% if pedido.opcion_envio %}
+            <div class="d-flex justify-content-between small text-muted">
+                <span><i class="bi bi-truck"></i> {{ pedido.opcion_envio.nombre }}</span>
+                <span>{% if pedido.costo_envio %}${{ pedido.costo_envio|floatformat:0 }}{% else %}Gratis{% endif %}</span>
+            </div>
+            {% endif %}
+            <div class="d-flex justify-content-between align-items-center mt-1 pt-1 border-top">
+                <strong>Total: ${{ pedido.total_precio|add:pedido.costo_envio|floatformat:0 }}</strong>
+                <span class="small text-muted">
+                    {{ pedido.get_metodo_pago_display }}{% if pedido.pagado %} · <i class="bi bi-check-circle-fill text-success"></i> Pagado{% endif %}
+                </span>
+            </div>
+        </div>
+
+        <div class="d-flex gap-2 mt-2">
+            <a class="btn btn-sm btn-outline-success flex-fill"
                href="https://wa.me/{{ wa_consulta_numero }}?text=Hola,%20consulto%20por%20mi%20pedido%20%23{{ pedido.id }}"
                target="_blank" rel="noopener">
-                <i class="bi bi-whatsapp"></i> Consultar
+                <i class="bi bi-whatsapp"></i> Consultar este pedido
             </a>
         </div>
     </div>
@@ -46,4 +100,15 @@
         {% endif %}
     {% endfor %}
 </div>
+
+<script>
+(function () {
+    var input = document.getElementById('mp-tel');
+    var saved = localStorage.getItem('mp-telefono');
+    if (saved && !input.value) input.value = saved;
+    document.getElementById('mp-form').addEventListener('submit', function () {
+        if (input.value.trim()) localStorage.setItem('mp-telefono', input.value.trim());
+    });
+})();
+</script>
 {% endblock %}
