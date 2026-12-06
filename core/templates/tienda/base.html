@@ -96,6 +96,10 @@
                       autoplay loop style="width:160px;height:160px"></dotlottie-wc>
     </div>
     {% endif %}
+    {% if tienda_cfg.tema == 'verano' %}
+    <div class="verano-olas" aria-hidden="true"></div>
+    <div class="verano-sol" aria-hidden="true"></div>
+    {% endif %}
 
     <main class="container-fluid catalog-wrap py-3 pb-5">
         {% if messages %}

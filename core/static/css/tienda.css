@@ -781,6 +781,70 @@ body {
 .tema-navidad .mobile-nav a.active,
 .tema-navidad .mobile-nav a:hover { color: #c62828; }
 
+/* ---------- Olas y sol (tema verano) ---------- */
+.verano-olas {
+    height: 14px;
+    background: radial-gradient(circle 9px at 14px 0, #00acc1 55%, transparent 56%);
+    background-size: 28px 14px;
+    background-repeat: repeat-x;
+    animation: olas-mover 2.4s linear infinite;
+}
+@keyframes olas-mover {
+    to { background-position-x: 28px; }
+}
+.verano-sol {
+    position: fixed;
+    top: 90px;
+    right: 24px;
+    width: 90px;
+    height: 90px;
+    z-index: 1030;
+    pointer-events: none;
+}
+.verano-sol::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: repeating-conic-gradient(from 0deg, #ffb300 0deg 14deg, transparent 14deg 28deg);
+    animation: sol-girar 20s linear infinite;
+}
+.verano-sol::after {
+    content: '';
+    position: absolute;
+    inset: 20px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffe082 20%, #ffb300 80%);
+    box-shadow: 0 0 26px rgba(255, 179, 0, .75);
+}
+@keyframes sol-girar {
+    to { transform: rotate(360deg); }
+}
+@media (max-width: 768px) {
+    .verano-sol { top: 110px; right: 12px; width: 64px; height: 64px; }
+}
+
+/* ---------- Tema verano ---------- */
+.tema-verano .tienda-header {
+    background: linear-gradient(90deg, #00696b 0%, #00acc1 55%, #ff9800 100%);
+}
+.tema-verano .top-banner {
+    background: #ffb300;
+    color: #4e2700;
+}
+.tema-verano .cats-bar {
+    background: linear-gradient(90deg, #00838f 0%, #00acc1 60%, #4dd0e1 100%);
+}
+.tema-verano .cat-chip.active { color: #00796b; }
+.tema-verano .seccion-titulo { border-left-color: #ff9800; }
+.tema-verano .ver-todas { color: #f57c00; }
+.tema-verano .subs-bar .cat-chip.active { background: #ff9800; border-color: #ff9800; }
+.tema-verano .badge-oferta { background: #ff7043 !important; }
+.tema-verano .btn-add { background: #00838f; }
+.tema-verano .tienda-footer { border-top-color: #ffb300; }
+.tema-verano .mobile-nav a.active,
+.tema-verano .mobile-nav a:hover { color: #f57c00; }
+
 /* ---------- Tema oscuro ---------- */
 .tema-oscuro {
     --bg: #14171c;

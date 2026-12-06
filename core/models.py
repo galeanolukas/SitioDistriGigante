@@ -1105,6 +1105,7 @@ class ConfiguracionTienda(models.Model):
         ('normal', 'Normal'),
         ('oscuro', 'Modo oscuro'),
         ('navidad', 'Navideño'),
+        ('verano', 'Verano'),
     ]
     tema = models.CharField(max_length=20, choices=TEMA_CHOICES, default='normal',
                             verbose_name="Tema decorativo del sitio")

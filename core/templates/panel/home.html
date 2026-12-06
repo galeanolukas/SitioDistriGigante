@@ -41,7 +41,8 @@
                 class="btn btn-sm {% if cfg_tema == valor %}btn-primary{% else %}btn-outline-secondary{% endif %}">
             {% if valor == 'normal' %}<i class="bi bi-shop"></i>
             {% elif valor == 'oscuro' %}<i class="bi bi-moon-stars"></i>
-            {% elif valor == 'navidad' %}<i class="bi bi-snow"></i>{% endif %}
+            {% elif valor == 'navidad' %}<i class="bi bi-snow"></i>
+            {% elif valor == 'verano' %}<i class="bi bi-brightness-high"></i>{% endif %}
             {{ label }}{% if cfg_tema == valor %} — activo{% endif %}
         </button>
         {% endfor %}
