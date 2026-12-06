@@ -72,7 +72,7 @@ class CarruselImages(models.Model):
 	titulo = models.CharField(max_length=200, blank=True, default='')
 	imagen = models.ImageField(upload_to='', default='default_image.png')
 	video = models.FileField(upload_to='video/', null=True, blank=True)
-	texto = models.TextField(null=True, blank=True)
+	texto = models.TextField(blank=True, default='')
 	color_texto = ColorField(samples=COLOR_PALETTE, default="#FFFFFF")
 	color_fondo = ColorField(samples=COLOR_PALETTE, default="#000000")
 	orden = models.PositiveIntegerField(default=0, verbose_name="Orden en el carrusel")
