@@ -157,7 +157,7 @@
                 aria-label="Definir tope de gasto" title="Controlar mi gasto">
             <span class="tope-ring" id="topeRing" style="--pct: {{ tope_gasto.pct|default:0 }}"></span>
             <i class="bi bi-piggy-bank tope-icon" id="topeIcon"{% if tope_gasto %} hidden{% endif %}></i>
-            <span class="tope-monto" id="topeMonto"{% unless tope_gasto %} hidden{% endunless %}>{{ tope_gasto.gasto_fmt }}</span>
+            <span class="tope-monto" id="topeMonto"{% if not tope_gasto %} hidden{% endif %}>{{ tope_gasto.gasto_fmt }}</span>
         </button>
         <div class="tope-pop" id="topePop" hidden>
             <div class="tope-pop-titulo">
@@ -172,7 +172,7 @@
                        placeholder="Ej: 50000" value="{{ tope_gasto.monto|floatformat:0 }}">
                 <button type="button" class="tope-btn-ok" id="topeGuardar">Fijar</button>
             </div>
-            <button type="button" class="tope-btn-quitar" id="topeQuitar"{% unless tope_gasto %} hidden{% endunless %}>
+            <button type="button" class="tope-btn-quitar" id="topeQuitar"{% if not tope_gasto %} hidden{% endif %}>
                 Quitar tope
             </button>
         </div>
