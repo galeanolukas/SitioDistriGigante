@@ -1,6 +1,9 @@
+from decimal import Decimal
+
 from .models import Product, Oferta
 
 CART_KEY = 'tienda_cart'
+PRESUPUESTO_KEY = 'presupuesto_gasto'
 
 
 def _cart(session):
@@ -35,6 +38,26 @@ def limpiar(session):
 
 def cantidad_total(session):
     return sum(_cart(session).values())
+
+
+def get_presupuesto(session):
+    """Tope de gasto definido por el cliente (Decimal o None)."""
+    monto = session.get(PRESUPUESTO_KEY)
+    if monto in (None, '', 0, '0'):
+        return None
+    try:
+        return Decimal(str(monto))
+    except Exception:
+        return None
+
+
+def set_presupuesto(session, monto):
+    """Guarda el tope de gasto en sesión; 0/None lo quita."""
+    if monto:
+        session[PRESUPUESTO_KEY] = str(monto)
+    else:
+        session.pop(PRESUPUESTO_KEY, None)
+    session.modified = True
 
 
 def precio_producto(product):

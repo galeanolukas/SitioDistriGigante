@@ -41,9 +41,26 @@ def tienda_context(request):
     except Exception:
         rubros = []
 
+    presupuesto = None
+    try:
+        monto = tienda_cart.get_presupuesto(request.session)
+        if monto:
+            gasto = 0
+            if tienda_cart.cantidad_total(request.session):
+                _, gasto, _ = tienda_cart.detalle(request.session)
+            pct = int(min(gasto / monto * 100, 100)) if gasto else 0
+            presupuesto = {
+                'monto': monto, 'gasto': gasto, 'pct': pct,
+                'monto_fmt': '${:,.0f}'.format(monto).replace(',', '.'),
+                'gasto_fmt': '${:,.0f}'.format(gasto).replace(',', '.'),
+            }
+    except Exception:
+        presupuesto = None
+
     return {
         'tienda_cfg': config,
         'wa_numero': config.whatsapp_numero if config else '5493705262361',
         'tienda_cart_count': tienda_cart.cantidad_total(request.session),
         'rubros': rubros,
+        'tope_gasto': presupuesto,
     }

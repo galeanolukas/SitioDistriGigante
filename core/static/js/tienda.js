@@ -33,6 +33,90 @@
         });
     }
 
+    // ---------- Tope de gasto ----------
+    function fmtMonto(n) { return '$' + Math.round(n).toLocaleString('es-AR'); }
+
+    function updateTope(data) {
+        var btn = document.getElementById('topeFloat');
+        if (!btn) return;
+        var ring = document.getElementById('topeRing');
+        var icon = document.getElementById('topeIcon');
+        var monto = document.getElementById('topeMonto');
+        var estado = document.getElementById('topeEstado');
+        var quitar = document.getElementById('topeQuitar');
+        var p = data.presupuesto;
+        var total = data.total || 0;
+
+        btn.classList.remove('tope-set', 'tope-warn', 'tope-over');
+        if (!p) {
+            icon.hidden = false;
+            monto.hidden = true;
+            quitar.hidden = true;
+            estado.classList.remove('tope-excedido');
+            estado.textContent = 'Definí un monto máximo para controlar tu compra';
+            return;
+        }
+        var pct = Math.min(Math.round(total / p * 100), 100);
+        ring.style.setProperty('--pct', pct);
+        btn.classList.add('tope-set');
+        if (total >= p) btn.classList.add('tope-over');
+        else if (pct >= 80) btn.classList.add('tope-warn');
+        icon.hidden = true;
+        monto.hidden = false;
+        monto.textContent = fmtMonto(total);
+        quitar.hidden = false;
+        if (total > p) {
+            estado.classList.add('tope-excedido');
+            estado.textContent = '¡Te pasaste ' + fmtMonto(total - p) + ' del tope de ' + fmtMonto(p) + '!';
+        } else {
+            estado.classList.remove('tope-excedido');
+            estado.textContent = 'Llevás ' + fmtMonto(total) + ' de ' + fmtMonto(p) +
+                ' · te quedan ' + fmtMonto(p - total);
+        }
+    }
+
+    function refresh(data) {
+        updateBadges(data.count);
+        updateTope(data);
+    }
+
+    var topeFloat = document.getElementById('topeFloat');
+    var topePop = document.getElementById('topePop');
+    if (topeFloat && topePop) {
+        topeFloat.addEventListener('click', function () {
+            topePop.hidden = !topePop.hidden;
+            if (!topePop.hidden) document.getElementById('topeInput').focus();
+        });
+        document.addEventListener('click', function (e) {
+            if (!topePop.hidden && !e.target.closest('.tope-wrap')) topePop.hidden = true;
+        });
+        var guardarTope = function (monto) {
+            fetch('/tienda/api/presupuesto/', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json', 'X-CSRFToken': getCsrf() },
+                body: JSON.stringify({ monto: monto }),
+            }).then(function (r) { return r.json(); })
+              .then(function (data) {
+                  if (data.ok) {
+                      updateTope(data);
+                      toast(data.presupuesto ? 'Tope fijado en ' + fmtMonto(data.presupuesto) : 'Tope quitado');
+                  } else {
+                      toast(data.error || 'Monto inválido');
+                  }
+              });
+        };
+        document.getElementById('topeGuardar').addEventListener('click', function () {
+            guardarTope(document.getElementById('topeInput').value);
+        });
+        document.getElementById('topeInput').addEventListener('keydown', function (e) {
+            if (e.key === 'Enter') guardarTope(this.value);
+        });
+        document.getElementById('topeQuitar').addEventListener('click', function () {
+            document.getElementById('topeInput').value = '';
+            guardarTope('');
+        });
+    }
+
     function toast(msg) {
         var el = document.getElementById('cartToast');
         if (!el) return;
@@ -99,7 +183,7 @@
             postCart({ action: 'add', product_id: qvProductId, cantidad: qvQty })
                 .then(function (data) {
                     if (data.ok) {
-                        updateBadges(data.count);
+                        refresh(data);
                         toast('Producto agregado al pedido');
                         if (qvModal) qvModal.hide();
                     }
@@ -121,7 +205,7 @@
             postCart({ action: 'add', product_id: detBtn.dataset.productId, cantidad: cant })
                 .then(function (data) {
                     if (data.ok) {
-                        updateBadges(data.count);
+                        refresh(data);
                         toast('Producto agregado al pedido');
                     }
                 });
@@ -146,7 +230,7 @@
             postCart({ action: 'add', product_id: btn.dataset.productId, cantidad: 1 })
                 .then(function (data) {
                     if (data.ok) {
-                        updateBadges(data.count);
+                        refresh(data);
                         toast('Producto agregado al pedido');
                         btn.classList.add('added');
                         setTimeout(function () { btn.classList.remove('added'); }, 1200);
@@ -164,7 +248,7 @@
             postCart({ action: 'set', product_id: qty.dataset.productId, cantidad: nueva })
                 .then(function (data) {
                     if (!data.ok) return;
-                    updateBadges(data.count);
+                    refresh(data);
                     updateTotals(data);
                     if (data.item_cantidad <= 0) {
                         item.remove();
@@ -185,7 +269,7 @@
                 .then(function (data) {
                     if (data.ok) {
                         row.remove();
-                        updateBadges(data.count);
+                        refresh(data);
                         updateTotals(data);
                         if (data.count === 0) location.reload();
                     }

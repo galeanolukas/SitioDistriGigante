@@ -1,4 +1,5 @@
 import json
+from decimal import Decimal
 
 from django.contrib import messages
 from django.contrib.auth.models import User
@@ -136,13 +137,41 @@ def api_carrito(request):
     cant_item = request.session.get(tienda_cart.CART_KEY, {}).get(str(product.id), 0)
     precio, _ = tienda_cart.precio_producto(product)
 
+    presupuesto = tienda_cart.get_presupuesto(request.session)
+
     return JsonResponse({
         'ok': True,
         'count': count,
         'total': float(total),
         'item_cantidad': cant_item,
         'item_subtotal': float(precio * cant_item),
+        'presupuesto': float(presupuesto) if presupuesto else None,
     })
+
+
+@require_POST
+def api_presupuesto(request):
+    """Define o quita el tope de gasto del cliente (sesión)."""
+    try:
+        data = json.loads(request.body) if request.content_type == 'application/json' else request.POST
+    except json.JSONDecodeError:
+        data = request.POST
+
+    monto = data.get('monto', '')
+    if monto in ('', None, '0', 0):
+        tienda_cart.set_presupuesto(request.session, None)
+        return JsonResponse({'ok': True, 'presupuesto': None, 'total': 0})
+
+    try:
+        monto = Decimal(str(monto))
+    except Exception:
+        return JsonResponse({'ok': False, 'error': 'Monto inválido'}, status=400)
+    if monto <= 0:
+        return JsonResponse({'ok': False, 'error': 'El monto debe ser mayor a 0'}, status=400)
+
+    tienda_cart.set_presupuesto(request.session, monto)
+    _, total, _ = tienda_cart.detalle(request.session)
+    return JsonResponse({'ok': True, 'presupuesto': float(monto), 'total': float(total)})
 
 
 def api_producto(request, product_id):

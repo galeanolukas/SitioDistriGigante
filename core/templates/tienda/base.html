@@ -150,6 +150,34 @@
         <i class="bi bi-whatsapp"></i>
     </a>
 
+    <!-- Tope de gasto: botón flotante con gauge de progreso -->
+    <div class="tope-wrap">
+        <button type="button" id="topeFloat"
+                class="tope-float{% if tope_gasto %} tope-set{% if tope_gasto.pct >= 100 %} tope-over{% elif tope_gasto.pct >= 80 %} tope-warn{% endif %}{% endif %}"
+                aria-label="Definir tope de gasto" title="Controlar mi gasto">
+            <span class="tope-ring" id="topeRing" style="--pct: {{ tope_gasto.pct|default:0 }}"></span>
+            <i class="bi bi-piggy-bank tope-icon" id="topeIcon"{% if tope_gasto %} hidden{% endif %}></i>
+            <span class="tope-monto" id="topeMonto"{% unless tope_gasto %} hidden{% endunless %}>{{ tope_gasto.gasto_fmt }}</span>
+        </button>
+        <div class="tope-pop" id="topePop" hidden>
+            <div class="tope-pop-titulo">
+                <i class="bi bi-piggy-bank"></i> Mi tope de gasto
+            </div>
+            <p class="tope-estado" id="topeEstado">
+                {% if tope_gasto %}Llevás {{ tope_gasto.gasto_fmt }} de {{ tope_gasto.monto_fmt }}{% else %}Definí un monto máximo para controlar tu compra{% endif %}
+            </p>
+            <div class="tope-input-row">
+                <span class="tope-signo">$</span>
+                <input type="number" id="topeInput" min="1" step="1000"
+                       placeholder="Ej: 50000" value="{{ tope_gasto.monto|floatformat:0 }}">
+                <button type="button" class="tope-btn-ok" id="topeGuardar">Fijar</button>
+            </div>
+            <button type="button" class="tope-btn-quitar" id="topeQuitar"{% unless tope_gasto %} hidden{% endunless %}>
+                Quitar tope
+            </button>
+        </div>
+    </div>
+
     <!-- Modal previsualización de producto -->
     <div class="modal fade" id="quickView" tabindex="-1" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
