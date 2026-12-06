@@ -10,8 +10,8 @@
     <form method="post" enctype="multipart/form-data" class="row g-2">
         {% csrf_token %}
         <div class="col-12 col-md-4">
-            <label class="form-label small mb-1">Título *</label>
-            <input type="text" name="titulo" class="form-control form-control-sm" required>
+            <label class="form-label small mb-1">Título (opcional)</label>
+            <input type="text" name="titulo" class="form-control form-control-sm">
         </div>
         <div class="col-12 col-md-2">
             <label class="form-label small mb-1">Imagen</label>
@@ -81,7 +81,7 @@
                         <div class="col-12">
                             <label class="form-label small mb-1">Título</label>
                             <input type="text" name="titulo" value="{{ flyer.titulo }}"
-                                   class="form-control form-control-sm" required>
+                                   class="form-control form-control-sm">
                         </div>
                         <div class="col-12">
                             <label class="form-label small mb-1">Texto</label>

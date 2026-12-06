@@ -610,9 +610,7 @@ def flyers(request):
         titulo = request.POST.get('titulo', '').strip()
         imagen = request.FILES.get('imagen')
         video = request.FILES.get('video')
-        if not titulo:
-            messages.error(request, "El título es obligatorio.")
-        elif not imagen and not video:
+        if not imagen and not video:
             messages.error(request, "Subí una imagen o un video para el flyer.")
         else:
             try:
@@ -631,7 +629,7 @@ def flyers(request):
                 color_fondo=request.POST.get('color_fondo') or '#000000',
                 orden=orden,
             )
-            messages.success(request, f"Flyer '{titulo}' creado.")
+            messages.success(request, f"Flyer '{titulo or 'sin título'}' creado.")
         return redirect('panel_flyers')
 
     context = {
@@ -649,9 +647,7 @@ def flyer_guardar(request, flyer_id):
     from .models import CarruselImages
     flyer = get_object_or_404(CarruselImages, id=flyer_id)
 
-    titulo = request.POST.get('titulo', '').strip()
-    if titulo:
-        flyer.titulo = titulo
+    flyer.titulo = request.POST.get('titulo', '').strip()
     flyer.texto = request.POST.get('texto', '').strip()
     flyer.color_texto = request.POST.get('color_texto') or '#FFFFFF'
     flyer.color_fondo = request.POST.get('color_fondo') or '#000000'

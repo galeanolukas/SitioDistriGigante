@@ -60,7 +60,7 @@ class CarruselImages(models.Model):
 		("#000000", "black", ),
 	]
 
-	titulo = models.CharField(max_length=200)
+	titulo = models.CharField(max_length=200, blank=True, default='')
 	imagen = models.ImageField(upload_to='', default='default_image.png')
 	video = models.FileField(upload_to='video/', null=True, blank=True)
 	texto = models.TextField(null=True, blank=True)
