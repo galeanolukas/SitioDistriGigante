@@ -21,6 +21,9 @@
             <div class="flyer-slide" style="background-color: {{ flyer.color_fondo }}">
                 {% if flyer.video %}
                 <video src="{{ flyer.video.url }}" autoplay muted loop playsinline preload="auto"></video>
+                <button type="button" class="flyer-audio" title="Activar sonido">
+                    <i class="bi bi-volume-mute-fill"></i>
+                </button>
                 {% else %}
                 <img src="{{ flyer.imagen.url }}" alt="{{ flyer.titulo }}">
                 {% endif %}
@@ -52,6 +55,15 @@
     car.addEventListener('slid.bs.carousel', function () {
         var v = car.querySelector('.carousel-item.active video');
         if (v) { v.play(); }
+    });
+    car.querySelectorAll('.flyer-audio').forEach(function (btn) {
+        btn.addEventListener('click', function (e) {
+            e.stopPropagation();
+            var v = btn.parentElement.querySelector('video');
+            v.muted = !v.muted;
+            btn.querySelector('i').className = v.muted ? 'bi bi-volume-mute-fill' : 'bi bi-volume-up-fill';
+            btn.title = v.muted ? 'Activar sonido' : 'Silenciar';
+        });
     });
 })();
 </script>
