@@ -739,6 +739,27 @@ body {
     to   { filter: brightness(1.3) drop-shadow(0 0 4px rgba(255,255,255,.6)); }
 }
 
+/* ---------- Santa en trineo recorriendo la pantalla ---------- */
+.santa-vuelo {
+    position: fixed;
+    top: 80px;
+    left: 0;
+    z-index: 1030;
+    pointer-events: none;
+    opacity: 0;
+    animation: santa-volar 24s linear infinite;
+}
+@keyframes santa-volar {
+    0%        { transform: translate(-20vw, 0); opacity: 0; }
+    3%        { opacity: 1; }
+    30%       { transform: translate(115vw, -10px); opacity: 1; }
+    31%, 100% { transform: translate(115vw, -10px); opacity: 0; }
+}
+@media (max-width: 768px) {
+    .santa-vuelo { top: 110px; }
+    .santa-vuelo dotlottie-wc { width: 110px !important; height: 110px !important; }
+}
+
 /* ---------- Tema navideño ---------- */
 .tema-navidad .tienda-header {
     background: linear-gradient(90deg, #7a0c00 0%, #c62828 55%, #1b5e20 100%);

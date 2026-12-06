@@ -91,6 +91,10 @@
     </header>
     {% if tienda_cfg.tema == 'navidad' %}
     <div class="navidad-luces" aria-hidden="true"></div>
+    <div class="santa-vuelo" aria-hidden="true">
+        <dotlottie-wc src="{% static 'lottie/santa-trineo.lottie' %}"
+                      autoplay loop style="width:160px;height:160px"></dotlottie-wc>
+    </div>
     {% endif %}
 
     <main class="container-fluid catalog-wrap py-3 pb-5">
@@ -205,6 +209,8 @@
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'js/tienda.js' %}"></script>
     {% if tienda_cfg.tema == 'navidad' %}
+    <script type="module"
+            src="https://unpkg.com/@lottiefiles/dotlottie-wc@0.6.2/dist/dotlottie-wc.js"></script>
     <script>
     (function () {
         var capa = document.createElement('div');
