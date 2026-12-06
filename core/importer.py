@@ -51,8 +51,21 @@ def importar_lista_precios(archivo, fuzzy=0.95, aplicar=False, usuario=None):
     """
     df = pd.read_excel(archivo)
     faltantes = COLUMNAS_REQUERIDAS - set(df.columns)
+    mapeo_ia = None
     if faltantes:
-        raise ValueError(f'Faltan columnas en el Excel: {sorted(faltantes)}')
+        from .ai_excel import mapear_columnas_ia, OPCIONALES
+        mapeo_ia = mapear_columnas_ia(df)
+        df = df.rename(columns=mapeo_ia)
+        for campo, default in OPCIONALES.items():
+            if campo not in df.columns:
+                df[campo] = default
+        if 'Desc.Larga' not in df.columns:
+            df['Desc.Larga'] = pd.NA
+        faltantes = COLUMNAS_REQUERIDAS - set(df.columns)
+        if faltantes:
+            raise ValueError(
+                f'Faltan columnas en el Excel (ni la IA pudo mapearlas): '
+                f'{sorted(faltantes)}')
 
     productos_db = list(Product.objects.select_related('categoria').all())
     # numeros duplicados: preferir el producto que tiene imagen
@@ -130,6 +143,7 @@ def importar_lista_precios(archivo, fuzzy=0.95, aplicar=False, usuario=None):
 
     reporte = {
         'filas': len(df),
+        'mapeo_ia': mapeo_ia,
         'por_cod': sum(1 for _, _, t in actualizados if t == 'cod'),
         'por_nombre': sum(1 for _, _, t in actualizados if t == 'nombre'),
         'por_fuzzy': sum(1 for _, _, t in actualizados if t == 'fuzzy'),

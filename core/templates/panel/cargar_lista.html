@@ -25,6 +25,15 @@
         {% else %}<i class="bi bi-eye"></i> Previsualización — nada se guardó todavía{% endif %}
     </h2>
 
+    {% if reporte.mapeo_ia %}
+    <div class="alert alert-info py-2 small mb-3">
+        <i class="bi bi-robot"></i> <strong>Columnas detectadas por IA:</strong>
+        {% for col, campo in reporte.mapeo_ia.items %}
+            <span class="badge text-bg-light border">{{ col }} → {{ campo }}</span>
+        {% endfor %}
+    </div>
+    {% endif %}
+
     <ul class="list-group list-group-flush mb-3">
         <li class="list-group-item d-flex justify-content-between">
             <span><i class="bi bi-arrow-repeat"></i> Actualizados por Cod.</span>
