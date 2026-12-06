@@ -8,6 +8,8 @@
         {% if product.en_oferta and product.en_oferta.activa %}
             {% if product.en_oferta.tipo_oferta == 'descuento' %}
                 <span class="badge-oferta">-{{ product.en_oferta.descuento }}%</span>
+            {% elif product.en_oferta.tipo_oferta == 'rebaja' %}
+                <span class="badge-oferta">-{{ product.en_oferta.pct_rebaja }}%</span>
             {% elif product.en_oferta.tipo_oferta == 'multiplicidad' %}
                 <span class="badge-oferta">{{ product.en_oferta.get_tipo_multiplicidad_display }}</span>
             {% else %}

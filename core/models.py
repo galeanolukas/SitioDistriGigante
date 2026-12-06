@@ -62,6 +62,7 @@ class CarruselImages(models.Model):
 
 	titulo = models.CharField(max_length=200)
 	imagen = models.ImageField(upload_to='', default='default_image.png')
+	video = models.FileField(upload_to='video/', null=True, blank=True)
 	texto = models.TextField(null=True, blank=True)
 	color_texto = ColorField(samples=COLOR_PALETTE, default="#FFFFFF")
 	color_fondo = ColorField(samples=COLOR_PALETTE, default="#000000")
@@ -379,6 +380,7 @@ class Product(models.Model):
 class Oferta(models.Model):
     TIPO_OFERTA_CHOICES = [
         ('descuento', 'Descuento Porcentual'),
+        ('rebaja', 'Precio Fijo Rebajado'),
         ('combinar', 'Combinar con Producto'),
         ('multiplicidad', '2x1, 3x2, etc.'),
     ]
@@ -395,7 +397,11 @@ class Oferta(models.Model):
     
     # Campos para descuento porcentual
     descuento = models.PositiveIntegerField(default=0, verbose_name="Descuento de oferta")
-    
+
+    # Campo para precio fijo rebajado
+    precio_rebaja = models.DecimalField(max_digits=10, decimal_places=2, default=0,
+                                        verbose_name="Precio fijo de oferta")
+
     # Campos para combinar productos
     producto_combinar = models.ForeignKey(Product, on_delete=models.SET_NULL, null=True, blank=True, 
                                         related_name="combinado_con", verbose_name="Producto a combinar")
@@ -430,6 +436,8 @@ class Oferta(models.Model):
     def __str__(self):
         if self.tipo_oferta == 'descuento':
             return f"{self.producto.nombre} - {self.descuento}% OFF"
+        elif self.tipo_oferta == 'rebaja':
+            return f"{self.producto.nombre} - ${self.precio_final:.0f} oferta"
         elif self.tipo_oferta == 'combinar' and self.producto_combinar:
             return f"Combo: {self.producto.nombre} + {self.producto_combinar.nombre}"
         elif self.tipo_oferta == 'multiplicidad':
@@ -484,6 +492,13 @@ class Oferta(models.Model):
             return 999  # Representa ilimitado
         return max(0, self.stock_oferta - self.unidades_vendidas)
     
+    def pct_rebaja(self):
+        """Porcentaje de descuento efectivo de la oferta (para mostrar)."""
+        if not self.producto.precio or self.precio_final <= 0:
+            return 0
+        pct = (self.producto.precio - self.precio_final) / self.producto.precio * 100
+        return max(0, round(pct))
+
     def incrementar_venta(self, cantidad=1):
         """Incrementa las unidades vendidas de la oferta"""
         self.unidades_vendidas += cantidad
@@ -507,6 +522,8 @@ class Oferta(models.Model):
         if self.tipo_oferta == 'descuento' and self.descuento > 0:
             descuento = self.producto.precio * self.descuento / 100
             self.precio_final = self.producto.precio - descuento
+        elif self.tipo_oferta == 'rebaja' and self.precio_rebaja > 0:
+            self.precio_final = self.precio_rebaja
         elif self.tipo_oferta == 'combinar' and self.monto_combinar > 0:
             self.precio_final = self.monto_combinar
         elif self.tipo_oferta == 'multiplicidad':

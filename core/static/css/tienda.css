@@ -177,10 +177,15 @@ body {
     align-items: center;
     justify-content: center;
 }
-.flyer-slide img {
+.flyer-slide img,
+.flyer-slide video {
     width: 100%;
     max-height: 400px;
     object-fit: contain;
+}
+.flyer-slide video {
+    display: block;
+    margin: 0 auto;
 }
 .flyer-caption {
     position: absolute;

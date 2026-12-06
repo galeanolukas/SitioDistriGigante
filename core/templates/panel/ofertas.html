@@ -65,6 +65,8 @@
                     <td>
                         {% if o.tipo_oferta == 'descuento' %}
                             <span class="badge text-bg-danger">-{{ o.descuento }}% OFF</span>
+                        {% elif o.tipo_oferta == 'rebaja' %}
+                            <span class="badge text-bg-danger">-{{ o.pct_rebaja }}% OFF</span>
                         {% elif o.tipo_oferta == 'combinar' %}
                             <span class="badge text-bg-info">Combo</span>
                             {% if o.producto_combinar %}
@@ -111,6 +113,7 @@
                                 <label class="form-label small mb-1">Tipo</label>
                                 <select name="tipo_oferta" class="form-select form-select-sm oferta-tipo">
                                     <option value="descuento" {% if o.tipo_oferta == 'descuento' %}selected{% endif %}>Descuento %</option>
+                                    <option value="rebaja" {% if o.tipo_oferta == 'rebaja' %}selected{% endif %}>Precio fijo</option>
                                     <option value="combinar" {% if o.tipo_oferta == 'combinar' %}selected{% endif %}>Combo</option>
                                     <option value="multiplicidad" {% if o.tipo_oferta == 'multiplicidad' %}selected{% endif %}>Multiplicidad</option>
                                 </select>
@@ -119,6 +122,11 @@
                                 <label class="form-label small mb-1">Descuento %</label>
                                 <input type="number" name="descuento" value="{{ o.descuento }}"
                                        min="1" max="100" class="form-control form-control-sm">
+                            </div>
+                            <div class="col-md-2 col-6 campo-tipo" data-tipo="rebaja">
+                                <label class="form-label small mb-1">Precio rebajado $</label>
+                                <input type="number" name="precio_rebaja" value="{{ o.precio_rebaja|floatformat:2 }}"
+                                       step="0.01" min="0" class="form-control form-control-sm">
                             </div>
                             <div class="col-md-3 campo-tipo" data-tipo="combinar">
                                 <label class="form-label small mb-1">Producto combo</label>

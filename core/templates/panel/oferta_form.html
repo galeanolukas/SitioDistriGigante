@@ -18,6 +18,7 @@
             <label class="form-label">Tipo de oferta</label>
             <select name="tipo_oferta" class="form-select oferta-tipo">
                 <option value="descuento" {% if oferta.tipo_oferta == 'descuento' %}selected{% endif %}>Descuento porcentual</option>
+                <option value="rebaja" {% if oferta.tipo_oferta == 'rebaja' %}selected{% endif %}>Precio fijo rebajado</option>
                 <option value="combinar" {% if oferta.tipo_oferta == 'combinar' %}selected{% endif %}>Combo con otro producto</option>
                 <option value="multiplicidad" {% if oferta.tipo_oferta == 'multiplicidad' %}selected{% endif %}>2x1, 3x2, etc.</option>
             </select>
@@ -37,6 +38,12 @@
             <label class="form-label">Descuento %</label>
             <input type="number" name="descuento" min="1" max="100"
                    value="{{ oferta.descuento|default:'' }}" class="form-control" placeholder="Ej: 15">
+        </div>
+
+        <div class="col-md-4 campo-tipo" data-tipo="rebaja">
+            <label class="form-label">Precio rebajado $ (hoy: ${{ producto.precio|floatformat:0 }})</label>
+            <input type="number" name="precio_rebaja" step="0.01" min="0"
+                   value="{{ oferta.precio_rebaja|default:'' }}" class="form-control" placeholder="Ej: 6000">
         </div>
 
         <div class="col-md-6 campo-tipo" data-tipo="combinar">

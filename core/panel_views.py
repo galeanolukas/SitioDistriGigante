@@ -609,14 +609,16 @@ def flyers(request):
     if request.method == 'POST':
         titulo = request.POST.get('titulo', '').strip()
         imagen = request.FILES.get('imagen')
+        video = request.FILES.get('video')
         if not titulo:
             messages.error(request, "El título es obligatorio.")
-        elif not imagen:
-            messages.error(request, "Subí una imagen para el flyer.")
+        elif not imagen and not video:
+            messages.error(request, "Subí una imagen o un video para el flyer.")
         else:
             CarruselImages.objects.create(
                 titulo=titulo,
-                imagen=imagen,
+                imagen=imagen or 'default_image.png',
+                video=video,
                 texto=request.POST.get('texto', '').strip(),
                 color_texto=request.POST.get('color_texto') or '#FFFFFF',
                 color_fondo=request.POST.get('color_fondo') or '#000000',
@@ -647,6 +649,11 @@ def flyer_guardar(request, flyer_id):
     flyer.color_fondo = request.POST.get('color_fondo') or '#000000'
     if request.FILES.get('imagen'):
         flyer.imagen = request.FILES['imagen']
+    if request.FILES.get('video'):
+        flyer.video = request.FILES['video']
+    elif request.POST.get('quitar_video'):
+        flyer.video.delete(save=False)
+        flyer.video = None
     flyer.save()
     messages.success(request, f"Flyer '{flyer.titulo}' actualizado.")
     return redirect('panel_flyers')
@@ -783,6 +790,7 @@ def oferta_form(request, product_id):
         oferta = oferta or Oferta(producto=producto)
         oferta.tipo_oferta = tipo
         oferta.descuento = 0
+        oferta.precio_rebaja = 0
         oferta.monto_combinar = 0
         oferta.producto_combinar = None
         oferta.tipo_multiplicidad = None
@@ -801,6 +809,13 @@ def oferta_form(request, product_id):
                 oferta.descuento = 0
             if not 1 <= oferta.descuento <= 100:
                 error = "El descuento debe ser entre 1 y 100."
+        elif not error and tipo == 'rebaja':
+            try:
+                oferta.precio_rebaja = Decimal(request.POST.get('precio_rebaja') or '0')
+            except InvalidOperation:
+                oferta.precio_rebaja = 0
+            if not 0 < oferta.precio_rebaja < producto.precio:
+                error = "El precio de rebaja debe ser mayor a 0 y menor al precio de lista."
         elif not error and tipo == 'combinar':
             oferta.producto_combinar = Product.objects.filter(
                 id=request.POST.get('producto_combinar')).first()

@@ -13,9 +13,13 @@
             <label class="form-label small mb-1">Título *</label>
             <input type="text" name="titulo" class="form-control form-control-sm" required>
         </div>
-        <div class="col-12 col-md-4">
-            <label class="form-label small mb-1">Imagen *</label>
-            <input type="file" name="imagen" accept="image/*" class="form-control form-control-sm" required>
+        <div class="col-12 col-md-2">
+            <label class="form-label small mb-1">Imagen</label>
+            <input type="file" name="imagen" accept="image/*" class="form-control form-control-sm">
+        </div>
+        <div class="col-12 col-md-2">
+            <label class="form-label small mb-1">o Video</label>
+            <input type="file" name="video" accept="video/*" class="form-control form-control-sm">
         </div>
         <div class="col-6 col-md-2">
             <label class="form-label small mb-1">Color texto</label>
@@ -42,8 +46,13 @@
         <div class="panel-card p-0 overflow-hidden h-100 d-flex flex-column">
             <div class="position-relative" style="background:{{ flyer.color_fondo }}; min-height:140px;
                         display:flex; align-items:center; justify-content:center;">
+                {% if flyer.video %}
+                <video src="{{ flyer.video.url }}" muted loop playsinline controls
+                       style="width:100%; max-height:200px; object-fit:cover;"></video>
+                {% else %}
                 <img src="{{ flyer.imagen.url }}" alt="{{ flyer.titulo }}"
                      style="width:100%; max-height:200px; object-fit:cover;">
+                {% endif %}
                 <div class="position-absolute bottom-0 start-0 p-2" style="color:{{ flyer.color_texto }}; text-shadow:0 1px 4px rgba(0,0,0,.5)">
                     <strong>{{ flyer.titulo }}</strong>
                     {% if flyer.texto %}<div class="small">{{ flyer.texto|truncatewords:12 }}</div>{% endif %}
@@ -86,6 +95,16 @@
                         <div class="col-12">
                             <label class="form-label small mb-1">Reemplazar imagen (opcional)</label>
                             <input type="file" name="imagen" accept="image/*" class="form-control form-control-sm">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label small mb-1">{% if flyer.video %}Reemplazar video{% else %}Video{% endif %} (opcional)</label>
+                            <input type="file" name="video" accept="video/*" class="form-control form-control-sm">
+                            {% if flyer.video %}
+                            <div class="form-check mt-1">
+                                <input type="checkbox" name="quitar_video" class="form-check-input" id="qv-{{ flyer.id }}">
+                                <label class="form-check-label small" for="qv-{{ flyer.id }}">Quitar video (volver a imagen)</label>
+                            </div>
+                            {% endif %}
                         </div>
                         <div class="col-12">
                             <button class="btn btn-sm btn-primary w-100">Guardar cambios</button>

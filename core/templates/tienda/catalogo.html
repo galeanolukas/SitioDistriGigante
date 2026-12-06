@@ -19,7 +19,11 @@
         {% for flyer in flyers %}
         <div class="carousel-item {% if forloop.first %}active{% endif %}">
             <div class="flyer-slide" style="background-color: {{ flyer.color_fondo }}">
+                {% if flyer.video %}
+                <video src="{{ flyer.video.url }}" autoplay muted loop playsinline preload="auto"></video>
+                {% else %}
                 <img src="{{ flyer.imagen.url }}" alt="{{ flyer.titulo }}">
+                {% endif %}
                 {% if flyer.titulo or flyer.texto %}
                 <div class="flyer-caption" style="color: {{ flyer.color_texto }}">
                     <h2>{{ flyer.titulo }}</h2>
@@ -39,6 +43,18 @@
     </button>
     {% endif %}
 </div>
+<script>
+(function () {
+    var car = document.getElementById('flyers');
+    car.addEventListener('slide.bs.carousel', function () {
+        car.querySelectorAll('video').forEach(function (v) { v.pause(); });
+    });
+    car.addEventListener('slid.bs.carousel', function () {
+        var v = car.querySelector('.carousel-item.active video');
+        if (v) { v.play(); }
+    });
+})();
+</script>
 {% endif %}
 
 {% if ofertas and not q and tp != 'ofertas' %}

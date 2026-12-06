@@ -35,6 +35,8 @@
         {% if product.en_oferta %}
           {% if product.en_oferta.tipo_oferta == 'descuento' %}
             <span class="offer-badge discount">{{ product.en_oferta.descuento }}% OFF</span>
+          {% elif product.en_oferta.tipo_oferta == 'rebaja' %}
+            <span class="offer-badge discount">{{ product.en_oferta.pct_rebaja }}% OFF</span>
           {% elif product.en_oferta.tipo_oferta == 'combinar' %}
             <span class="offer-badge combo">COMBO</span>
           {% elif product.en_oferta.tipo_oferta == 'multiplicidad' %}
