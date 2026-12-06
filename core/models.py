@@ -66,8 +66,10 @@ class CarruselImages(models.Model):
 	texto = models.TextField(null=True, blank=True)
 	color_texto = ColorField(samples=COLOR_PALETTE, default="#FFFFFF")
 	color_fondo = ColorField(samples=COLOR_PALETTE, default="#000000")
+	orden = models.PositiveIntegerField(default=0, verbose_name="Orden en el carrusel")
 
 	class Meta:
+		ordering = ['orden', 'id']
 		verbose_name = 'Flayer/Imagen'
 		verbose_name_plural = 'Cartel Carrousel'
 	def __str__(self):

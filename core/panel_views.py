@@ -615,6 +615,13 @@ def flyers(request):
         elif not imagen and not video:
             messages.error(request, "Subí una imagen o un video para el flyer.")
         else:
+            try:
+                orden = int(request.POST.get('orden') or 0)
+            except ValueError:
+                orden = 0
+            if orden <= 0:
+                ultimo = CarruselImages.objects.order_by('-orden').first()
+                orden = (ultimo.orden + 1) if ultimo else 1
             CarruselImages.objects.create(
                 titulo=titulo,
                 imagen=imagen or 'default_image.png',
@@ -622,6 +629,7 @@ def flyers(request):
                 texto=request.POST.get('texto', '').strip(),
                 color_texto=request.POST.get('color_texto') or '#FFFFFF',
                 color_fondo=request.POST.get('color_fondo') or '#000000',
+                orden=orden,
             )
             messages.success(request, f"Flyer '{titulo}' creado.")
         return redirect('panel_flyers')
@@ -647,6 +655,10 @@ def flyer_guardar(request, flyer_id):
     flyer.texto = request.POST.get('texto', '').strip()
     flyer.color_texto = request.POST.get('color_texto') or '#FFFFFF'
     flyer.color_fondo = request.POST.get('color_fondo') or '#000000'
+    try:
+        flyer.orden = int(request.POST.get('orden') or flyer.orden)
+    except ValueError:
+        pass
     if request.FILES.get('imagen'):
         flyer.imagen = request.FILES['imagen']
     if request.FILES.get('video'):

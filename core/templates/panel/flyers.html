@@ -21,11 +21,15 @@
             <label class="form-label small mb-1">o Video</label>
             <input type="file" name="video" accept="video/*" class="form-control form-control-sm">
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-4 col-md-1">
+            <label class="form-label small mb-1">Orden</label>
+            <input type="number" name="orden" min="1" class="form-control form-control-sm" placeholder="Auto">
+        </div>
+        <div class="col-4 col-md-1">
             <label class="form-label small mb-1">Color texto</label>
             <input type="color" name="color_texto" value="#FFFFFF" class="form-control form-control-color form-control-sm w-100">
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-4 col-md-2">
             <label class="form-label small mb-1">Color fondo</label>
             <input type="color" name="color_fondo" value="#0d2570" class="form-control form-control-color form-control-sm w-100">
         </div>
@@ -57,6 +61,7 @@
                     <strong>{{ flyer.titulo }}</strong>
                     {% if flyer.texto %}<div class="small">{{ flyer.texto|truncatewords:12 }}</div>{% endif %}
                 </div>
+                <span class="position-absolute top-0 end-0 m-1 badge text-bg-dark" title="Orden en el carrusel">#{{ flyer.orden }}</span>
             </div>
             <div class="p-2 d-flex gap-2 mt-auto">
                 <button class="btn btn-sm btn-outline-primary flex-fill" type="button"
@@ -82,12 +87,17 @@
                             <label class="form-label small mb-1">Texto</label>
                             <textarea name="texto" rows="2" class="form-control form-control-sm">{{ flyer.texto }}</textarea>
                         </div>
-                        <div class="col-6">
+                        <div class="col-4">
+                            <label class="form-label small mb-1">Orden</label>
+                            <input type="number" name="orden" min="0" value="{{ flyer.orden }}"
+                                   class="form-control form-control-sm">
+                        </div>
+                        <div class="col-4">
                             <label class="form-label small mb-1">Color texto</label>
                             <input type="color" name="color_texto" value="{{ flyer.color_texto }}"
                                    class="form-control form-control-color form-control-sm w-100">
                         </div>
-                        <div class="col-6">
+                        <div class="col-4">
                             <label class="form-label small mb-1">Color fondo</label>
                             <input type="color" name="color_fondo" value="{{ flyer.color_fondo }}"
                                    class="form-control form-control-color form-control-sm w-100">
