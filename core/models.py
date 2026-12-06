@@ -60,6 +60,15 @@ class CarruselImages(models.Model):
 		("#000000", "black", ),
 	]
 
+	EFECTO_CHOICES = [
+		('none', 'Sin efecto'),
+		('fade', 'Aparecer (fade)'),
+		('izquierda', 'Desde la izquierda'),
+		('derecha', 'Desde la derecha'),
+		('arriba', 'Desde arriba'),
+		('abajo', 'Desde abajo'),
+	]
+
 	titulo = models.CharField(max_length=200, blank=True, default='')
 	imagen = models.ImageField(upload_to='', default='default_image.png')
 	video = models.FileField(upload_to='video/', null=True, blank=True)
@@ -67,13 +76,15 @@ class CarruselImages(models.Model):
 	color_texto = ColorField(samples=COLOR_PALETTE, default="#FFFFFF")
 	color_fondo = ColorField(samples=COLOR_PALETTE, default="#000000")
 	orden = models.PositiveIntegerField(default=0, verbose_name="Orden en el carrusel")
+	efecto = models.CharField(max_length=20, choices=EFECTO_CHOICES, default='fade',
+	                          verbose_name="Efecto de entrada del título")
 
 	class Meta:
 		ordering = ['orden', 'id']
 		verbose_name = 'Flayer/Imagen'
 		verbose_name_plural = 'Cartel Carrousel'
 	def __str__(self):
-		return self.titulo
+		return self.titulo or f"Flyer #{self.orden or self.pk or ''}"
 
 
 class Pedido(models.Model):

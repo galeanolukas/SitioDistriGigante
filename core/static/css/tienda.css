@@ -207,6 +207,33 @@ body {
 .flyer-audio:hover {
     background: rgba(0, 0, 0, .75);
 }
+/* Efectos de entrada del titulo del flyer (se disparan al activarse el slide) */
+@keyframes flyer-fade {
+    from { opacity: 0; }
+    to { opacity: 1; }
+}
+@keyframes flyer-izquierda {
+    from { opacity: 0; transform: translateX(-60px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes flyer-derecha {
+    from { opacity: 0; transform: translateX(60px); }
+    to { opacity: 1; transform: translateX(0); }
+}
+@keyframes flyer-arriba {
+    from { opacity: 0; transform: translateY(-45px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+@keyframes flyer-abajo {
+    from { opacity: 0; transform: translateY(45px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+.carousel-item.active .fx-fade { animation: flyer-fade .8s ease .3s both; }
+.carousel-item.active .fx-izquierda { animation: flyer-izquierda .8s ease .3s both; }
+.carousel-item.active .fx-derecha { animation: flyer-derecha .8s ease .3s both; }
+.carousel-item.active .fx-arriba { animation: flyer-arriba .8s ease .3s both; }
+.carousel-item.active .fx-abajo { animation: flyer-abajo .8s ease .3s both; }
+
 .flyer-caption {
     position: absolute;
     inset: 0;

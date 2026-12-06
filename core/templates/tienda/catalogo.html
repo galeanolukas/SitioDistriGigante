@@ -28,8 +28,8 @@
                 <img src="{{ flyer.imagen.url }}" alt="{{ flyer.titulo }}">
                 {% endif %}
                 {% if flyer.titulo or flyer.texto %}
-                <div class="flyer-caption" style="color: {{ flyer.color_texto }}">
-                    <h2>{{ flyer.titulo }}</h2>
+                <div class="flyer-caption fx-{{ flyer.efecto|default:'none' }}" style="color: {{ flyer.color_texto }}">
+                    {% if flyer.titulo %}<h2>{{ flyer.titulo }}</h2>{% endif %}
                     {% if flyer.texto %}<p>{{ flyer.texto }}</p>{% endif %}
                 </div>
                 {% endif %}
