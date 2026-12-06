@@ -121,10 +121,20 @@ def pedido_accion(request, pedido_id):
 def home(request):
     if request.rol == 'vendedor':
         return redirect('panel_clientes')
+    if request.method == 'POST' and _solo_admin(request):
+        tema = request.POST.get('tema')
+        if tema in dict(ConfiguracionTienda.TEMA_CHOICES):
+            cfg = ConfiguracionTienda.get()
+            cfg.tema = tema
+            cfg.save(update_fields=['tema'])
+            messages.success(request, f"Tema '{cfg.get_tema_display()}' activado.")
+        return redirect('panel')
     hoy = timezone.now().date()
     pedidos_hoy = Pedido.objects.filter(fecha_pedido__date=hoy).exclude(estado='cancelado')
 
     context = {
+        'cfg_tema': ConfiguracionTienda.get().tema,
+        'temas': ConfiguracionTienda.TEMA_CHOICES,
         'rol': request.rol,
         'rol_label': ROL_LABELS.get(request.rol, request.rol),
         'pendientes': Pedido.objects.filter(estado='pendiente').count(),

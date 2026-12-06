@@ -698,6 +698,131 @@ body {
 
 #cartToast { background: var(--ink); color: #fff; border: 0; }
 
+/* ==================== TEMAS DECORATIVOS ==================== */
+
+/* ---------- Nieve (tema navideño) ---------- */
+.nieve {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 2000;
+    overflow: hidden;
+}
+.nieve i {
+    position: absolute;
+    top: -10px;
+    border-radius: 50%;
+    background: #fff;
+    box-shadow: 0 0 6px rgba(255, 255, 255, .8);
+    animation: nieve-caer linear infinite;
+}
+@keyframes nieve-caer {
+    0%   { transform: translateY(-10px) translateX(0); }
+    50%  { transform: translateY(50vh) translateX(var(--sway)); }
+    100% { transform: translateY(105vh) translateX(0); }
+}
+
+/* ---------- Luces navideñas titilantes ---------- */
+.navidad-luces {
+    height: 18px;
+    background:
+        radial-gradient(circle 5px at 10px 9px, #e01b24 50%, transparent 51%),
+        radial-gradient(circle 5px at 30px 9px, #ffd21f 50%, transparent 51%),
+        radial-gradient(circle 5px at 50px 9px, #2e7d32 50%, transparent 51%),
+        radial-gradient(circle 5px at 70px 9px, #1e4fd8 50%, transparent 51%);
+    background-size: 80px 18px;
+    background-repeat: repeat-x;
+    animation: luces-titilar 1.2s ease-in-out infinite alternate;
+}
+@keyframes luces-titilar {
+    from { filter: brightness(.55); }
+    to   { filter: brightness(1.3) drop-shadow(0 0 4px rgba(255,255,255,.6)); }
+}
+
+/* ---------- Tema navideño ---------- */
+.tema-navidad .tienda-header {
+    background: linear-gradient(90deg, #7a0c00 0%, #c62828 55%, #1b5e20 100%);
+}
+.tema-navidad .top-banner {
+    background: #1b5e20;
+    color: #ffd21f;
+}
+.tema-navidad .cats-bar {
+    background: linear-gradient(90deg, #1b5e20 0%, #2e7d32 60%, #43a047 100%);
+}
+.tema-navidad .cat-chip.active { color: #1b5e20; }
+.tema-navidad .seccion-titulo { border-left-color: #1b5e20; }
+.tema-navidad .ver-todas { color: #c62828; }
+.tema-navidad .subs-bar .cat-chip.active { background: #c62828; border-color: #c62828; }
+.tema-navidad .badge-oferta { background: #c62828 !important; }
+.tema-navidad .btn-add { background: #1b5e20; }
+.tema-navidad .tienda-footer { border-top-color: #ffd21f; }
+.tema-navidad .mobile-nav a.active,
+.tema-navidad .mobile-nav a:hover { color: #c62828; }
+
+/* ---------- Tema oscuro ---------- */
+.tema-oscuro {
+    --bg: #14171c;
+    --card: #1e232b;
+    --ink: #e8eaed;
+    background: var(--bg);
+    color: var(--ink);
+}
+.tema-oscuro .prod-card {
+    background: var(--card);
+    box-shadow: 0 2px 10px rgba(0, 0, 0, .4);
+}
+.tema-oscuro .prod-nombre,
+.tema-oscuro .product-title,
+.tema-oscuro .seccion-titulo { color: #f1f3f5; }
+.tema-oscuro .prod-precio .precio-final { color: #ffd21f; }
+.tema-oscuro .prod-marca, .tema-oscuro .prod-pack { color: #9aa4b0; }
+.tema-oscuro .text-muted { color: #9aa4b0 !important; }
+.tema-oscuro .subs-bar {
+    background: var(--card);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, .4);
+}
+.tema-oscuro .subs-bar .cat-chip {
+    background: #2a303a;
+    color: #dfe5ec;
+}
+.tema-oscuro .subs-bar .cat-chip:hover { background: #3a424e; color: #fff; }
+.tema-oscuro .qv-content { background: var(--card); color: var(--ink); }
+.tema-oscuro .qv-nombre, .tema-oscuro .qv-precio { color: #f1f3f5; }
+.tema-oscuro .qv-precio .precio-final { color: #ffd21f; }
+.tema-oscuro .form-control,
+.tema-oscuro .form-select {
+    background-color: #232932;
+    border-color: #3a4250;
+    color: #e8eaed;
+}
+.tema-oscuro .form-control::placeholder { color: #7a8492; }
+.tema-oscuro .form-control:focus,
+.tema-oscuro .form-select:focus {
+    background-color: #232932;
+    color: #fff;
+    border-color: var(--accent);
+}
+.tema-oscuro .page-link {
+    background: var(--card);
+    border-color: #3a4250;
+    color: #dfe5ec;
+}
+.tema-oscuro .page-item.active .page-link {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+}
+.tema-oscuro .empty-state { color: #7a8492; }
+.tema-oscuro .confirmado-wrap h1,
+.tema-oscuro h1, .tema-oscuro h2, .tema-oscuro h3 { color: #f1f3f5; }
+.tema-oscuro .mobile-nav {
+    background: var(--card);
+    border-top-color: #3a4250;
+}
+.tema-oscuro .mobile-nav a { color: #9aa4b0; }
+.tema-oscuro .resumen-item { color: #dfe5ec; }
+
 /* ---------- Modal previsualización ---------- */
 .qv-content {
     border: 0;

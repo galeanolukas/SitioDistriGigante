@@ -31,6 +31,24 @@
     </div>
 </div>
 
+{% if rol == 'admin' %}
+<div class="panel-card mb-4">
+    <h2 class="h6 fw-bold mb-2"><i class="bi bi-palette2"></i> Apariencia de la tienda</h2>
+    <form method="post" class="d-flex flex-wrap gap-2">
+        {% csrf_token %}
+        {% for valor, label in temas %}
+        <button name="tema" value="{{ valor }}"
+                class="btn btn-sm {% if cfg_tema == valor %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            {% if valor == 'normal' %}<i class="bi bi-shop"></i>
+            {% elif valor == 'oscuro' %}<i class="bi bi-moon-stars"></i>
+            {% elif valor == 'navidad' %}<i class="bi bi-snow"></i>{% endif %}
+            {{ label }}{% if cfg_tema == valor %} — activo{% endif %}
+        </button>
+        {% endfor %}
+    </form>
+</div>
+{% endif %}
+
 <div class="row g-3">
     {% if rol == 'admin' or rol == 'mostrador' %}
     <div class="col-md-4">

@@ -1101,6 +1101,14 @@ class ConfiguracionTienda(models.Model):
     mp_habilitado = models.BooleanField(
         default=True, verbose_name="Permitir pago con MercadoPago")
 
+    TEMA_CHOICES = [
+        ('normal', 'Normal'),
+        ('oscuro', 'Modo oscuro'),
+        ('navidad', 'Navideño'),
+    ]
+    tema = models.CharField(max_length=20, choices=TEMA_CHOICES, default='normal',
+                            verbose_name="Tema decorativo del sitio")
+
     # Sync con el sistema Suplai (stock/precios)
     suplai_sync_activo = models.BooleanField(
         default=False, verbose_name="Sync automático con Suplai",

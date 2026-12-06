@@ -20,7 +20,7 @@
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="{% static 'css/tienda.css' %}">
 </head>
-<body>
+<body class="tema-{{ tienda_cfg.tema|default:'normal' }}">
 
     {% if tienda_cfg.banner_activo and tienda_cfg.banner_texto %}
     <div class="top-banner">{{ tienda_cfg.banner_texto }}</div>
@@ -89,6 +89,9 @@
         </div>
         {% endif %}
     </header>
+    {% if tienda_cfg.tema == 'navidad' %}
+    <div class="navidad-luces" aria-hidden="true"></div>
+    {% endif %}
 
     <main class="container-fluid catalog-wrap py-3 pb-5">
         {% if messages %}
@@ -201,5 +204,27 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
     <script src="{% static 'js/tienda.js' %}"></script>
+    {% if tienda_cfg.tema == 'navidad' %}
+    <script>
+    (function () {
+        var capa = document.createElement('div');
+        capa.className = 'nieve';
+        capa.setAttribute('aria-hidden', 'true');
+        for (var i = 0; i < 45; i++) {
+            var c = document.createElement('i');
+            var size = (3 + Math.random() * 6).toFixed(1);
+            c.style.left = (Math.random() * 100).toFixed(2) + 'vw';
+            c.style.width = size + 'px';
+            c.style.height = size + 'px';
+            c.style.opacity = (0.4 + Math.random() * 0.6).toFixed(2);
+            c.style.animationDuration = (6 + Math.random() * 8).toFixed(1) + 's';
+            c.style.animationDelay = (-Math.random() * 12).toFixed(1) + 's';
+            c.style.setProperty('--sway', ((Math.random() * 60) - 30).toFixed(0) + 'px');
+            capa.appendChild(c);
+        }
+        document.body.appendChild(capa);
+    })();
+    </script>
+    {% endif %}
 </body>
 </html>
