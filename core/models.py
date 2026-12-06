@@ -69,6 +69,14 @@ class CarruselImages(models.Model):
 		('abajo', 'Desde abajo'),
 	]
 
+	POSICION_CHOICES = [
+		('centro', 'Centro'),
+		('sup-izq', 'Arriba izquierda'),
+		('sup-der', 'Arriba derecha'),
+		('inf-izq', 'Abajo izquierda'),
+		('inf-der', 'Abajo derecha'),
+	]
+
 	titulo = models.CharField(max_length=200, blank=True, default='')
 	imagen = models.ImageField(upload_to='', default='default_image.png')
 	video = models.FileField(upload_to='video/', null=True, blank=True)
@@ -78,6 +86,10 @@ class CarruselImages(models.Model):
 	orden = models.PositiveIntegerField(default=0, verbose_name="Orden en el carrusel")
 	efecto = models.CharField(max_length=20, choices=EFECTO_CHOICES, default='fade',
 	                          verbose_name="Efecto de entrada del título")
+	posicion = models.CharField(max_length=20, choices=POSICION_CHOICES, default='centro',
+	                            verbose_name="Posición del título")
+	fondo_texto = models.CharField(max_length=20, blank=True, default='',
+	                               verbose_name="Fondo del texto (color)")
 
 	class Meta:
 		ordering = ['orden', 'id']

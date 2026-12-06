@@ -243,8 +243,24 @@ body {
     padding: 2rem;
     text-shadow: 0 2px 8px rgba(0,0,0,.4);
 }
+/* Posiciones del caption dentro del slide */
+.flyer-caption.pos-centro  { justify-content: center; align-items: flex-start; }
+.flyer-caption.pos-sup-izq { justify-content: flex-start; align-items: flex-start; }
+.flyer-caption.pos-sup-der { justify-content: flex-start; align-items: flex-end; text-align: right; }
+.flyer-caption.pos-inf-izq { justify-content: flex-end; align-items: flex-start; }
+.flyer-caption.pos-inf-der { justify-content: flex-end; align-items: flex-end; text-align: right; }
+
+.flyer-caption-box { max-width: 32rem; }
+.flyer-caption-box.con-fondo {
+    padding: .9rem 1.2rem;
+    border-radius: .9rem;
+    border: 2px solid transparent;
+    text-shadow: none;
+    box-shadow: 0 4px 14px rgba(0, 0, 0, .35);
+}
 .flyer-caption h2 { font-weight: 800; font-size: clamp(1.4rem, 4vw, 2.4rem); }
 .flyer-caption p { font-size: clamp(.9rem, 2vw, 1.1rem); max-width: 30rem; }
+.flyer-caption-box p:last-child { margin-bottom: 0; }
 
 /* ---------- Secciones ---------- */
 .seccion-titulo {

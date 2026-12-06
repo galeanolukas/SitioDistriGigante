@@ -28,9 +28,13 @@
                 <img src="{{ flyer.imagen.url }}" alt="{{ flyer.titulo }}">
                 {% endif %}
                 {% if flyer.titulo or flyer.texto %}
-                <div class="flyer-caption fx-{{ flyer.efecto|default:'none' }}" style="color: {{ flyer.color_texto }}">
-                    {% if flyer.titulo %}<h2>{{ flyer.titulo }}</h2>{% endif %}
-                    {% if flyer.texto %}<p>{{ flyer.texto }}</p>{% endif %}
+                <div class="flyer-caption pos-{{ flyer.posicion|default:'centro' }} fx-{{ flyer.efecto|default:'none' }}"
+                     style="color: {{ flyer.color_texto }}">
+                    <div class="flyer-caption-box{% if flyer.fondo_texto %} con-fondo{% endif %}"
+                         {% if flyer.fondo_texto %}style="background-color:{{ flyer.fondo_texto }}; border-color:{{ flyer.fondo_texto }}"{% endif %}>
+                        {% if flyer.titulo %}<h2>{{ flyer.titulo }}</h2>{% endif %}
+                        {% if flyer.texto %}<p>{{ flyer.texto }}</p>{% endif %}
+                    </div>
                 </div>
                 {% endif %}
             </div>

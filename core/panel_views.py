@@ -646,6 +646,9 @@ def flyers(request):
                 color_fondo=request.POST.get('color_fondo') or '#000000',
                 orden=orden,
                 efecto=request.POST.get('efecto') or 'fade',
+                posicion=request.POST.get('posicion') or 'centro',
+                fondo_texto=request.POST.get('fondo_texto', '').strip()
+                            if request.POST.get('usar_fondo') else '',
             )
             messages.success(request, f"Flyer '{titulo or 'sin título'}' creado.")
         return redirect('panel_flyers')
@@ -672,6 +675,11 @@ def flyer_guardar(request, flyer_id):
     efecto = request.POST.get('efecto')
     if efecto:
         flyer.efecto = efecto
+    posicion = request.POST.get('posicion')
+    if posicion:
+        flyer.posicion = posicion
+    flyer.fondo_texto = (request.POST.get('fondo_texto', '').strip()
+                         if request.POST.get('usar_fondo') else '')
     try:
         nuevo_orden = int(request.POST.get('orden') or flyer.orden)
         if nuevo_orden != flyer.orden:

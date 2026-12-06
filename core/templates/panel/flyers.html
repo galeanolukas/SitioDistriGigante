@@ -36,6 +36,26 @@
                 <option value="none">Sin efecto</option>
             </select>
         </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Posición del título</label>
+            <select name="posicion" class="form-select form-select-sm">
+                <option value="centro">Centro</option>
+                <option value="sup-izq">Arriba izquierda</option>
+                <option value="sup-der">Arriba derecha</option>
+                <option value="inf-izq">Abajo izquierda</option>
+                <option value="inf-der">Abajo derecha</option>
+            </select>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Fondo del texto</label>
+            <div class="input-group input-group-sm">
+                <div class="input-group-text">
+                    <input type="checkbox" name="usar_fondo" class="form-check-input mt-0" title="Usar fondo">
+                </div>
+                <input type="color" name="fondo_texto" value="#0d2570"
+                       class="form-control form-control-color form-control-sm" title="Color del fondo">
+            </div>
+        </div>
         <div class="col-4 col-md-1">
             <label class="form-label small mb-1">Color texto</label>
             <input type="color" name="color_texto" value="#FFFFFF" class="form-control form-control-color form-control-sm w-100">
@@ -113,6 +133,28 @@
                                 <option value="abajo" {% if flyer.efecto == 'abajo' %}selected{% endif %}>Desde abajo</option>
                                 <option value="none" {% if flyer.efecto == 'none' %}selected{% endif %}>Sin efecto</option>
                             </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Posición del título</label>
+                            <select name="posicion" class="form-select form-select-sm">
+                                <option value="centro" {% if flyer.posicion == 'centro' %}selected{% endif %}>Centro</option>
+                                <option value="sup-izq" {% if flyer.posicion == 'sup-izq' %}selected{% endif %}>Arriba izquierda</option>
+                                <option value="sup-der" {% if flyer.posicion == 'sup-der' %}selected{% endif %}>Arriba derecha</option>
+                                <option value="inf-izq" {% if flyer.posicion == 'inf-izq' %}selected{% endif %}>Abajo izquierda</option>
+                                <option value="inf-der" {% if flyer.posicion == 'inf-der' %}selected{% endif %}>Abajo derecha</option>
+                            </select>
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label small mb-1">Fondo del texto</label>
+                            <div class="input-group input-group-sm">
+                                <div class="input-group-text">
+                                    <input type="checkbox" name="usar_fondo" class="form-check-input mt-0"
+                                           {% if flyer.fondo_texto %}checked{% endif %} title="Usar fondo">
+                                </div>
+                                <input type="color" name="fondo_texto"
+                                       value="{{ flyer.fondo_texto|default:'#0d2570' }}"
+                                       class="form-control form-control-color form-control-sm" title="Color del fondo">
+                            </div>
                         </div>
                         <div class="col-4">
                             <label class="form-label small mb-1">Color texto</label>
