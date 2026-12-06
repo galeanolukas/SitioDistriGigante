@@ -8,7 +8,7 @@ from django.contrib import messages
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User, Group
 from django.core.paginator import Paginator
-from django.db.models import Q, Sum, Count, Prefetch
+from django.db.models import Q, Sum, Count, Prefetch, F
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
@@ -599,6 +599,20 @@ def clientes(request):
     return render(request, 'panel/clientes.html', context)
 
 
+def _flyer_acomodar_orden(flyer, nuevo_orden):
+    """Reubica un flyer en nuevo_orden corriendo los demas (insertar y desplazar)."""
+    from .models import CarruselImages
+    total = CarruselImages.objects.count()
+    nuevo_orden = max(1, min(nuevo_orden, total))
+    viejo = flyer.orden
+    qs = CarruselImages.objects.exclude(id=flyer.id)
+    if nuevo_orden < viejo:
+        qs.filter(orden__gte=nuevo_orden, orden__lt=viejo).update(orden=F('orden') + 1)
+    elif nuevo_orden > viejo:
+        qs.filter(orden__lte=nuevo_orden, orden__gt=viejo).update(orden=F('orden') - 1)
+    flyer.orden = nuevo_orden
+
+
 @panel_access
 def flyers(request):
     """Gestión de flyers/carteles del carrusel de la tienda"""
@@ -620,6 +634,9 @@ def flyers(request):
             if orden <= 0:
                 ultimo = CarruselImages.objects.order_by('-orden').first()
                 orden = (ultimo.orden + 1) if ultimo else 1
+            else:
+                # Insertar en esa posicion: correr los que siguen
+                CarruselImages.objects.filter(orden__gte=orden).update(orden=F('orden') + 1)
             CarruselImages.objects.create(
                 titulo=titulo,
                 imagen=imagen or 'default_image.png',
@@ -652,7 +669,9 @@ def flyer_guardar(request, flyer_id):
     flyer.color_texto = request.POST.get('color_texto') or '#FFFFFF'
     flyer.color_fondo = request.POST.get('color_fondo') or '#000000'
     try:
-        flyer.orden = int(request.POST.get('orden') or flyer.orden)
+        nuevo_orden = int(request.POST.get('orden') or flyer.orden)
+        if nuevo_orden != flyer.orden:
+            _flyer_acomodar_orden(flyer, nuevo_orden)
     except ValueError:
         pass
     if request.FILES.get('imagen'):
@@ -674,7 +693,9 @@ def flyer_borrar(request, flyer_id):
         return redirect('panel')
     from .models import CarruselImages
     flyer = get_object_or_404(CarruselImages, id=flyer_id)
+    orden_borrado = flyer.orden
     flyer.delete()
+    CarruselImages.objects.filter(orden__gt=orden_borrado).update(orden=F('orden') - 1)
     messages.success(request, "Flyer eliminado.")
     return redirect('panel_flyers')
 
