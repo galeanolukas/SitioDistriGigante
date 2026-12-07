@@ -4,7 +4,7 @@ from decimal import Decimal
 from django.contrib import messages
 from django.contrib.auth.models import User
 from django.core.paginator import Paginator
-from django.db import transaction
+from django.db import transaction, models
 from django.db.models import Q
 from django.http import JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
@@ -93,6 +93,8 @@ def tienda(request, tp=None, es_rubro=False):
         'ofertas': Oferta.objects.filter(activa=True).select_related('producto')[:12],
         'flyers': CarruselImages.objects.all(),
         'destacados': Product.objects.filter(destacado=True, stock__gt=0)[:8],
+        'mas_consultados': (Product.objects.filter(contador_clicks__gt=0, stock__gt=0)
+                            .order_by('-contador_clicks')[:8]),
         'tp': tp,
         'es_rubro': es_rubro,
         'rubro_activo': rubro_activo,
@@ -132,6 +134,8 @@ def api_carrito(request):
         tienda_cart.establecer(request.session, product_id, cantidad)
     else:
         tienda_cart.agregar(request.session, product_id, cantidad)
+        Product.objects.filter(id=product_id).update(
+            contador_carrito=models.F('contador_carrito') + 1)
 
     items, total, count = tienda_cart.detalle(request.session)
     cant_item = request.session.get(tienda_cart.CART_KEY, {}).get(str(product.id), 0)
@@ -177,6 +181,8 @@ def api_presupuesto(request):
 def api_producto(request, product_id):
     """Datos del producto para la previsualización rápida (modal)"""
     product = get_object_or_404(Product, id=product_id)
+    Product.objects.filter(id=product_id).update(
+        contador_clicks=models.F('contador_clicks') + 1)
     precio, oferta = tienda_cart.precio_producto(product)
 
     oferta_data = None

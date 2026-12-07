@@ -37,6 +37,18 @@
 }
 .panel-card h2 { font-size: 1.05rem; font-weight: 800; margin-bottom: .8rem; }
 
+.btn-destacado {
+    border: 1px solid #e3d5a8;
+    color: #c9a227;
+    background: #fff;
+}
+.btn-destacado:hover { background: #fdf6e0; color: #a8861a; }
+.btn-destacado.activo {
+    background: #f5c518;
+    border-color: #f5c518;
+    color: #fff;
+}
+
 .pedido-row {
     border: 1px solid #ececec;
     border-radius: .9rem;

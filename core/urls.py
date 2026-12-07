@@ -27,6 +27,7 @@ urlpatterns = [
     path('panel/flyer/<int:flyer_id>/guardar/', panel_views.flyer_guardar, name='panel_flyer_guardar'),
     path('panel/flyer/<int:flyer_id>/borrar/', panel_views.flyer_borrar, name='panel_flyer_borrar'),
     path('panel/productos/', panel_views.productos, name='panel_productos'),
+    path('panel/producto/<int:product_id>/destacado/', panel_views.producto_destacado, name='panel_producto_destacado'),
     path('panel/producto/nuevo/', panel_views.producto_form, name='panel_producto_nuevo'),
     path('panel/producto/<int:product_id>/editar/', panel_views.producto_form, name='panel_producto_editar'),
     path('panel/producto/<int:product_id>/borrar/', panel_views.producto_borrar, name='panel_producto_borrar'),

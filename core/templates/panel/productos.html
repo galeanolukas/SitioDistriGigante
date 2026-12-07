@@ -10,11 +10,22 @@
 </div>
 
 <div class="panel-card mb-3">
-    <form method="get" class="d-flex gap-2">
-        <input type="search" name="q" value="{{ q }}" class="form-control"
+    <form method="get" class="d-flex gap-2 flex-wrap align-items-center">
+        <input type="search" name="q" value="{{ q }}" class="form-control" style="max-width:320px"
                placeholder="Buscar por nombre, marca o código...">
-        <button class="btn btn-dark px-4">Buscar</button>
-        {% if q %}<a href="{% url 'panel_productos' %}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
+        <select name="cat" class="form-select" style="max-width:220px">
+            <option value="">Todas las categorías</option>
+            {% for c in categorias %}
+            <option value="{{ c.id }}"{% if cat == c.id %} selected{% endif %}>{{ c.nombre }}</option>
+            {% endfor %}
+        </select>
+        <div class="form-check mb-0">
+            <input type="checkbox" name="destacados" value="1" class="form-check-input" id="chkDest"
+                   {% if solo_destacados %}checked{% endif %}>
+            <label class="form-check-label" for="chkDest"><i class="bi bi-star-fill text-warning"></i> Solo destacados</label>
+        </div>
+        <button class="btn btn-dark px-4">Filtrar</button>
+        {% if q or cat or solo_destacados %}<a href="{% url 'panel_productos' %}" class="btn btn-outline-secondary">Limpiar</a>{% endif %}
     </form>
 </div>
 
@@ -59,6 +70,11 @@
                         <small class="text-muted">{{ p.categoria.nombre|default:'—' }}</small>
                     </td>
                     <td class="text-end text-nowrap">
+                        <button type="button" class="btn btn-sm btn-destacado{% if p.destacado %} activo{% endif %}"
+                                data-dest-toggle data-url="{% url 'panel_producto_destacado' p.id %}"
+                                title="Destacar en la home">
+                            <i class="bi bi-star{% if p.destacado %}-fill{% endif %}"></i>
+                        </button>
                         <a href="{% url 'panel_producto_editar' p.id %}?page={{ productos.number }}{% if q %}&q={{ q|urlencode }}{% endif %}" class="btn btn-sm btn-outline-primary">
                             <i class="bi bi-pencil"></i>
                         </a>
@@ -100,4 +116,21 @@
     {% csrf_token %}
 </form>
 {% endfor %}
+
+<script>
+document.querySelectorAll('[data-dest-toggle]').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+        var csrf = (document.cookie.match(/csrftoken=([^;]+)/) || [])[1];
+        fetch(btn.dataset.url, {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrf },
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            if (d.ok) {
+                btn.classList.toggle('activo', d.destacado);
+                btn.querySelector('i').className = 'bi bi-star' + (d.destacado ? '-fill' : '');
+            }
+        });
+    });
+});
+</script>
 {% endblock %}

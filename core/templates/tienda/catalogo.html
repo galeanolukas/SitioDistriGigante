@@ -89,6 +89,28 @@
 </section>
 {% endif %}
 
+{% if destacados and not q and not tp %}
+<section class="mb-4">
+    <h2 class="seccion-titulo"><i class="bi bi-star-fill text-warning"></i> Destacados</h2>
+    <div class="ofertas-scroll">
+        {% for product in destacados %}
+            {% include 'tienda/_producto_card.html' %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
+{% if mas_consultados and not q and not tp %}
+<section class="mb-4">
+    <h2 class="seccion-titulo"><i class="bi bi-fire text-danger"></i> Los más consultados</h2>
+    <div class="ofertas-scroll">
+        {% for product in mas_consultados %}
+            {% include 'tienda/_producto_card.html' %}
+        {% endfor %}
+    </div>
+</section>
+{% endif %}
+
 <section id="catalogo-grid">
     <div class="d-flex justify-content-between align-items-baseline mb-3">
         <h2 class="seccion-titulo">

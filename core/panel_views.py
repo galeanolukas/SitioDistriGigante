@@ -741,18 +741,39 @@ def productos(request):
         return redirect('panel')
 
     q = request.GET.get('q', '').strip()
+    cat = request.GET.get('cat', '')
+    solo_destacados = request.GET.get('destacados') == '1'
     qs = (Product.objects.select_related('categoria', 'en_oferta')
           .order_by('nombre'))
     if q:
         qs = qs.filter(Q(nombre__icontains=q) | Q(marca__icontains=q)
                        | Q(numero__icontains=q))
+    if cat:
+        qs = qs.filter(categoria_id=cat)
+    if solo_destacados:
+        qs = qs.filter(destacado=True)
 
     context = {
         'rol': request.rol,
         'q': q,
+        'cat': int(cat) if cat.isdigit() else '',
+        'solo_destacados': solo_destacados,
+        'categorias': Category.objects.filter(visible=True).order_by('nombre'),
         'productos': Paginator(qs, 30).get_page(request.GET.get('page')),
     }
     return render(request, 'panel/productos.html', context)
+
+
+@panel_access
+@require_POST
+def producto_destacado(request, product_id):
+    """Alterna el flag destacado de un producto (estrella inline en el listado)"""
+    if not _solo_admin(request):
+        return JsonResponse({'ok': False}, status=403)
+    p = get_object_or_404(Product, id=product_id)
+    p.destacado = not p.destacado
+    p.save(update_fields=['destacado'])
+    return JsonResponse({'ok': True, 'destacado': p.destacado})
 
 
 @panel_access
