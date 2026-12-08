@@ -26,6 +26,13 @@
                     <label class="form-label">Dirección</label>
                     <input type="text" name="direccion" class="form-control"
                            value="{{ datos.direccion|default:'' }}" placeholder="Calle y número">
+                    <input type="hidden" name="ubicacion" id="gpsUbicacion">
+                    <div class="d-flex align-items-center gap-2 mt-1">
+                        <button type="button" class="btn-gps" id="btnGps">
+                            <i class="bi bi-geo-alt"></i> Agregar mi ubicación GPS
+                        </button>
+                        <span id="gpsEstado" class="small text-muted"></span>
+                    </div>
                 </div>
                 <div class="col-md-5 mb-3">
                     <label class="form-label">Barrio / Ciudad</label>
@@ -143,4 +150,34 @@
         </div>
     </div>
 </form>
+
+<script>
+(function () {
+    var btn = document.getElementById('btnGps');
+    var estado = document.getElementById('gpsEstado');
+    var input = document.getElementById('gpsUbicacion');
+    if (!btn) return;
+    btn.addEventListener('click', function () {
+        if (!navigator.geolocation) {
+            estado.textContent = 'Tu dispositivo no soporta GPS';
+            return;
+        }
+        estado.textContent = 'Obteniendo ubicación…';
+        btn.disabled = true;
+        navigator.geolocation.getCurrentPosition(function (pos) {
+            var lat = pos.coords.latitude.toFixed(6);
+            var lng = pos.coords.longitude.toFixed(6);
+            input.value = lat + ',' + lng;
+            estado.innerHTML = '✓ Ubicación agregada · ' +
+                '<a href="https://www.google.com/maps?q=' + lat + ',' + lng +
+                '" target="_blank" rel="noopener">ver en el mapa</a>';
+            btn.disabled = false;
+            btn.innerHTML = '<i class="bi bi-geo-alt-fill"></i> Actualizar ubicación';
+        }, function () {
+            estado.textContent = 'No se pudo obtener — revisá los permisos de ubicación';
+            btn.disabled = false;
+        }, { enableHighAccuracy: true, timeout: 10000 });
+    });
+})();
+</script>
 {% endblock %}

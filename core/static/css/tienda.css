@@ -530,6 +530,19 @@ body {
     border: 1px solid #b5dfc0;
     color: #1e6b33;
 }
+
+.btn-gps {
+    border: 1px solid var(--accent, #f5c518);
+    background: #fffbe8;
+    color: #8a6d00;
+    border-radius: 8px;
+    padding: .3rem .7rem;
+    font-size: .8rem;
+    font-weight: 700;
+    cursor: pointer;
+}
+.btn-gps:hover { background: #fdf3d7; }
+.btn-gps:disabled { opacity: .6; cursor: wait; }
 .opcion-info { flex: 1; display: flex; flex-direction: column; }
 .opcion-info small { color: #888; }
 .opcion-costo { font-weight: 800; }

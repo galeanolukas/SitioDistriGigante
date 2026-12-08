@@ -24,6 +24,12 @@
                 {% if pedido.opcion_envio %}· {{ pedido.opcion_envio.nombre }}{% endif %}
                 {% if pedido.contacto_telefono %}· <i class="bi bi-telephone"></i> {{ pedido.contacto_telefono }}{% endif %}
             </span>
+            {% if pedido.cliente.direccion or pedido.cliente.maps_url %}
+            <div class="text-muted small">
+                <i class="bi bi-house"></i> {{ pedido.cliente.direccion }}{% if pedido.cliente.localidad %}, {{ pedido.cliente.localidad }}{% endif %}
+                {% if pedido.cliente.maps_url %} · <a href="{{ pedido.cliente.maps_url }}" target="_blank" rel="noopener"><i class="bi bi-geo-alt-fill"></i> mapa</a>{% endif %}
+            </div>
+            {% endif %}
             {% if pedido.observaciones %}<div class="text-muted small"><i class="bi bi-chat-left-text"></i> {{ pedido.observaciones }}</div>{% endif %}
         </div>
         <div class="acciones-pedido">

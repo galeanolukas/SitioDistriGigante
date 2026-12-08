@@ -24,6 +24,7 @@
                 <span class="text-muted small">
                     {% if pedido.opcion_envio %}<i class="bi bi-truck"></i> {{ pedido.opcion_envio.nombre }} ·{% endif %}
                     {% if pedido.cliente.direccion %}{{ pedido.cliente.direccion }}{% if pedido.cliente.localidad %}, {{ pedido.cliente.localidad }}{% endif %}{% endif %}
+                    {% if pedido.cliente.maps_url %}· <a href="{{ pedido.cliente.maps_url }}" target="_blank" rel="noopener"><i class="bi bi-geo-alt-fill"></i> mapa</a>{% endif %}
                 </span>
                 <div class="acciones-pedido">
                     {% if pedido.estado == 'aprobado' %}

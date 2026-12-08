@@ -267,7 +267,9 @@ def checkout(request):
         else:
             with transaction.atomic():
                 cliente = Cliente.obtener_o_crear(telefono, {
-                    'nombre': nombre, 'direccion': direccion, 'localidad': localidad,
+                    'nombre': nombre, 'direccion': direccion,
+                    'localidad': localidad,
+                    'ubicacion': request.POST.get('ubicacion', '').strip(),
                 })
                 cliente.ultima_compra = timezone.now()
                 if not cliente.vendedor_id:

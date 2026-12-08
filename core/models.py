@@ -1063,6 +1063,8 @@ class Cliente(models.Model):
     telefono = models.CharField(max_length=30, unique=True, verbose_name="Teléfono / WhatsApp")
     direccion = models.CharField(max_length=200, blank=True, verbose_name="Dirección")
     localidad = models.CharField(max_length=150, blank=True, verbose_name="Barrio/Ciudad")
+    ubicacion = models.CharField(max_length=100, blank=True,
+                               verbose_name="Ubicación GPS (lat,lng)")
     notas = models.TextField(blank=True, verbose_name="Notas")
     vendedor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name='clientes_captados', verbose_name="Vendedor asignado")
@@ -1076,6 +1078,13 @@ class Cliente(models.Model):
 
     def __str__(self):
         return f"{self.nombre} ({self.telefono})"
+
+    @property
+    def maps_url(self):
+        """Link a Google Maps con la ubicación GPS del cliente."""
+        if self.ubicacion:
+            return f"https://www.google.com/maps?q={self.ubicacion}"
+        return None
 
     @staticmethod
     def normalizar_telefono(telefono):
