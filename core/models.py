@@ -194,23 +194,39 @@ class Pedido(models.Model):
 
 class OpcionEnvio(models.Model):
     TIPO_ENVIO_CHOICES = [
+        ('retiro', 'Retiro en el local'),
+        ('moto', 'Moto envío'),
+        ('transporte', 'Transporte de la empresa'),
+        ('acordar', 'A acordar con el cliente'),
         ('retiro_tienda', 'Retiro en Tienda'),
         ('envio_domicilio', 'Envío a Domicilio'),
         ('envio_gratis', 'Envío Gratis'),
         ('retiro_sucursal', 'Retiro en Sucursal'),
     ]
-    
-    tipo = models.CharField(max_length=20, choices=TIPO_ENVIO_CHOICES, default='retiro_tienda', 
+
+    tipo = models.CharField(max_length=20, choices=TIPO_ENVIO_CHOICES, default='retiro',
                           verbose_name="Tipo de envío")
     nombre = models.CharField(max_length=100, verbose_name="Nombre de la opción")
     descripcion = models.TextField(blank=True, verbose_name="Descripción")
     costo = models.DecimalField(max_digits=10, decimal_places=0, default=0, verbose_name="Costo")
     activo = models.BooleanField(default=True, verbose_name="Activo")
     tiempo_entrega = models.CharField(max_length=50, blank=True, verbose_name="Tiempo de entrega")
-    
+    orden = models.PositiveIntegerField(default=0, verbose_name="Orden",
+                                        help_text="Menor número = aparece primero")
+    max_items = models.PositiveIntegerField(
+        default=5, verbose_name="Máximo de unidades (moto envío)",
+        help_text="Solo moto envío: máximo de unidades del pedido para ofrecerla")
+    telefono_moto = models.CharField(
+        max_length=30, blank=True, verbose_name="Teléfono del moto envío",
+        help_text="Solo moto envío: número que se muestra al cliente para llamar")
+    cronograma = models.CharField(
+        max_length=200, blank=True, verbose_name="Cronograma de rutas",
+        help_text="Solo transporte: ej. 'Lunes y jueves — Zona Norte'")
+
     class Meta:
         verbose_name = 'Opción de Envío'
         verbose_name_plural = 'Opciones de Envío'
+        ordering = ['orden', 'id']
         
     def __str__(self):
         return f"{self.nombre} - ${self.costo}"

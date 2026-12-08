@@ -255,6 +255,11 @@ def checkout(request):
         opcion_envio = OpcionEnvio.objects.filter(id=opcion_envio_id, activo=True).first()
         if opcion_envio_id and not opcion_envio:
             errores.append("La opción de envío no es válida.")
+        if opcion_envio and opcion_envio.tipo == 'moto' \
+                and cantidad > opcion_envio.max_items:
+            errores.append(
+                f"Moto envío es solo para pedidos de hasta "
+                f"{opcion_envio.max_items} unidades.")
 
         if errores:
             for e in errores:

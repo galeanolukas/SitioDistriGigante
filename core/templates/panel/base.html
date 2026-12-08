@@ -56,6 +56,9 @@
                 <a href="{% url 'panel_categorias' %}" class="cat-chip {% if request.resolver_match.url_name == 'panel_categorias' %}active{% endif %}">
                     <i class="bi bi-tags"></i> Categorías
                 </a>
+                <a href="{% url 'panel_envios' %}" class="cat-chip {% if 'envio' in request.resolver_match.url_name %}active{% endif %}">
+                    <i class="bi bi-truck"></i> Envíos
+                </a>
                 <a href="{% url 'panel_usuarios' %}" class="cat-chip {% if request.resolver_match.url_name == 'panel_usuarios' %}active{% endif %}">
                     <i class="bi bi-people"></i> Usuarios
                 </a>

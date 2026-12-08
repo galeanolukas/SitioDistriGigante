@@ -507,6 +507,7 @@ body {
 }
 .opcion-radio:has(input:checked) { border-color: var(--accent); background: #fff5f5; }
 .opcion-radio input { accent-color: var(--accent); }
+.opcion-deshabilitada { opacity: .55; cursor: not-allowed; }
 .opcion-info { flex: 1; display: flex; flex-direction: column; }
 .opcion-info small { color: #888; }
 .opcion-costo { font-weight: 800; }

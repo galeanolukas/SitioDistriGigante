@@ -43,15 +43,36 @@
         <div class="form-card">
             <h2>Entrega</h2>
             {% for op in opciones_envio %}
+            {% if op.tipo == 'moto' and cantidad > op.max_items %}
+            <label class="opcion-radio opcion-deshabilitada">
+                <input type="radio" name="opcion_envio" value="{{ op.id }}" disabled>
+                <span class="opcion-info">
+                    <strong>{{ op.nombre }}</strong>
+                    <small class="text-danger"><i class="bi bi-exclamation-circle"></i>
+                        Solo para pedidos de hasta {{ op.max_items }} unidades (tenés {{ cantidad }})</small>
+                </span>
+                <span class="opcion-costo">{% if op.costo > 0 %}${{ op.costo|floatformat:0 }}{% else %}Gratis{% endif %}</span>
+            </label>
+            {% else %}
             <label class="opcion-radio">
                 <input type="radio" name="opcion_envio" value="{{ op.id }}" required>
                 <span class="opcion-info">
                     <strong>{{ op.nombre }}</strong>
                     {% if op.descripcion %}<small>{{ op.descripcion }}</small>{% endif %}
+                    {% if op.tipo == 'moto' and op.telefono_moto %}
+                        <small><i class="bi bi-telephone"></i> Coordiná el envío al {{ op.telefono_moto }}</small>
+                    {% endif %}
+                    {% if op.tipo == 'transporte' and op.cronograma %}
+                        <small><i class="bi bi-calendar3"></i> {{ op.cronograma }}</small>
+                    {% endif %}
+                    {% if op.tipo == 'moto' and not op.telefono_moto %}
+                        <small><i class="bi bi-telephone"></i> Te pasamos el teléfono de la moto por WhatsApp</small>
+                    {% endif %}
                     {% if op.tiempo_entrega %}<small><i class="bi bi-clock"></i> {{ op.tiempo_entrega }}</small>{% endif %}
                 </span>
                 <span class="opcion-costo">{% if op.costo > 0 %}${{ op.costo|floatformat:0 }}{% else %}Gratis{% endif %}</span>
             </label>
+            {% endif %}
             {% empty %}
             <p class="text-muted">Coordinaremos la entrega por WhatsApp.</p>
             {% endfor %}

@@ -18,7 +18,7 @@ from .forms import PanelProductForm, MercadoPagoCuentaForm
 from .importer import importar_lista_precios
 from .models import (Pedido, Product, MovimientoCaja, Category, Perfil,
                      DetallePedido, MercadoPagoCuenta, ConfiguracionTienda,
-                     Cliente, MainCategory, Oferta)
+                     Cliente, MainCategory, Oferta, OpcionEnvio)
 
 
 # ---------- Roles ----------
@@ -1108,3 +1108,82 @@ def mp_cuenta(request, cuenta_id=None):
             messages.error(request, 'Revisá los datos de la cuenta.')
 
     return redirect('panel_mp')
+
+
+# ---------- Opciones de envío (solo admin) ----------
+
+TIPOS_ENVIO_NUEVOS = ('retiro', 'moto', 'transporte', 'acordar')
+
+
+def _envio_datos(request, op):
+    """Aplica los campos del form de envío sobre la instancia"""
+    op.tipo = request.POST.get('tipo', 'retiro')
+    if op.tipo not in dict(OpcionEnvio.TIPO_ENVIO_CHOICES):
+        op.tipo = 'retiro'
+    op.nombre = request.POST.get('nombre', '').strip()
+    op.descripcion = request.POST.get('descripcion', '').strip()
+    op.tiempo_entrega = request.POST.get('tiempo_entrega', '').strip()
+    op.cronograma = request.POST.get('cronograma', '').strip()
+    op.telefono_moto = request.POST.get('telefono_moto', '').strip()
+    op.activo = request.POST.get('activo') == 'on'
+    try:
+        op.costo = int(request.POST.get('costo') or 0)
+    except (TypeError, ValueError):
+        op.costo = 0
+    try:
+        op.max_items = max(1, int(request.POST.get('max_items') or 5))
+    except (TypeError, ValueError):
+        op.max_items = 5
+    try:
+        op.orden = int(request.POST.get('orden') or 0)
+    except (TypeError, ValueError):
+        op.orden = 0
+    return bool(op.nombre)
+
+
+@panel_access
+def envios(request):
+    """Gestión de las opciones de envío/retiro del checkout"""
+    if not _solo_admin(request):
+        return redirect('panel')
+
+    if request.method == 'POST':
+        op = _envio_datos(request, OpcionEnvio())
+        if op.nombre:
+            op.save()
+            messages.success(request, f"Opción '{op.nombre}' creada.")
+        else:
+            messages.error(request, "Ingresá un nombre para la opción.")
+        return redirect('panel_envios')
+
+    context = {
+        'rol': request.rol,
+        'opciones': OpcionEnvio.objects.all(),
+        'tipos': OpcionEnvio.TIPO_ENVIO_CHOICES[:4],
+    }
+    return render(request, 'panel/envios.html', context)
+
+
+@panel_access
+@require_POST
+def envio_guardar(request, envio_id):
+    if not _solo_admin(request):
+        return redirect('panel')
+    op = get_object_or_404(OpcionEnvio, id=envio_id)
+    if _envio_datos(request, op):
+        op.save()
+        messages.success(request, f"Opción '{op.nombre}' actualizada.")
+    else:
+        messages.error(request, "El nombre no puede quedar vacío.")
+    return redirect('panel_envios')
+
+
+@panel_access
+@require_POST
+def envio_borrar(request, envio_id):
+    if not _solo_admin(request):
+        return redirect('panel')
+    op = get_object_or_404(OpcionEnvio, id=envio_id)
+    op.delete()
+    messages.success(request, f"Opción '{op.nombre}' eliminada.")
+    return redirect('panel_envios')

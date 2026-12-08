@@ -1,0 +1,152 @@
+{% extends 'panel/base.html' %}
+{% block title %}Envíos — Panel GIGANTE{% endblock %}
+
+{% block content %}
+<h1 class="seccion-titulo mb-1">Opciones de envío</h1>
+<p class="text-muted small mb-3">
+    Lo que el cliente elige en el checkout. <b>Moto envío</b> solo aparece disponible
+    hasta el máximo de unidades configurado y muestra el teléfono del servicio.
+    <b>Transporte</b> muestra el cronograma de rutas. <b>A acordar</b> queda para que
+    el admin cierre la entrega por WhatsApp.
+</p>
+
+<div class="panel-card mb-4">
+    <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle"></i> Nueva opción</h2>
+    <form method="post" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Tipo</label>
+            <select name="tipo" class="form-select form-select-sm" data-tipo-select>
+                {% for val, lbl in tipos %}
+                <option value="{{ val }}">{{ lbl }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Nombre visible</label>
+            <input type="text" name="nombre" class="form-control form-control-sm" required placeholder="Ej: Moto Envío">
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Costo $</label>
+            <input type="number" name="costo" class="form-control form-control-sm" min="0" value="0">
+        </div>
+        <div class="col-6 col-md-1">
+            <label class="form-label small mb-1">Orden</label>
+            <input type="number" name="orden" class="form-control form-control-sm" min="0" value="0">
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label small mb-1">Descripción (opcional)</label>
+            <input type="text" name="descripcion" class="form-control form-control-sm">
+        </div>
+        <div class="col-6 col-md-3 campo-moto" hidden>
+            <label class="form-label small mb-1">Máx. unidades</label>
+            <input type="number" name="max_items" class="form-control form-control-sm" min="1" value="5">
+        </div>
+        <div class="col-6 col-md-3 campo-moto" hidden>
+            <label class="form-label small mb-1">Tel. servicio moto</label>
+            <input type="text" name="telefono_moto" class="form-control form-control-sm" placeholder="Ej: 3704-123456">
+        </div>
+        <div class="col-12 col-md-4 campo-transporte" hidden>
+            <label class="form-label small mb-1">Cronograma de rutas</label>
+            <input type="text" name="cronograma" class="form-control form-control-sm" placeholder="Ej: Lunes y jueves — Zona Norte">
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label small mb-1">Tiempo de entrega (opcional)</label>
+            <input type="text" name="tiempo_entrega" class="form-control form-control-sm" placeholder="Ej: 24-48 hs">
+        </div>
+        <input type="hidden" name="activo" value="on">
+        <div class="col-12 col-md-1">
+            <button class="btn-cta btn-sm w-100">Crear</button>
+        </div>
+    </form>
+</div>
+
+{% for op in opciones %}
+<div class="panel-card mb-3">
+    <form method="post" action="{% url 'panel_envio_guardar' op.id %}" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <div class="col-12 d-flex align-items-center gap-2 mb-1">
+            <span class="badge {% if op.tipo == 'moto' %}text-bg-warning{% elif op.tipo == 'transporte' %}text-bg-info{% elif op.tipo == 'acordar' %}text-bg-secondary{% else %}text-bg-primary{% endif %}">
+                {{ op.get_tipo_display }}
+            </span>
+            <strong>{{ op.nombre }}</strong>
+            {% if not op.activo %}<span class="badge text-bg-danger">inactiva</span>{% endif %}
+            <button form="del-{{ op.id }}" class="btn btn-sm btn-outline-danger ms-auto"
+                    onclick="return confirm('¿Eliminar {{ op.nombre }}?')">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Tipo</label>
+            <select name="tipo" class="form-select form-select-sm" data-tipo-select>
+                {% for val, lbl in tipos %}
+                <option value="{{ val }}"{% if op.tipo == val %} selected{% endif %}>{{ lbl }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Nombre</label>
+            <input type="text" name="nombre" value="{{ op.nombre }}" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-4 col-md-1">
+            <label class="form-label small mb-1">Costo $</label>
+            <input type="number" name="costo" value="{{ op.costo|floatformat:0 }}" class="form-control form-control-sm" min="0">
+        </div>
+        <div class="col-4 col-md-1">
+            <label class="form-label small mb-1">Orden</label>
+            <input type="number" name="orden" value="{{ op.orden }}" class="form-control form-control-sm" min="0">
+        </div>
+        <div class="col-4 col-md-2 d-flex align-items-center">
+            <div class="form-check mb-0">
+                <input type="checkbox" name="activo" class="form-check-input" id="act-{{ op.id }}" {% if op.activo %}checked{% endif %}>
+                <label class="form-check-label small" for="act-{{ op.id }}">Activa</label>
+            </div>
+        </div>
+        <div class="col-12 col-md-3">
+            <label class="form-label small mb-1">Descripción</label>
+            <input type="text" name="descripcion" value="{{ op.descripcion }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-6 col-md-3 campo-moto" {% if op.tipo != 'moto' %}hidden{% endif %}>
+            <label class="form-label small mb-1">Máx. unidades</label>
+            <input type="number" name="max_items" value="{{ op.max_items }}" class="form-control form-control-sm" min="1">
+        </div>
+        <div class="col-6 col-md-3 campo-moto" {% if op.tipo != 'moto' %}hidden{% endif %}>
+            <label class="form-label small mb-1">Tel. servicio moto</label>
+            <input type="text" name="telefono_moto" value="{{ op.telefono_moto }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-12 col-md-4 campo-transporte" {% if op.tipo != 'transporte' %}hidden{% endif %}>
+            <label class="form-label small mb-1">Cronograma de rutas</label>
+            <input type="text" name="cronograma" value="{{ op.cronograma }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label small mb-1">Tiempo de entrega</label>
+            <input type="text" name="tiempo_entrega" value="{{ op.tiempo_entrega }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-12 col-md-1 ms-auto">
+            <button class="btn btn-sm btn-dark w-100">Guardar</button>
+        </div>
+    </form>
+    <form id="del-{{ op.id }}" method="post" action="{% url 'panel_envio_borrar' op.id %}" class="d-none">
+        {% csrf_token %}
+    </form>
+</div>
+{% empty %}
+<div class="panel-card text-center text-muted py-4">No hay opciones de envío cargadas.</div>
+{% endfor %}
+
+<script>
+document.querySelectorAll('[data-tipo-select]').forEach(function (sel) {
+    var form = sel.closest('form');
+    var toggle = function () {
+        form.querySelectorAll('.campo-moto').forEach(function (el) {
+            el.hidden = sel.value !== 'moto';
+        });
+        form.querySelectorAll('.campo-transporte').forEach(function (el) {
+            el.hidden = sel.value !== 'transporte';
+        });
+    };
+    sel.addEventListener('change', toggle);
+    toggle();
+});
+</script>
+{% endblock %}
