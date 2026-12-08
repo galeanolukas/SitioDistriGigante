@@ -1,6 +1,7 @@
 import json
 import os
 import tempfile
+from datetime import datetime
 from decimal import Decimal, InvalidOperation
 from urllib.parse import urlencode
 
@@ -122,19 +123,48 @@ def home(request):
     if request.rol == 'vendedor':
         return redirect('panel_clientes')
     if request.method == 'POST' and _solo_admin(request):
+        cfg = ConfiguracionTienda.get()
+        accion = request.POST.get('accion', '')
         tema = request.POST.get('tema')
         if tema in dict(ConfiguracionTienda.TEMA_CHOICES):
-            cfg = ConfiguracionTienda.get()
             cfg.tema = tema
             cfg.save(update_fields=['tema'])
             messages.success(request, f"Tema '{cfg.get_tema_display()}' activado.")
+        elif accion == 'estado':
+            estado = request.POST.get('forzar_estado')
+            if estado in ('auto', 'abierto', 'cerrado'):
+                cfg.forzar_estado = estado
+                cfg.save(update_fields=['forzar_estado'])
+                messages.success(request,
+                    f"Estado del local: {cfg.get_forzar_estado_display()}.")
+        elif accion == 'horarios':
+            cfg.horario_texto = request.POST.get('horario_texto', '').strip()
+            cfg.dias_abiertos = ','.join(request.POST.getlist('dias'))
+            for campo in ('horario_desde', 'horario_hasta',
+                          'horario2_desde', 'horario2_hasta'):
+                valor = request.POST.get(campo, '').strip()
+                if not valor:
+                    if campo.startswith('horario2'):
+                        setattr(cfg, campo, None)
+                    continue
+                try:
+                    setattr(cfg, campo,
+                            datetime.strptime(valor, '%H:%M').time())
+                except ValueError:
+                    pass
+            cfg.save()
+            messages.success(request, "Horarios de atención actualizados.")
         return redirect('panel')
     hoy = timezone.now().date()
     pedidos_hoy = Pedido.objects.filter(fecha_pedido__date=hoy).exclude(estado='cancelado')
+    cfg = ConfiguracionTienda.get()
 
     context = {
-        'cfg_tema': ConfiguracionTienda.get().tema,
+        'cfg': cfg,
+        'cfg_tema': cfg.tema,
         'temas': ConfiguracionTienda.TEMA_CHOICES,
+        'dias_set': cfg._dias_set(),
+        'local_abierto': cfg.local_esta_abierto(),
         'rol': request.rol,
         'rol_label': ROL_LABELS.get(request.rol, request.rol),
         'pendientes': Pedido.objects.filter(estado='pendiente').count(),

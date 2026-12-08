@@ -1143,6 +1143,30 @@ class ConfiguracionTienda(models.Model):
     suplai_ultimo_reporte = models.TextField(
         blank=True, verbose_name="Reporte del último sync")
 
+    # Horarios de atención del local
+    horario_desde = models.TimeField(default='08:00', verbose_name="Abre")
+    horario_hasta = models.TimeField(default='20:00', verbose_name="Cierra")
+    horario2_desde = models.TimeField(
+        null=True, blank=True, verbose_name="2° turno abre",
+        help_text="Opcional, para horario cortado")
+    horario2_hasta = models.TimeField(
+        null=True, blank=True, verbose_name="2° turno cierra")
+    dias_abiertos = models.CharField(
+        max_length=30, default='0,1,2,3,4,5', verbose_name="Días abierto",
+        help_text="Números de día separados por coma (0=lunes ... 6=domingo)")
+    horario_texto = models.CharField(
+        max_length=200, blank=True, default='Lunes a sábado de 8 a 20 hs',
+        verbose_name="Texto de horarios para el cliente")
+    FORZAR_CHOICES = [
+        ('auto', 'Automático (según horario)'),
+        ('abierto', 'Forzar ABIERTO'),
+        ('cerrado', 'Forzar CERRADO'),
+    ]
+    forzar_estado = models.CharField(
+        max_length=10, choices=FORZAR_CHOICES, default='auto',
+        verbose_name="Estado del local",
+        help_text="Auto sigue el horario; forzar pisa el horario hasta cambiarlo")
+
     class Meta:
         verbose_name = 'Configuración de la Tienda'
         verbose_name_plural = 'Configuración de la Tienda'
@@ -1154,6 +1178,47 @@ class ConfiguracionTienda(models.Model):
     def get(cls):
         obj, _ = cls.objects.get_or_create(pk=1)
         return obj
+
+    def _dias_set(self):
+        return {int(d) for d in (self.dias_abiertos or '').split(',')
+                if d.strip().isdigit()}
+
+    def _turnos(self):
+        return sorted((d, h) for d, h in (
+            (self.horario_desde, self.horario_hasta),
+            (self.horario2_desde, self.horario2_hasta)) if d and h)
+
+    def local_esta_abierto(self, ahora=None):
+        """True si el local atiende ahora (forzado o según horario)."""
+        if self.forzar_estado == 'abierto':
+            return True
+        if self.forzar_estado == 'cerrado':
+            return False
+        ahora = ahora or timezone.localtime()
+        if ahora.weekday() not in self._dias_set():
+            return False
+        t = ahora.time()
+        return any(d <= t < h for d, h in self._turnos())
+
+    def proxima_apertura(self, ahora=None):
+        """Próximo datetime de apertura según horario (None si está abierto)."""
+        ahora = ahora or timezone.localtime()
+        if self.local_esta_abierto(ahora):
+            return None
+        dias = self._dias_set()
+        turnos = self._turnos()
+        if not dias or not turnos:
+            return None
+        from datetime import datetime, timedelta
+        for i in range(8):
+            dia = ahora.date() + timedelta(days=i)
+            if dia.weekday() not in dias:
+                continue
+            for desde, _ in turnos:
+                cand = timezone.make_aware(datetime.combine(dia, desde))
+                if cand > ahora:
+                    return cand
+        return None
 
 
 class MovimientoCaja(models.Model):

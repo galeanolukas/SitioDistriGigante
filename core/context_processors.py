@@ -1,4 +1,7 @@
+from datetime import timedelta
+
 from django.db.models import Count, Prefetch
+from django.utils import timezone
 
 from .models import ConfiguracionTienda, MainCategory, Category
 from . import tienda_cart
@@ -41,6 +44,13 @@ def tienda_context(request):
     except Exception:
         rubros = []
 
+    local_abierto = None
+    if config:
+        try:
+            local_abierto = config.local_esta_abierto()
+        except Exception:
+            local_abierto = True
+
     presupuesto = None
     try:
         monto = tienda_cart.get_presupuesto(request.session)
@@ -63,4 +73,25 @@ def tienda_context(request):
         'tienda_cart_count': tienda_cart.cantidad_total(request.session),
         'rubros': rubros,
         'tope_gasto': presupuesto,
+        'local_abierto': local_abierto,
+        'local_prox_apertura': _prox_apertura_txt(config) if local_abierto is False else None,
     }
+
+
+def _prox_apertura_txt(config):
+    """'hoy a las 16:00', 'mañana a las 8:00', 'el lunes a las 8:00'"""
+    try:
+        prox = config.proxima_apertura()
+        if not prox:
+            return 'en el próximo horario de atención'
+        ahora = timezone.localtime()
+        dias = ['lunes', 'martes', 'miércoles', 'jueves',
+                'viernes', 'sábado', 'domingo']
+        hora = prox.strftime('%H:%M')
+        if prox.date() == ahora.date():
+            return f'hoy a las {hora}'
+        if prox.date() == ahora.date() + timedelta(days=1):
+            return f'mañana a las {hora}'
+        return f'el {dias[prox.weekday()]} a las {hora}'
+    except Exception:
+        return 'en el próximo horario de atención'

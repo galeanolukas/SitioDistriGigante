@@ -48,6 +48,75 @@
         {% endfor %}
     </form>
 </div>
+
+<div class="panel-card mb-4">
+    <div class="d-flex flex-wrap align-items-center gap-2 mb-2">
+        <h2 class="h6 fw-bold mb-0"><i class="bi bi-clock-history"></i> Horarios del local</h2>
+        {% if local_abierto %}
+            <span class="badge text-bg-success">Abierto ahora</span>
+        {% else %}
+            <span class="badge text-bg-danger">Cerrado ahora</span>
+        {% endif %}
+        <small class="text-muted">
+            {% if cfg.forzar_estado == 'auto' %}(automático según horario){% else %}(forzado manualmente){% endif %}
+        </small>
+    </div>
+    <form method="post" class="d-flex flex-wrap gap-2 mb-3">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="estado">
+        <button name="forzar_estado" value="auto" class="btn btn-sm {% if cfg.forzar_estado == 'auto' %}btn-primary{% else %}btn-outline-secondary{% endif %}">
+            <i class="bi bi-clock"></i> Automático
+        </button>
+        <button name="forzar_estado" value="abierto" class="btn btn-sm {% if cfg.forzar_estado == 'abierto' %}btn-success{% else %}btn-outline-success{% endif %}">
+            <i class="bi bi-door-open"></i> Forzar abierto
+        </button>
+        <button name="forzar_estado" value="cerrado" class="btn btn-sm {% if cfg.forzar_estado == 'cerrado' %}btn-danger{% else %}btn-outline-danger{% endif %}">
+            <i class="bi bi-door-closed"></i> Forzar cerrado
+        </button>
+    </form>
+    <details>
+        <summary class="small text-muted" style="cursor:pointer">Configurar horarios y días de atención</summary>
+        <form method="post" class="row g-2 align-items-end mt-2">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="horarios">
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1">Abre</label>
+                <input type="time" name="horario_desde" value="{{ cfg.horario_desde|time:'H:i' }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1">Cierra</label>
+                <input type="time" name="horario_hasta" value="{{ cfg.horario_hasta|time:'H:i' }}" class="form-control form-control-sm" required>
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1">2° turno abre</label>
+                <input type="time" name="horario2_desde" value="{{ cfg.horario2_desde|time:'H:i' }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-6 col-md-2">
+                <label class="form-label small mb-1">2° turno cierra</label>
+                <input type="time" name="horario2_hasta" value="{{ cfg.horario2_hasta|time:'H:i' }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-12 col-md-4">
+                <label class="form-label small mb-1">Texto que ve el cliente</label>
+                <input type="text" name="horario_texto" value="{{ cfg.horario_texto }}" class="form-control form-control-sm" placeholder="Ej: Lun a Sáb 8 a 20 hs">
+            </div>
+            <div class="col-12">
+                <label class="form-label small mb-1 d-block">Días abierto</label>
+                <div class="d-flex flex-wrap gap-2">
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="dias" value="0" id="d0" {% if 0 in dias_set %}checked{% endif %}><label class="form-check-label small" for="d0">Lun</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="dias" value="1" id="d1" {% if 1 in dias_set %}checked{% endif %}><label class="form-check-label small" for="d1">Mar</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="dias" value="2" id="d2" {% if 2 in dias_set %}checked{% endif %}><label class="form-check-label small" for="d2">Mié</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="dias" value="3" id="d3" {% if 3 in dias_set %}checked{% endif %}><label class="form-check-label small" for="d3">Jue</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="dias" value="4" id="d4" {% if 4 in dias_set %}checked{% endif %}><label class="form-check-label small" for="d4">Vie</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="dias" value="5" id="d5" {% if 5 in dias_set %}checked{% endif %}><label class="form-check-label small" for="d5">Sáb</label></div>
+                    <div class="form-check"><input class="form-check-input" type="checkbox" name="dias" value="6" id="d6" {% if 6 in dias_set %}checked{% endif %}><label class="form-check-label small" for="d6">Dom</label></div>
+                </div>
+            </div>
+            <div class="col-12 col-md-2">
+                <button class="btn btn-sm btn-dark w-100">Guardar horarios</button>
+            </div>
+        </form>
+    </details>
+</div>
 {% endif %}
 
 <div class="row g-3">

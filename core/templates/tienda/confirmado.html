@@ -6,6 +6,13 @@
     <div class="confirmado-icono"><i class="bi bi-check-lg"></i></div>
     <h1>¡Pedido #{{ pedido.id }} registrado!</h1>
     <p class="text-muted">Recibimos tu pedido. Enviá el detalle por WhatsApp para confirmarlo más rápido.</p>
+    {% if local_abierto == False %}
+    <div class="aviso-local aviso-cerrado text-start">
+        <i class="bi bi-door-closed"></i>
+        <div>El local está cerrado — tu pedido se prepara y despacha
+            {{ local_prox_apertura|default:'en el próximo horario de atención' }}.</div>
+    </div>
+    {% endif %}
 
     <div class="resumen-card text-start">
         <h2>Detalle</h2>

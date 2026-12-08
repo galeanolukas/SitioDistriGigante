@@ -508,6 +508,28 @@ body {
 .opcion-radio:has(input:checked) { border-color: var(--accent); background: #fff5f5; }
 .opcion-radio input { accent-color: var(--accent); }
 .opcion-deshabilitada { opacity: .55; cursor: not-allowed; }
+
+.aviso-local {
+    display: flex;
+    gap: .6rem;
+    align-items: flex-start;
+    border-radius: .7rem;
+    padding: .7rem .9rem;
+    font-size: .88rem;
+    margin-bottom: .9rem;
+    line-height: 1.35;
+}
+.aviso-local i { font-size: 1.3rem; margin-top: .1rem; }
+.aviso-cerrado {
+    background: #fdf3d7;
+    border: 1px solid #ecd68a;
+    color: #7a5d00;
+}
+.aviso-abierto {
+    background: #e8f6ec;
+    border: 1px solid #b5dfc0;
+    color: #1e6b33;
+}
 .opcion-info { flex: 1; display: flex; flex-direction: column; }
 .opcion-info small { color: #888; }
 .opcion-costo { font-weight: 800; }

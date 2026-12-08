@@ -42,6 +42,21 @@
 
         <div class="form-card">
             <h2>Entrega</h2>
+            {% if local_abierto == False %}
+            <div class="aviso-local aviso-cerrado">
+                <i class="bi bi-door-closed"></i>
+                <div>
+                    <strong>El local está cerrado ahora.</strong>
+                    Podés hacer tu pedido igual — lo preparamos y despachamos
+                    {{ local_prox_apertura|default:'en el próximo horario de atención' }}.
+                </div>
+            </div>
+            {% elif tienda_cfg.horario_texto %}
+            <div class="aviso-local aviso-abierto">
+                <i class="bi bi-door-open"></i>
+                <div><strong>Estamos atendiendo.</strong> Horario: {{ tienda_cfg.horario_texto }}</div>
+            </div>
+            {% endif %}
             {% for op in opciones_envio %}
             {% if op.tipo == 'moto' and cantidad > op.max_items %}
             <label class="opcion-radio opcion-deshabilitada">
