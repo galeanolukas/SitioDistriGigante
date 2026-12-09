@@ -4,10 +4,20 @@
 {% block content %}
 <div class="confirmado-wrap">
     <div class="form-card text-start mt-4">
+        <div class="login-cliente-box mb-4">
+            <p class="mb-2"><strong>¿Viniste a comprar?</strong> No necesitás cuenta ni contraseña.</p>
+            <a href="{% url 'catalogo' %}" class="btn-cta mt-0">
+                <i class="bi bi-bag"></i> Ver catálogo
+            </a>
+            <a href="{% url 'mis_pedidos' %}" class="btn-secundario mt-2">
+                <i class="bi bi-receipt"></i> Ver mis pedidos con mi WhatsApp
+            </a>
+        </div>
+
         <div class="text-center mb-3">
             <i class="bi bi-person-circle" style="font-size:3rem;color:#fff"></i>
-            <h1 class="seccion-titulo d-inline-block border-0 ps-0 mt-2">Acceso</h1>
-            <p class="text-muted small mb-0">Ingresá con tu usuario para gestionar pedidos.</p>
+            <h1 class="seccion-titulo d-inline-block border-0 ps-0 mt-2">Acceso empleados</h1>
+            <p class="text-muted small mb-0">Esta sección es solo para el personal de la distribuidora.</p>
         </div>
 
         {% if error %}

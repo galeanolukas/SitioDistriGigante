@@ -1261,3 +1261,14 @@ body {
     flex: 0 0 auto;
 }
 .benefit strong { color: var(--yellow); font-style: italic; }
+
+/* Caja para clientes en la página de login */
+.login-cliente-box {
+    background: #eef4ff;
+    border: 1px solid #cdddfb;
+    border-radius: .9rem;
+    padding: 1rem;
+    text-align: center;
+}
+.login-cliente-box .btn-cta,
+.login-cliente-box .btn-secundario { display: block; }
