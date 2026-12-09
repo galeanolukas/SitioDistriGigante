@@ -338,6 +338,33 @@ def pedido_item_borrar(request, detalle_id):
 
 
 @panel_access
+@require_POST
+def pedido_cliente_dni(request, pedido_id):
+    """Guarda el DNI/documento del cliente desde la tarjeta del pedido."""
+    if not puede(request.rol, 'mostrador'):
+        messages.error(request, "Solo Mostrador o Admin pueden editar el cliente.")
+        return redirect('panel')
+    pedido = get_object_or_404(Pedido, id=pedido_id)
+    cliente = pedido.cliente
+    if cliente is None:
+        tel = Cliente.normalizar_telefono(pedido.contacto_telefono)
+        if not tel:
+            messages.error(request,
+                f"El pedido #{pedido.id} no tiene teléfono para identificar "
+                "al cliente.")
+            return redirect(request.META.get('HTTP_REFERER') or 'panel_mostrador')
+        cliente = Cliente.obtener_o_crear(
+            tel, {'nombre': pedido.contacto_nombre})
+        pedido.cliente = cliente
+        pedido.save(update_fields=['cliente'])
+    cliente.dni = request.POST.get('dni', '').strip()
+    cliente.save(update_fields=['dni'])
+    messages.success(request,
+        f"DNI de '{cliente.nombre}' guardado.")
+    return redirect(request.META.get('HTTP_REFERER') or 'panel_mostrador')
+
+
+@panel_access
 def pedidos(request):
     """Listado completo de pedidos con filtros (todos los roles)"""
     estado = request.GET.get('estado', '')

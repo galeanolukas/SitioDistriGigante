@@ -122,6 +122,31 @@
 .item-nombre { flex: 1; min-width: 0; }
 .item-sub { font-weight: 700; color: #444; white-space: nowrap; }
 .acciones-pedido { display: flex; gap: .4rem; flex-wrap: wrap; }
+
+/* DNI editable inline en la tarjeta del pedido */
+.dni-form {
+    display: inline-flex;
+    align-items: center;
+    gap: .2rem;
+    vertical-align: middle;
+}
+.dni-input {
+    width: 6.5rem;
+    border: 1px solid #ddd;
+    border-radius: .4rem;
+    padding: .05rem .35rem;
+    font-size: .78rem;
+}
+.dni-btn {
+    border: 0;
+    background: #e8f5e9;
+    color: #2e7d32;
+    border-radius: .4rem;
+    padding: .08rem .35rem;
+    font-size: .75rem;
+    cursor: pointer;
+}
+.dni-btn:hover { background: #c8e6c9; }
 .acciones-pedido form { display: inline; }
 
 .btn-acc {
