@@ -68,6 +68,49 @@
     color: #777;
     margin: .4rem 0;
 }
+
+/* Lista de productos del pedido (plegable) */
+.lista-items summary {
+    display: inline-flex;
+    align-items: center;
+    gap: .45rem;
+    cursor: pointer;
+    color: var(--primary, #0d2570);
+    font-weight: 600;
+    user-select: none;
+    list-style: none;
+}
+.lista-items summary::-webkit-details-marker { display: none; }
+.lista-items summary::after {
+    content: '▸';
+    font-size: .75rem;
+    transition: transform .15s;
+}
+.lista-items[open] summary::after { transform: rotate(90deg); }
+.items-resumen {
+    color: #999;
+    font-weight: 400;
+    font-size: .78rem;
+}
+.items-detalle {
+    margin-top: .4rem;
+    border: 1px solid #eee;
+    border-radius: .6rem;
+    overflow: hidden;
+}
+.item-linea {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: .35rem .6rem;
+    border-bottom: 1px solid #f2f2f2;
+    background: #fff;
+}
+.item-linea:last-child { border-bottom: 0; }
+.item-linea:nth-child(even) { background: #fafbfc; }
+.item-qty { font-weight: 800; color: var(--primary, #0d2570); min-width: 2.2rem; }
+.item-nombre { flex: 1; min-width: 0; }
+.item-sub { font-weight: 700; color: #444; white-space: nowrap; }
 .acciones-pedido { display: flex; gap: .4rem; flex-wrap: wrap; }
 .acciones-pedido form { display: inline; }
 
