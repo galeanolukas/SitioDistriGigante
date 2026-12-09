@@ -45,8 +45,25 @@ def mensaje_pedido(pedido):
 
 
 def mensaje_estado(pedido):
-    """Texto para notificar al cliente el estado de su pedido"""
+    """Texto para notificar al cliente el estado de su pedido.
+    Si el local está cerrado avisa cuándo retoma (horario) o que lo
+    avisarán (cierre forzado, ej. feriado)."""
     estado = pedido.get_estado_display()
+    cierre = ''
+    try:
+        from .models import ConfiguracionTienda
+        cfg = ConfiguracionTienda.get()
+        if not cfg.local_esta_abierto():
+            if cfg.forzar_estado == 'cerrado':
+                cierre = (' *El local está cerrado en este momento* — '
+                          'te avisamos apenas retomemos la atención.')
+            else:
+                from .context_processors import _prox_apertura_txt
+                cierre = (' *El local está cerrado en este momento* — '
+                          f'retomamos {_prox_apertura_txt(cfg)}.')
+    except Exception:
+        cierre = ''
     return (f"Hola {pedido.contacto_nombre}, te escribimos de Distribuidora Gigante. "
             f"Tu pedido #{pedido.id} está en estado: *{estado}*. "
-            f"Total: ${(pedido.total_precio + (pedido.costo_envio or 0)):,.0f}.".replace(',', '.'))
+            f"Total: ${(pedido.total_precio + (pedido.costo_envio or 0)):,.0f}."
+            f"{cierre}".replace(',', '.'))
