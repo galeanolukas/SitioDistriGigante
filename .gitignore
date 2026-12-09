@@ -4,3 +4,7 @@ __pycache__/
 *.py[cod]
 core/static/img/video/
 videos/
+.vscode/
+informe*
+db.sqlite3
+core/static/img/t*.png
