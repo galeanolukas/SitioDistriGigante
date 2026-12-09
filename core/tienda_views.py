@@ -65,21 +65,21 @@ def tienda(request, tp=None, es_rubro=False):
     rubro_activo = None
     if q:
         products = Product.objects.filter(
-            Q(nombre__icontains=q) | Q(marca__icontains=q)
+            Q(nombre__icontains=q) | Q(marca__icontains=q), activo=True
         ).order_by(orden)
     elif tp == 'ofertas':
-        products = Product.objects.filter(en_oferta__activa=True).order_by(orden)
+        products = Product.objects.filter(en_oferta__activa=True, activo=True).order_by(orden)
     elif es_rubro:
         products = Product.objects.filter(
-            categoria__main__nombre=tp).order_by(*orden_jerarquico)
+            categoria__main__nombre=tp, activo=True).order_by(*orden_jerarquico)
         rubro_activo = tp
     elif tp:
-        products = Product.objects.filter(categoria__nombre=tp).order_by(orden)
+        products = Product.objects.filter(categoria__nombre=tp, activo=True).order_by(orden)
         cat = Category.objects.filter(nombre=tp).select_related('main').first()
         if cat and cat.main_id:
             rubro_activo = cat.main.nombre
     else:
-        products = Product.objects.all().order_by(*orden_jerarquico)
+        products = Product.objects.filter(activo=True).order_by(*orden_jerarquico)
 
     paginator = Paginator(products.select_related('en_oferta', 'categoria'),
                           PRODUCTOS_POR_PAGINA)
@@ -92,7 +92,7 @@ def tienda(request, tp=None, es_rubro=False):
         'products': page_obj,
         'ofertas': Oferta.objects.filter(activa=True).select_related('producto')[:12],
         'flyers': CarruselImages.objects.all(),
-        'destacados': Product.objects.filter(destacado=True, stock__gt=0)[:8],
+        'destacados': Product.objects.filter(destacado=True, stock__gt=0, activo=True)[:8],
         'mas_consultados': (Product.objects.filter(contador_clicks__gt=0, stock__gt=0)
                             .order_by('-contador_clicks')[:8]),
         'tp': tp,
@@ -129,7 +129,7 @@ def api_carrito(request):
     accion = data.get('action', 'add')
     cantidad = data.get('cantidad', 1)
 
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, activo=True)
     if accion == 'set':
         tienda_cart.establecer(request.session, product_id, cantidad)
     else:
@@ -180,7 +180,7 @@ def api_presupuesto(request):
 
 def api_producto(request, product_id):
     """Datos del producto para la previsualización rápida (modal)"""
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, activo=True)
     Product.objects.filter(id=product_id).update(
         contador_clicks=models.F('contador_clicks') + 1)
     precio, oferta = tienda_cart.precio_producto(product)

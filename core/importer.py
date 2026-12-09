@@ -146,7 +146,9 @@ def importar_lista_precios(archivo, fuzzy=0.95, aplicar=False, usuario=None,
         else:
             nuevos.append(data)
 
-    sobrantes = [p for p in productos_db if p.id not in tocados]
+    # Solo los productos gestionados por el importer (carga seteada) pueden
+    # ser sobrantes — los creados a mano (combos, etc.) sobreviven la importación
+    sobrantes = [p for p in productos_db if p.id not in tocados and p.carga_id]
     con_pedidos = set(
         DetallePedido.objects.filter(producto__in=sobrantes)
         .values_list('producto_id', flat=True))

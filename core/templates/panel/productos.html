@@ -58,6 +58,7 @@
                     <td>
                         <strong>{{ p.nombre|truncatechars:45 }}</strong>
                         {% if p.destacado %}<span class="badge text-bg-warning ms-1">★</span>{% endif %}
+                        {% if not p.activo %}<span class="badge text-bg-dark ms-1">oculto</span>{% endif %}
                         {% if p.marca %}<br><small class="text-muted">{{ p.marca }}</small>{% endif %}
                     </td>
                     <td class="d-none d-md-table-cell text-muted">{{ p.numero }}</td>

@@ -293,7 +293,7 @@ class PanelProductForm(forms.ModelForm):
         model = Product
         fields = ['nombre', 'numero', 'precio', 'precio_m', 'marca', 'stock',
                   'unidad_x_pack', 'categoria', 'imagenurl', 'imagen1',
-                  'imagen2', 'descripcion', 'destacado', 'es_linea_mix']
+                  'imagen2', 'descripcion', 'destacado', 'activo', 'es_linea_mix']
         widgets = {
             "descripcion": CKEditor5Widget(
                 attrs={"class": "django_ckeditor_5"},

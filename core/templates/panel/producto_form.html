@@ -76,6 +76,10 @@
 
         <div class="col-12 d-flex gap-4">
             <div class="form-check">
+                {{ form.activo }}
+                <label class="form-check-label" for="{{ form.activo.id_for_label }}">Activo en tienda</label>
+            </div>
+            <div class="form-check">
                 {{ form.destacado }}
                 <label class="form-check-label" for="{{ form.destacado.id_for_label }}">Destacado en tienda</label>
             </div>

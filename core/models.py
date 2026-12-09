@@ -330,6 +330,8 @@ class Product(models.Model):
 	carga = models.ForeignKey(CargaArchivo, on_delete=models.SET_NULL, null=True, blank=True, related_name='actualizado')
 	contador_clicks = models.PositiveIntegerField(default=0)
 	contador_carrito = models.PositiveIntegerField(default=0)
+	activo = models.BooleanField(default=True, verbose_name="Activo en tienda",
+		help_text="Si está desactivado no aparece en el catálogo ni se puede comprar")
 	destacado = models.BooleanField(default=False, verbose_name="Producto Destacado")
 	es_linea_mix = models.BooleanField(default=False, verbose_name="Línea MIX",
 		help_text="Productos de la línea MIX (comisión 5% para vendedores)")
