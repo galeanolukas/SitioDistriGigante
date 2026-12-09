@@ -232,14 +232,15 @@ def checkout(request):
     if request.method == 'POST':
         nombre = request.POST.get('nombre', '').strip()
         telefono = request.POST.get('telefono', '').strip()
+        dni = request.POST.get('dni', '').strip()
         direccion = request.POST.get('direccion', '').strip()
         localidad = request.POST.get('localidad', '').strip()
         observaciones = request.POST.get('observaciones', '').strip()
         opcion_envio_id = request.POST.get('opcion_envio')
         metodo_pago = request.POST.get('metodo_pago', 'acordado')
 
-        datos = {'nombre': nombre, 'telefono': telefono, 'direccion': direccion,
-                 'localidad': localidad}
+        datos = {'nombre': nombre, 'telefono': telefono, 'dni': dni,
+                 'direccion': direccion, 'localidad': localidad}
         request.session['checkout_data'] = datos
 
         errores = []
@@ -267,7 +268,7 @@ def checkout(request):
         else:
             with transaction.atomic():
                 cliente = Cliente.obtener_o_crear(telefono, {
-                    'nombre': nombre, 'direccion': direccion,
+                    'nombre': nombre, 'dni': dni, 'direccion': direccion,
                     'localidad': localidad,
                     'ubicacion': request.POST.get('ubicacion', '').strip(),
                 })

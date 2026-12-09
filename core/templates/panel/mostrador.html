@@ -51,6 +51,7 @@
                 · {{ pedido.get_metodo_pago_display }}
                 {% if pedido.opcion_envio %}· {{ pedido.opcion_envio.nombre }}{% endif %}
                 {% if pedido.contacto_telefono %}· <i class="bi bi-telephone"></i> {{ pedido.contacto_telefono }}{% endif %}
+                {% if pedido.cliente.dni %}· <i class="bi bi-person-vcard"></i> {{ pedido.cliente.dni }}{% endif %}
             </span>
             {% if pedido.cliente.direccion or pedido.cliente.maps_url %}
             <div class="text-muted small">

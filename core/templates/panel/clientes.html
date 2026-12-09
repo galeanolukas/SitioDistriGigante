@@ -72,6 +72,7 @@
                         {{ c.nombre }}
                         <div class="small text-muted fw-normal">
                             <i class="bi bi-whatsapp"></i> {{ c.telefono }}
+                            {% if c.dni %} · <i class="bi bi-person-vcard"></i> {{ c.dni }}{% endif %}
                         </div>
                     </td>
                     <td class="d-none d-md-table-cell small text-muted">

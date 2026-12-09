@@ -1068,6 +1068,7 @@ class Cliente(models.Model):
 
     nombre = models.CharField(max_length=200, verbose_name="Nombre")
     telefono = models.CharField(max_length=30, unique=True, verbose_name="Teléfono / WhatsApp")
+    dni = models.CharField(max_length=20, blank=True, verbose_name="DNI / Documento")
     direccion = models.CharField(max_length=200, blank=True, verbose_name="Dirección")
     localidad = models.CharField(max_length=150, blank=True, verbose_name="Barrio/Ciudad")
     ubicacion = models.CharField(max_length=100, blank=True,
