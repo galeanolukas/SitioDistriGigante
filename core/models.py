@@ -142,6 +142,11 @@ class Pedido(models.Model):
     def __str__(self):
         return f"Pedido #{self.id} - {self.estado}"
 
+    @property
+    def editable(self):
+        """Se pueden quitar productos antes de despachar/entregar."""
+        return self.estado in ('pendiente', 'aprobado', 'preparando')
+
     def actualizar_pedido(self):
         # Obtiene todos los detalles del pedido
         detalles_pedido = DetallePedido.objects.filter(pedido=self)
@@ -1175,6 +1180,12 @@ class ConfiguracionTienda(models.Model):
         max_length=10, choices=FORZAR_CHOICES, default='auto',
         verbose_name="Estado del local",
         help_text="Auto sigue el horario; forzar pisa el horario hasta cambiarlo")
+
+    importar_excluir = models.CharField(
+        max_length=300, blank=True, default='pack surtido, surtido manaos',
+        verbose_name="Artículos a excluir al importar listas",
+        help_text="Separados por coma. Los artículos que contengan estos "
+                  "textos no se importan y los ya cargados se dan de baja")
 
     class Meta:
         verbose_name = 'Configuración de la Tienda'

@@ -43,12 +43,20 @@ def _categoria(rubro, subrubro):
     return cat
 
 
-def importar_lista_precios(archivo, fuzzy=0.95, aplicar=False, usuario=None):
+def importar_lista_precios(archivo, fuzzy=0.95, aplicar=False, usuario=None,
+                           excluir=None):
     """Importa una lista de precios Excel.
 
     archivo: ruta o file-like soportado por pandas.read_excel.
+    excluir: lista de textos — los artículos que los contengan se omiten
+             y los ya cargados quedan como sobrantes (baja/borrado).
     Devuelve dict con el reporte; lanza ValueError si el archivo es inválido.
     """
+    if excluir is None:
+        from .models import ConfiguracionTienda
+        excluir = ConfiguracionTienda.get().importar_excluir
+    terminos = [norm(t) for t in (excluir or '').split(',') if t.strip()]
+
     df = pd.read_excel(archivo)
     faltantes = COLUMNAS_REQUERIDAS - set(df.columns)
     mapeo_ia = None
@@ -83,6 +91,7 @@ def importar_lista_precios(archivo, fuzzy=0.95, aplicar=False, usuario=None):
     actualizados = []
     nuevos = []
     omitidos = []
+    excluidos = []
     fuzzy_pares = []
     tocados = set()
 
@@ -106,6 +115,9 @@ def importar_lista_precios(archivo, fuzzy=0.95, aplicar=False, usuario=None):
 
         if precio <= 0:
             omitidos.append((articulo, 'precio 0 (caja/no vendible)'))
+            continue
+        if any(t in norm(articulo) for t in terminos):
+            excluidos.append(articulo)
             continue
 
         data = {
@@ -150,6 +162,7 @@ def importar_lista_precios(archivo, fuzzy=0.95, aplicar=False, usuario=None):
         'fuzzy_pares': fuzzy_pares,
         'nuevos': len(nuevos),
         'omitidos': omitidos,
+        'excluidos': excluidos,
         'eliminados': len(eliminar),
         'stock_cero': [p for p in baja],
         'aplicado': aplicar,

@@ -290,6 +290,37 @@ def caja(request):
 
 
 @panel_access
+@require_POST
+def pedido_item_borrar(request, detalle_id):
+    """Quita un producto del pedido (Mostrador/Admin, pedido editable).
+    Si queda sin productos, el pedido se cancela."""
+    if not puede(request.rol, 'mostrador'):
+        messages.error(request, "Solo Mostrador o Admin pueden editar pedidos.")
+        return redirect('panel')
+    detalle = get_object_or_404(DetallePedido, id=detalle_id)
+    pedido = detalle.pedido
+    if not pedido.editable:
+        messages.error(request,
+            f"El pedido #{pedido.id} está '{pedido.get_estado_display()}', "
+            "ya no se pueden quitar productos.")
+        return redirect(request.META.get('HTTP_REFERER') or 'panel_pedidos')
+
+    nombre = detalle.producto.nombre
+    detalle.delete()
+    if not pedido.detalles_pedido.exists():
+        pedido.estado = 'cancelado'
+        pedido.save()
+        messages.warning(request,
+            f"Pedido #{pedido.id} quedó sin productos → cancelado.")
+    else:
+        pedido.actualizar_pedido()
+        messages.success(request,
+            f"Se quitó '{nombre}' del pedido #{pedido.id}. "
+            f"Nuevo total: ${pedido.total_precio:,.0f}".replace(',', '.'))
+    return redirect(request.META.get('HTTP_REFERER') or 'panel_pedidos')
+
+
+@panel_access
 def pedidos(request):
     """Listado completo de pedidos con filtros (todos los roles)"""
     estado = request.GET.get('estado', '')
@@ -985,11 +1016,17 @@ def cargar_lista(request):
     if not _solo_admin(request):
         return redirect('panel')
 
-    context = {'rol': request.rol}
+    cfg = ConfiguracionTienda.get()
+    context = {'rol': request.rol, 'excluir': cfg.importar_excluir}
     tmp_path = request.session.get('lista_tmp')
 
     if request.method == 'POST':
         if 'archivo' in request.FILES:
+            excluir = request.POST.get('excluir', cfg.importar_excluir)
+            if excluir != cfg.importar_excluir:
+                cfg.importar_excluir = excluir
+                cfg.save(update_fields=['importar_excluir'])
+                context['excluir'] = excluir
             ext = (os.path.splitext(request.FILES['archivo'].name)[1]
                    or '.xlsx')
             tmp_path = os.path.join(tempfile.gettempdir(),

@@ -14,7 +14,14 @@
         <div class="text-muted small">{{ pedido.fecha_pedido|date:"d/m H:i" }}</div>
     </div>
     <div class="items-mini">
-        {% for det in pedido.detalles_pedido.all %}{{ det.cantidad }}× {{ det.producto.nombre }}{% if not forloop.last %} · {% endif %}{% endfor %}
+        {% for det in pedido.detalles_pedido.all %}
+        <span class="item-pedido">{{ det.cantidad }}× {{ det.producto.nombre }}{% if pedido.editable and (rol == 'admin' or rol == 'mostrador') %}
+            <form method="post" action="{% url 'panel_pedido_item_borrar' det.id %}" class="d-inline"
+                  onsubmit="return confirm('¿Quitar {{ det.producto.nombre|truncatechars:30 }} del pedido #{{ pedido.id }}?')">
+                {% csrf_token %}
+                <button class="btn-quitar-item" title="Quitar producto"><i class="bi bi-x-lg"></i></button>
+            </form>{% endif %}{% if not forloop.last %} ·{% endif %}</span>
+        {% endfor %}
     </div>
     <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
         <div>

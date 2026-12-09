@@ -15,6 +15,14 @@
         <div class="col-md-3">
             <button class="btn-cta w-100"><i class="bi bi-eye"></i> Previsualizar</button>
         </div>
+        <div class="col-12">
+            <label class="form-label small mb-1">
+                <i class="bi bi-x-octagon"></i> Excluir artículos que contengan (separados por coma)
+            </label>
+            <input type="text" name="excluir" class="form-control form-control-sm"
+                   value="{{ excluir }}" placeholder="Ej: pack surtido, surtido manaos">
+            <small class="text-muted">No se importan y los ya cargados se borran (o stock 0 si tienen pedidos). Queda guardado para próximas listas.</small>
+        </div>
     </form>
 </div>
 
@@ -56,6 +64,9 @@
         <li class="list-group-item d-flex justify-content-between">
             <span><i class="bi bi-skip-forward"></i> Omitidos</span>
             <strong>{{ reporte.omitidos|length }}</strong></li>
+        <li class="list-group-item d-flex justify-content-between">
+            <span><i class="bi bi-x-octagon"></i> Excluidos por filtro</span>
+            <strong class="text-danger">{{ reporte.excluidos|length }}</strong></li>
     </ul>
 
     {% if reporte.fuzzy_pares %}
@@ -73,6 +84,9 @@
     {% endfor %}
     {% for art, motivo in reporte.omitidos %}
         <small class="text-muted d-block">Omitido: {{ art }} — {{ motivo }}</small>
+    {% endfor %}
+    {% for art in reporte.excluidos %}
+        <small class="text-danger d-block">Excluido: {{ art }}</small>
     {% endfor %}
 
     {% if not reporte.aplicado %}
