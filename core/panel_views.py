@@ -606,6 +606,7 @@ def clientes(request):
                     telefono=telefono, defaults={'nombre': nombre})
                 if not creado:
                     cliente.nombre = nombre
+                cliente.dni = request.POST.get('dni', '').strip()
                 cliente.direccion = request.POST.get('direccion', '').strip()
                 cliente.localidad = request.POST.get('localidad', '').strip()
                 if es_vendedor and not cliente.vendedor_id:

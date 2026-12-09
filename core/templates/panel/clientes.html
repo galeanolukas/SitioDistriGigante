@@ -27,7 +27,7 @@
     <form method="post" class="row g-2">
         {% csrf_token %}
         <input type="hidden" name="crear_cliente" value="1">
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-2">
             <label class="form-label small mb-1">Nombre *</label>
             <input type="text" name="nombre" class="form-control form-control-sm" required>
         </div>
@@ -35,11 +35,15 @@
             <label class="form-label small mb-1">WhatsApp / Teléfono *</label>
             <input type="tel" name="telefono" class="form-control form-control-sm" required>
         </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">DNI</label>
+            <input type="text" name="dni" class="form-control form-control-sm" inputmode="numeric">
+        </div>
         <div class="col-6 col-md-3">
             <label class="form-label small mb-1">Dirección</label>
             <input type="text" name="direccion" class="form-control form-control-sm">
         </div>
-        <div class="col-6 col-md-2">
+        <div class="col-6 col-md-1">
             <label class="form-label small mb-1">Localidad</label>
             <input type="text" name="localidad" class="form-control form-control-sm">
         </div>
