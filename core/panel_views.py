@@ -138,22 +138,39 @@ def home(request):
                 messages.success(request,
                     f"Estado del local: {cfg.get_forzar_estado_display()}.")
         elif accion == 'horarios':
-            cfg.horario_texto = request.POST.get('horario_texto', '').strip()
-            cfg.dias_abiertos = ','.join(request.POST.getlist('dias'))
+            tiempos = {}
+            error_hora = None
             for campo in ('horario_desde', 'horario_hasta',
                           'horario2_desde', 'horario2_hasta'):
                 valor = request.POST.get(campo, '').strip()
                 if not valor:
-                    if campo.startswith('horario2'):
-                        setattr(cfg, campo, None)
+                    tiempos[campo] = None
                     continue
                 try:
-                    setattr(cfg, campo,
-                            datetime.strptime(valor, '%H:%M').time())
+                    tiempos[campo] = datetime.strptime(valor, '%H:%M').time()
                 except ValueError:
-                    pass
-            cfg.save()
-            messages.success(request, "Horarios de atención actualizados.")
+                    error_hora = f"'{valor}' no es una hora válida."
+            if not error_hora:
+                d1, h1 = tiempos['horario_desde'], tiempos['horario_hasta']
+                d2, h2 = tiempos['horario2_desde'], tiempos['horario2_hasta']
+                if d1 and h1 and h1 <= d1:
+                    error_hora = (f"El cierre ({h1:%H:%M}) debe ser posterior a la "
+                                  f"apertura ({d1:%H:%M}). Ojo: formato 24h — el "
+                                  "mediodía es 12:00, medianoche es 00:00.")
+                elif (d2 is None) != (h2 is None):
+                    error_hora = "El 2° turno necesita ambas horas (o ninguna)."
+                elif d2 and h2 and h2 <= d2:
+                    error_hora = "En el 2° turno el cierre debe ser posterior a la apertura."
+            if error_hora:
+                messages.error(request, error_hora)
+            else:
+                cfg.horario_texto = request.POST.get('horario_texto', '').strip()
+                cfg.dias_abiertos = ','.join(request.POST.getlist('dias'))
+                for campo, t in tiempos.items():
+                    if campo.startswith('horario2') or t is not None:
+                        setattr(cfg, campo, t)
+                cfg.save()
+                messages.success(request, "Horarios de atención actualizados.")
         return redirect('panel')
     hoy = timezone.now().date()
     pedidos_hoy = Pedido.objects.filter(fecha_pedido__date=hoy).exclude(estado='cancelado')
