@@ -65,7 +65,11 @@ def mensaje_estado(pedido):
                           f'{motivo_txt}* — retomamos {_prox_apertura_txt(cfg)}.')
     except Exception:
         cierre = ''
+    from .models import Cliente
+    tel = Cliente.normalizar_telefono(pedido.contacto_telefono)
+    seguimiento = (f"\nSeguí tu pedido ingresando tu número en: "
+                   f"https://www.distribuidoragigante.com/mis-pedidos/?telefono={tel}") if tel else ''
     return (f"Hola {pedido.contacto_nombre}, te escribimos de Distribuidora Gigante. "
             f"Tu pedido #{pedido.id} está en estado: *{estado}*. "
             f"Total: ${(pedido.total_precio + (pedido.costo_envio or 0)):,.0f}."
-            f"{cierre}".replace(',', '.'))
+            f"{cierre}{seguimiento}".replace(',', '.'))
