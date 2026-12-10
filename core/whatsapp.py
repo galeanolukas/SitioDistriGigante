@@ -59,8 +59,10 @@ def mensaje_estado(pedido):
                           'te avisamos apenas retomemos la atención.')
             else:
                 from .context_processors import _prox_apertura_txt
-                cierre = (' *El local está cerrado en este momento* — '
-                          f'retomamos {_prox_apertura_txt(cfg)}.')
+                motivo = cfg.motivo_cierre()
+                motivo_txt = f' ({motivo})' if motivo else ''
+                cierre = (' *El local está cerrado en este momento'
+                          f'{motivo_txt}* — retomamos {_prox_apertura_txt(cfg)}.')
     except Exception:
         cierre = ''
     return (f"Hola {pedido.contacto_nombre}, te escribimos de Distribuidora Gigante. "

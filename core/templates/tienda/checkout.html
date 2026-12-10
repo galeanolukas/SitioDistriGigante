@@ -60,7 +60,7 @@
             <div class="aviso-local aviso-cerrado">
                 <i class="bi bi-door-closed"></i>
                 <div>
-                    <strong>El local está cerrado ahora.</strong>
+                    <strong>El local está cerrado ahora{% if local_motivo_cierre %} ({{ local_motivo_cierre }}){% endif %}.</strong>
                     Podés hacer tu pedido igual — lo preparamos y despachamos
                     {{ local_prox_apertura|default:'en el próximo horario de atención' }}.
                 </div>

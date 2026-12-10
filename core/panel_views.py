@@ -19,7 +19,7 @@ from .forms import PanelProductForm, MercadoPagoCuentaForm
 from .importer import importar_lista_precios
 from .models import (Pedido, Product, MovimientoCaja, Category, Perfil,
                      DetallePedido, MercadoPagoCuenta, ConfiguracionTienda,
-                     Cliente, MainCategory, Oferta, OpcionEnvio)
+                     Cliente, MainCategory, Oferta, OpcionEnvio, Feriado)
 
 
 # ---------- Roles ----------
@@ -171,6 +171,27 @@ def home(request):
                         setattr(cfg, campo, t)
                 cfg.save()
                 messages.success(request, "Horarios de atención actualizados.")
+        elif accion == 'feriado_add':
+            fecha_txt = request.POST.get('fecha', '').strip()
+            motivo = request.POST.get('motivo', '').strip()
+            try:
+                fecha = datetime.strptime(fecha_txt, '%Y-%m-%d').date()
+            except ValueError:
+                fecha = None
+            if not fecha or not motivo:
+                messages.error(request, "Fecha y motivo son obligatorios.")
+            else:
+                feriado, creado = Feriado.objects.update_or_create(
+                    fecha=fecha,
+                    defaults={'motivo': motivo,
+                              'anual': bool(request.POST.get('anual'))})
+                estado = 'agregado' if creado else 'actualizado'
+                messages.success(request,
+                    f"Día sin atención {estado}: {fecha:%d/%m/%Y} — {motivo}.")
+        elif accion == 'feriado_del':
+            Feriado.objects.filter(
+                id=_post_int(request, 'feriado_id')).delete()
+            messages.success(request, "Día sin atención eliminado.")
         return redirect('panel')
     hoy = timezone.now().date()
     pedidos_hoy = Pedido.objects.filter(fecha_pedido__date=hoy).exclude(estado='cancelado')
@@ -189,6 +210,9 @@ def home(request):
         'pedidos_hoy': pedidos_hoy.count(),
         'vendido_hoy': (pedidos_hoy.aggregate(t=Sum('total_precio'))['t'] or 0),
         'sin_pagar': pedidos_hoy.filter(pagado=False).count(),
+        'feriados': Feriado.objects.filter(
+            Q(fecha__gte=hoy) | Q(anual=True))[:12],
+        'motivo_cierre_hoy': cfg.motivo_cierre(),
     }
     return render(request, 'panel/home.html', context)
 

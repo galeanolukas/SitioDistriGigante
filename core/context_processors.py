@@ -75,6 +75,8 @@ def tienda_context(request):
         'tope_gasto': presupuesto,
         'local_abierto': local_abierto,
         'local_prox_apertura': _prox_apertura_txt(config) if local_abierto is False else None,
+        'local_motivo_cierre': (config.motivo_cierre()
+                               if local_abierto is False else None),
     }
 
 

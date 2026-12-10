@@ -1113,6 +1113,35 @@ class Cliente(models.Model):
         return cliente
 
 
+class Feriado(models.Model):
+    """Día sin atención: feriado, vacaciones o cierre puntual del local."""
+    fecha = models.DateField(unique=True, verbose_name="Fecha")
+    motivo = models.CharField(max_length=100, verbose_name="Motivo")
+    anual = models.BooleanField(default=False, verbose_name="Se repite cada año",
+        help_text="Para feriados fijos como Navidad o Año Nuevo")
+
+    class Meta:
+        verbose_name = 'Feriado / Día sin atención'
+        verbose_name_plural = 'Feriados / Días sin atención'
+        ordering = ['fecha']
+
+    def __str__(self):
+        return f"{self.fecha:%d/%m/%Y} — {self.motivo}"
+
+    @classmethod
+    def motivo_de(cls, fecha):
+        """Motivo si la fecha es día sin atención; None si es laborable."""
+        f = cls.objects.filter(fecha=fecha).first()
+        if not f:
+            f = cls.objects.filter(anual=True, fecha__month=fecha.month,
+                                   fecha__day=fecha.day).first()
+        return f.motivo if f else None
+
+    @classmethod
+    def es_no_laborable(cls, fecha):
+        return cls.motivo_de(fecha) is not None
+
+
 class ConfiguracionTienda(models.Model):
     """Configuración global de la tienda (singleton, pk=1)"""
 
@@ -1218,10 +1247,19 @@ class ConfiguracionTienda(models.Model):
         if self.forzar_estado == 'cerrado':
             return False
         ahora = ahora or timezone.localtime()
+        if Feriado.es_no_laborable(ahora.date()):
+            return False
         if ahora.weekday() not in self._dias_set():
             return False
         t = ahora.time()
         return any(d <= t < h for d, h in self._turnos())
+
+    def motivo_cierre(self, ahora=None):
+        """Motivo si hoy es un día sin atención del calendario (None si no)."""
+        if self.forzar_estado == 'abierto':
+            return None
+        ahora = ahora or timezone.localtime()
+        return Feriado.motivo_de(ahora.date())
 
     def proxima_apertura(self, ahora=None):
         """Próximo datetime de apertura según horario (None si está abierto)."""
@@ -1236,6 +1274,8 @@ class ConfiguracionTienda(models.Model):
         for i in range(8):
             dia = ahora.date() + timedelta(days=i)
             if dia.weekday() not in dias:
+                continue
+            if Feriado.es_no_laborable(dia):
                 continue
             for desde, _ in turnos:
                 cand = timezone.make_aware(datetime.combine(dia, desde))
