@@ -280,10 +280,9 @@ class PostulanteReparto(models.Model):
     """Postulación pública al trabajo de repartidor (/trabaja/).
     Datos de seguridad: DNI, domicilio, vehículo y patente."""
     VEHICULO_CHOICES = [
-        ('moto', 'Moto'),
+        ('moto_carga', 'Moto de carga (carguera)'),
         ('auto', 'Auto'),
         ('camioneta', 'Camioneta / Utilitario'),
-        ('bici', 'Bicicleta'),
     ]
     ESTADO_CHOICES = [
         ('nuevo', 'Nuevo'),
