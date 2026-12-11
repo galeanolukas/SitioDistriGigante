@@ -25,7 +25,10 @@ def mensaje_pedido(pedido):
         "*Productos:*",
     ]
     for det in pedido.detalles_pedido.select_related('producto'):
-        lineas.append(f"• {det.cantidad}x {det.producto.nombre} — ${det.subtotal:,.0f}".replace(',', '.'))
+        cod = f"[{det.producto.numero}] " if det.producto.numero else ''
+        lineas.append(
+            f"• {det.cantidad}x {cod}{det.producto.nombre} — ${det.subtotal:,.0f}"
+            .replace(',', '.'))
     if pedido.costo_envio:
         lineas.append(f"• Envío — ${pedido.costo_envio:,.0f}".replace(',', '.'))
     lineas += [
