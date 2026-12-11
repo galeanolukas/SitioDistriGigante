@@ -17,7 +17,7 @@
         <input type="hidden" name="accion" value="compra_minima">
         <div class="col-12 col-md-4">
             <label class="form-label small mb-1 fw-bold">
-                <i class="bi bi-cart-check"></i> Compra mínima del pedido
+                <i class="bi bi-cart-check"></i> Compra mínima para envío
             </label>
             <input type="number" name="compra_minima" class="form-control form-control-sm"
                    min="0" value="{{ cfg.compra_minima|floatformat:0 }}" placeholder="0 = sin mínimo">
@@ -26,7 +26,7 @@
             <button class="btn btn-sm btn-dark w-100">Guardar</button>
         </div>
         <div class="col-12">
-            <small class="text-muted">Si el total de productos no llega, el checkout no deja pedir y le avisa cuánto le falta.</small>
+            <small class="text-muted">Solo aplica a opciones de <b>envío</b> — si elige <b>retiro en el local</b> puede pedir cualquier monto. Si no llega, el checkout le avisa cuánto le falta o le ofrece retirar.</small>
         </div>
     </form>
 </div>

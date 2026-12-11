@@ -256,12 +256,13 @@ def checkout(request):
         opcion_envio = OpcionEnvio.objects.filter(id=opcion_envio_id, activo=True).first()
         if opcion_envio_id and not opcion_envio:
             errores.append("La opción de envío no es válida.")
-        if cfg.compra_minima and total < cfg.compra_minima:
+        es_retiro = opcion_envio and opcion_envio.tipo == 'retiro'
+        if cfg.compra_minima and total < cfg.compra_minima and not es_retiro:
             falta = '${:,.0f}'.format(cfg.compra_minima - total).replace(',', '.')
             minimo = '${:,.0f}'.format(cfg.compra_minima).replace(',', '.')
             errores.append(
-                f"La compra mínima es {minimo} — te faltan {falta} "
-                "en productos para poder pedir.")
+                f"La compra mínima para envío es {minimo} — te faltan {falta} "
+                "en productos, o elegí retiro en el local.")
         if opcion_envio and opcion_envio.tipo == 'moto' \
                 and cantidad > opcion_envio.max_items:
             errores.append(

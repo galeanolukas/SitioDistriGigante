@@ -84,7 +84,7 @@
             </label>
             {% else %}
             <label class="opcion-radio">
-                <input type="radio" name="opcion_envio" value="{{ op.id }}" required>
+                <input type="radio" name="opcion_envio" value="{{ op.id }}" data-tipo="{{ op.tipo }}" required>
                 <span class="opcion-info">
                     <strong>{{ op.nombre }}</strong>
                     {% if op.descripcion %}<small>{{ op.descripcion }}</small>{% endif %}
@@ -156,15 +156,23 @@
                 <span>según opción elegida</span>
             </div>
             {% if falta_minimo > 0 %}
-            <div class="aviso-local aviso-cerrado mt-2">
+            <div class="aviso-local aviso-cerrado mt-2" id="avisoMinimo">
                 <i class="bi bi-cart-x"></i>
                 <div>
-                    <strong>Compra mínima: ${{ compra_minima|floatformat:0 }}</strong><br>
-                    Te faltan ${{ falta_minimo|floatformat:0 }} en productos para poder pedir.
+                    <strong>Compra mínima para envío: ${{ compra_minima|floatformat:0 }}</strong><br>
+                    Te faltan ${{ falta_minimo|floatformat:0 }} en productos — o elegí
+                    <strong>retiro en el local</strong> y pasás a buscarlo sin mínimo.
+                </div>
+            </div>
+            <div class="aviso-local mt-2" id="avisoRetiro" style="display:none;background:#e8f9ee;color:#1e7b45">
+                <i class="bi bi-shop"></i>
+                <div>
+                    <strong>Pedido para retiro</strong><br>
+                    Sin mínimo — pasás a retirarlo por el local.
                 </div>
             </div>
             {% endif %}
-            <button type="submit" class="btn-cta" {% if falta_minimo > 0 %}disabled{% endif %}>
+            <button type="submit" class="btn-cta" id="btnConfirmar" {% if falta_minimo > 0 %}disabled{% endif %}>
                 <i class="bi bi-check2-circle"></i> Confirmar pedido
             </button>
             <a href="{% url 'tienda_carrito' %}" class="btn-secundario">Volver al carrito</a>
@@ -172,6 +180,25 @@
     </div>
 </form>
 
+<script>
+(function () {
+    var aviso = document.getElementById('avisoMinimo');
+    var avisoR = document.getElementById('avisoRetiro');
+    var btnC = document.getElementById('btnConfirmar');
+    if (!aviso || !btnC) return;
+    function toggleMinimo() {
+        var sel = document.querySelector('input[name="opcion_envio"]:checked');
+        var retiro = sel && sel.dataset.tipo === 'retiro';
+        aviso.style.display = retiro ? 'none' : '';
+        if (avisoR) avisoR.style.display = retiro ? '' : 'none';
+        btnC.disabled = !retiro;
+    }
+    document.querySelectorAll('input[name="opcion_envio"]').forEach(function (r) {
+        r.addEventListener('change', toggleMinimo);
+    });
+    toggleMinimo();
+})();
+</script>
 <script>
 (function () {
     var btn = document.getElementById('btnGps');
