@@ -440,6 +440,7 @@ def trabaja(request):
                 horario=request.POST.get('horario') if request.POST.get('horario') in ('manana', 'tarde', 'ambos') else 'ambos',
                 experiencia=request.POST.get('experiencia', '').strip(),
                 foto_dni=request.FILES.get('foto_dni'),
+                foto_vehiculo=request.FILES.get('foto_vehiculo'),
             )
             enviado = True
 

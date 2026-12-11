@@ -212,6 +212,7 @@
                     {% if post.modelo_vehiculo %} {{ post.modelo_vehiculo }}{% endif %}
                     <br><i class="bi bi-clock"></i> {{ post.get_horario_display }}
                     {% if post.experiencia %}<br><span class="text-muted">{{ post.experiencia|truncatechars:70 }}</span>{% endif %}
+                    {% if post.foto_vehiculo %}<br><a href="{{ post.foto_vehiculo.url }}" target="_blank"><i class="bi bi-camera"></i> Foto del vehículo</a>{% endif %}
                 </td>
                 <td>
                     {% if post.estado == 'nuevo' %}<span class="badge badge-pendiente">nuevo</span>

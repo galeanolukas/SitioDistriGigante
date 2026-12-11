@@ -316,6 +316,8 @@ class PostulanteReparto(models.Model):
                                    verbose_name="Experiencia repartiendo")
     foto_dni = models.ImageField(upload_to='', blank=True,
                                  verbose_name="Foto del DNI o licencia")
+    foto_vehiculo = models.ImageField(upload_to='', blank=True,
+                                      verbose_name="Foto del vehículo")
     estado = models.CharField(max_length=15, choices=ESTADO_CHOICES,
                               default='nuevo')
     repartidor = models.ForeignKey(
