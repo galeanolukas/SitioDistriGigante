@@ -175,4 +175,94 @@
         {% endfor %}
     </div>
 </div>
+
+<!-- Postulaciones de la landing pública /trabaja/ -->
+<h2 class="seccion-titulo mt-4 mb-1">Postulaciones
+    {% if postulantes_nuevos %}<span class="badge badge-pendiente">{{ postulantes_nuevos }} nueva{{ postulantes_nuevos|pluralize }}</span>{% endif %}
+</h2>
+<p class="text-muted small mb-3">
+    Llegan desde el formulario público
+    <a href="{% url 'trabaja' %}" target="_blank">{{ request.scheme }}://{{ request.get_host }}{% url 'trabaja' %}</a> —
+    ese es el link para publicar en redes.
+</p>
+{% if postulantes %}
+<div class="panel-card table-responsive p-0">
+    <table class="table align-middle mb-0">
+        <thead><tr>
+            <th>Postulante</th><th>Datos</th><th>Transporte</th>
+            <th>Estado</th><th>Acciones</th>
+        </tr></thead>
+        <tbody>
+            {% for post in postulantes %}
+            <tr>
+                <td>
+                    <strong>{{ post.nombre }}</strong><br>
+                    <small class="text-muted">{{ post.fecha_registro|date:"d/m/y" }}</small>
+                    {% if post.repartidor %}<br><span class="badge badge-entregado">✓ repartidor</span>{% endif %}
+                </td>
+                <td class="small">
+                    🪪 {{ post.dni }} · 📞 {{ post.telefono }}
+                    {% if post.direccion %}<br>{{ post.direccion }}{% if post.localidad %}, {{ post.localidad }}{% endif %}{% endif %}
+                    {% if post.fecha_nacimiento %}<br>Nac. {{ post.fecha_nacimiento|date:"d/m/Y" }}{% endif %}
+                    {% if post.foto_dni %}<br><a href="{{ post.foto_dni.url }}" target="_blank"><i class="bi bi-paperclip"></i> Foto DNI/licencia</a>{% endif %}
+                </td>
+                <td class="small">
+                    {{ post.get_vehiculo_display }}
+                    {% if post.patente %}<br><strong>{{ post.patente }}</strong>{% endif %}
+                    {% if post.modelo_vehiculo %} {{ post.modelo_vehiculo }}{% endif %}
+                    {% if post.experiencia %}<br><span class="text-muted">{{ post.experiencia|truncatechars:70 }}</span>{% endif %}
+                </td>
+                <td>
+                    {% if post.estado == 'nuevo' %}<span class="badge badge-pendiente">nuevo</span>
+                    {% elif post.estado == 'contactado' %}<span class="badge badge-aprobado">contactado</span>
+                    {% elif post.estado == 'aceptado' %}<span class="badge badge-entregado">aceptado</span>
+                    {% else %}<span class="badge badge-cancelado">rechazado</span>{% endif %}
+                </td>
+                <td style="min-width:170px">
+                    {% if not post.repartidor %}
+                    <div class="d-flex flex-wrap gap-1">
+                        <a href="https://wa.me/54{{ post.telefono }}?text=Hola%20{{ post.nombre|urlencode }}%2C%20te%20escribimos%20de%20Distribuidora%20Gigante%20por%20tu%20postulaci%C3%B3n%20como%20repartidor.%20%C2%BFSegu%C3%ADs%20interesado%3F"
+                           target="_blank" class="btn btn-sm btn-success" title="Mandar WhatsApp al postulante">
+                            <i class="bi bi-whatsapp"></i>
+                        </a>
+                        {% if post.estado == 'nuevo' %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="post_estado">
+                            <input type="hidden" name="post_id" value="{{ post.id }}">
+                            <input type="hidden" name="estado" value="contactado">
+                            <button class="btn btn-sm btn-outline-primary" title="Marcar contactado"><i class="bi bi-telephone-check"></i></button>
+                        </form>
+                        {% endif %}
+                        <form method="post" class="d-flex align-items-center gap-1">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="post_aceptar">
+                            <input type="hidden" name="post_id" value="{{ post.id }}">
+                            <input type="number" name="porcentaje" value="7" min="1" max="100"
+                                   class="form-control form-control-sm" style="width:3.2rem" title="% por carga">
+                            <button class="btn btn-sm btn-dark" title="Dar de alta como repartidor"
+                                    onclick="return confirm('¿Dar de alta a {{ post.nombre|addslashes }} como repartidor?')"><i class="bi bi-person-plus"></i></button>
+                        </form>
+                        {% if post.estado != 'rechazado' %}
+                        <form method="post">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="post_estado">
+                            <input type="hidden" name="post_id" value="{{ post.id }}">
+                            <input type="hidden" name="estado" value="rechazado">
+                            <button class="btn btn-sm btn-outline-danger" title="Rechazar"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                        {% endif %}
+                    </div>
+                    {% else %}
+                    <small class="text-muted">Figura en la lista de repartidores ↑</small>
+                    {% endif %}
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% else %}
+<div class="panel-card text-center text-muted py-3">Todavía no hay postulaciones.</div>
+{% endif %}
 {% endblock %}

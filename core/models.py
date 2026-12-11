@@ -275,6 +275,55 @@ class Repartidor(models.Model):
     def __str__(self):
         return f"{self.nombre} ({self.porcentaje}%)"
 
+
+class PostulanteReparto(models.Model):
+    """Postulación pública al trabajo de repartidor (/trabaja/).
+    Datos de seguridad: DNI, domicilio, vehículo y patente."""
+    VEHICULO_CHOICES = [
+        ('moto', 'Moto'),
+        ('auto', 'Auto'),
+        ('camioneta', 'Camioneta / Utilitario'),
+        ('bici', 'Bicicleta'),
+    ]
+    ESTADO_CHOICES = [
+        ('nuevo', 'Nuevo'),
+        ('contactado', 'Contactado'),
+        ('aceptado', 'Aceptado'),
+        ('rechazado', 'Rechazado'),
+    ]
+
+    nombre = models.CharField(max_length=150, verbose_name="Nombre y apellido")
+    dni = models.CharField(max_length=20, verbose_name="DNI / Documento")
+    telefono = models.CharField(max_length=30, verbose_name="Teléfono / WhatsApp")
+    direccion = models.CharField(max_length=200, blank=True, verbose_name="Dirección")
+    localidad = models.CharField(max_length=150, blank=True, verbose_name="Barrio/Ciudad")
+    fecha_nacimiento = models.DateField(null=True, blank=True,
+                                      verbose_name="Fecha de nacimiento")
+    vehiculo = models.CharField(max_length=15, choices=VEHICULO_CHOICES,
+                                default='moto', verbose_name="Vehículo")
+    patente = models.CharField(max_length=15, blank=True,
+                               verbose_name="Patente / Dominio")
+    modelo_vehiculo = models.CharField(max_length=100, blank=True,
+                                       verbose_name="Marca y modelo del vehículo")
+    experiencia = models.TextField(blank=True,
+                                   verbose_name="Experiencia repartiendo")
+    foto_dni = models.ImageField(upload_to='', blank=True,
+                                 verbose_name="Foto del DNI o licencia")
+    estado = models.CharField(max_length=15, choices=ESTADO_CHOICES,
+                              default='nuevo')
+    repartidor = models.ForeignKey(
+        Repartidor, on_delete=models.SET_NULL, null=True, blank=True,
+        related_name='postulaciones', verbose_name="Repartidor creado")
+    fecha_registro = models.DateTimeField(auto_now_add=True)
+
+    class Meta:
+        verbose_name = 'Postulante a reparto'
+        verbose_name_plural = 'Postulantes a reparto'
+        ordering = ['-fecha_registro']
+
+    def __str__(self):
+        return f"{self.nombre} ({self.get_vehiculo_display()}) — {self.estado}"
+
 class DetallePedido(models.Model):
     pedido = models.ForeignKey(Pedido, related_name='detalles_pedido', on_delete=models.CASCADE)
     producto = models.ForeignKey('Product', on_delete=models.CASCADE, verbose_name="Producto")

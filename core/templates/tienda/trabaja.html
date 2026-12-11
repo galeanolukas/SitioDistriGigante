@@ -1,0 +1,133 @@
+{% extends 'tienda/base.html' %}
+{% block title %}Trabajá como repartidor — GIGANTE Distribuidora{% endblock %}
+{% block meta_description %}Sumate al equipo de reparto de Distribuidora Gigante. Ganás un porcentaje por cada envío. Registrate acá.{% endblock %}
+{% block og_title %}¡Trabajá repartiendo con GIGANTE!{% endblock %}
+{% block og_description %}Buscamos repartidores con moto, auto o bici. Ganás un % por cada envío que hagas. Anotate en 1 minuto.{% endblock %}
+
+{% block content %}
+<div class="trabaja-hero">
+    <div class="trabaja-hero-inner">
+        <span class="trabaja-badge">¡Se busca!</span>
+        <h1>Trabajá <em>repartiendo</em><br>con GIGANTE</h1>
+        <p class="trabaja-sub">Sumate al equipo de moto envíos de la distribuidora.
+            Ganás un <strong>porcentaje por cada envío</strong> que hagas.</p>
+        <div class="trabaja-beneficios">
+            <span><i class="bi bi-cash-coin"></i> Ganancia por cada reparto</span>
+            <span><i class="bi bi-map"></i> Te armamos la hoja de ruta</span>
+            <span><i class="bi bi-clock"></i> Horarios flexibles</span>
+            <span><i class="bi bi-bicycle"></i> Moto, auto, camioneta o bici</span>
+        </div>
+    </div>
+</div>
+
+<div class="catalog-wrap">
+    {% if enviado %}
+    <div class="form-card text-center mt-4">
+        <i class="bi bi-check-circle-fill" style="font-size:3rem;color:#25d366"></i>
+        <h2 class="seccion-titulo border-0 ps-0">¡Postulación enviada!</h2>
+        <p class="text-muted">Gracias por anotarte. Te vamos a contactar por WhatsApp
+            para coordinar una entrevista.</p>
+        <a href="{% url 'catalogo' %}" class="btn-secundario mt-3">Volver al catálogo</a>
+    </div>
+    {% else %}
+    <div class="row mt-4 g-4">
+        <div class="col-lg-5">
+            <div class="form-card h-100">
+                <h2><i class="bi bi-list-check"></i> Requisitos</h2>
+                <ul class="req-list">
+                    <li>Ser mayor de 18 años</li>
+                    <li>Vehículo propio: moto, auto, camioneta o bici</li>
+                    <li>Documentación al día (DNI y, si corresponde, licencia)</li>
+                    <li>Conocer la ciudad y alrededores</li>
+                    <li>Teléfono con WhatsApp y Google Maps</li>
+                </ul>
+                <h2 class="mt-4"><i class="bi bi-shield-lock"></i> Tus datos</h2>
+                <p class="text-muted small mb-0">
+                    Pedimos DNI, domicilio y datos del vehículo por seguridad de la
+                    empresa — vas a transportar mercadería a nombre de Distribuidora
+                    Gigante. Los datos solo se usan para evaluar tu postulación.
+                </p>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="form-card">
+                <h2><i class="bi bi-pencil-square"></i> Registrate</h2>
+                <form method="post" enctype="multipart/form-data">
+                    {% csrf_token %}
+                    <div class="row">
+                        <div class="col-md-7 mb-3">
+                            <label class="form-label">Nombre y apellido *</label>
+                            <input type="text" name="nombre" class="form-control" required>
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label">DNI / Documento *</label>
+                            <input type="text" name="dni" class="form-control" inputmode="numeric" required>
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-7 mb-3">
+                            <label class="form-label">Teléfono / WhatsApp *</label>
+                            <input type="tel" name="telefono" class="form-control" required placeholder="Ej: 3704123456">
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label">Fecha de nacimiento</label>
+                            <input type="date" name="fecha_nacimiento" class="form-control">
+                        </div>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-7 mb-3">
+                            <label class="form-label">Dirección</label>
+                            <input type="text" name="direccion" class="form-control" placeholder="Calle y número">
+                        </div>
+                        <div class="col-md-5 mb-3">
+                            <label class="form-label">Barrio / Ciudad</label>
+                            <input type="text" name="localidad" class="form-control">
+                        </div>
+                    </div>
+                    <h3 class="h6 fw-bold mt-2 mb-3"><i class="bi bi-truck"></i> Tu transporte</h3>
+                    <div class="row">
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Vehículo *</label>
+                            <select name="vehiculo" class="form-select" required>
+                                <option value="moto">Moto</option>
+                                <option value="auto">Auto</option>
+                                <option value="camioneta">Camioneta / Utilitario</option>
+                                <option value="bici">Bicicleta</option>
+                            </select>
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Patente / Dominio</label>
+                            <input type="text" name="patente" class="form-control" placeholder="Ej: A123BCD">
+                        </div>
+                        <div class="col-md-4 mb-3">
+                            <label class="form-label">Marca y modelo</label>
+                            <input type="text" name="modelo_vehiculo" class="form-control" placeholder="Ej: Honda Wave 110">
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Experiencia repartiendo (opcional)</label>
+                        <textarea name="experiencia" class="form-control" rows="2"
+                                  placeholder="Ej: repartí 2 años para una farmacia, conozco bien la zona norte"></textarea>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Foto del DNI o licencia (opcional)</label>
+                        <input type="file" name="foto_dni" class="form-control" accept="image/*">
+                        <small class="text-muted">Acelera la verificación. Solo la ve el equipo de selección.</small>
+                    </div>
+                    <div class="form-check mb-3">
+                        <input class="form-check-input" type="checkbox" name="acepto" id="acepto" required>
+                        <label class="form-check-label small" for="acepto">
+                            Declaro que los datos son verdaderos y acepto que sean
+                            verificados por la empresa.
+                        </label>
+                    </div>
+                    <button type="submit" class="btn-cta">
+                        <i class="bi bi-send"></i> Enviar postulación
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

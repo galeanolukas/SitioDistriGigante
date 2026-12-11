@@ -61,6 +61,7 @@ urlpatterns = [
     path('tienda/pedido/<int:pedido_id>/', tienda_views.pedido_confirmado, name='pedido_confirmado'),
     path('tienda/pedido/<int:pedido_id>/pago/', tienda_views.pedido_pago_mp, name='pedido_pago_mp'),
     path('mis-pedidos/', tienda_views.mis_pedidos, name='mis_pedidos'),
+    path('trabaja/', tienda_views.trabaja, name='trabaja'),
 
     path('buscar/', views.buscar_productos, name='buscar_productos'),
     path('accounts/login/', views.login_view, name='login'),

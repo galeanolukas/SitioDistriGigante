@@ -20,7 +20,7 @@ from .importer import importar_lista_precios
 from .models import (Pedido, Product, MovimientoCaja, Category, Perfil,
                      DetallePedido, MercadoPagoCuenta, ConfiguracionTienda,
                      Cliente, MainCategory, Oferta, OpcionEnvio, Feriado,
-                     Repartidor)
+                     Repartidor, PostulanteReparto)
 from . import repartos as repartos_mod
 
 
@@ -1393,6 +1393,32 @@ def repartos(request):
                                        'comision_reparto'])
             messages.success(request,
                 f"Pedido #{pedido.id} desasignado del reparto.")
+        elif accion == 'post_estado':
+            post = get_object_or_404(PostulanteReparto,
+                                     id=_post_int(request, 'post_id'))
+            nuevo = request.POST.get('estado')
+            if nuevo in ('contactado', 'rechazado', 'nuevo'):
+                post.estado = nuevo
+                post.save(update_fields=['estado'])
+                messages.success(request,
+                    f"Postulación de '{post.nombre}' → {nuevo}.")
+        elif accion == 'post_aceptar':
+            post = get_object_or_404(PostulanteReparto,
+                                     id=_post_int(request, 'post_id'))
+            rep = Repartidor.objects.create(
+                nombre=post.nombre,
+                telefono=post.telefono,
+                porcentaje=_post_int(request, 'porcentaje') or 7)
+            post.repartidor = rep
+            post.estado = 'aceptado'
+            post.save(update_fields=['repartidor', 'estado'])
+            messages.success(request,
+                f"'{rep.nombre}' ya es repartidor ({rep.porcentaje}% por carga).")
+        elif accion == 'post_borrar':
+            post = get_object_or_404(PostulanteReparto,
+                                     id=_post_int(request, 'post_id'))
+            post.delete()
+            messages.success(request, "Postulación eliminada.")
         return redirect('panel_repartos')
 
     # Pedidos con moto aún sin repartidor, listos para repartir
@@ -1424,6 +1450,11 @@ def repartos(request):
         'rutas': rutas,
         'hoy': hoy,
         'ruta_generada': _ruta(request),
+        'postulantes': (PostulanteReparto.objects
+                        .select_related('repartidor')
+                        .order_by('estado', '-fecha_registro')),
+        'postulantes_nuevos': PostulanteReparto.objects.filter(
+            estado='nuevo').count(),
     }
     return render(request, 'panel/repartos.html', context)
 

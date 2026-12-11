@@ -401,3 +401,49 @@ def mis_pedidos(request):
         'wa_consulta_numero': cfg.whatsapp_numero,
     }
     return render(request, 'tienda/mis_pedidos.html', context)
+
+
+def trabaja(request):
+    """Landing pública de reclutamiento de repartidores (/trabaja/).
+    Formulario con datos de seguridad: DNI, domicilio, vehículo, patente."""
+    from .models import PostulanteReparto
+    enviado = False
+    if request.method == 'POST':
+        nombre = request.POST.get('nombre', '').strip()
+        dni = request.POST.get('dni', '').strip()
+        telefono = request.POST.get('telefono', '').strip()
+        errores = []
+        if not nombre:
+            errores.append("Ingresá tu nombre y apellido.")
+        if not dni:
+            errores.append("Ingresá tu DNI o documento.")
+        if not telefono:
+            errores.append("Ingresá tu WhatsApp para contactarte.")
+        if not request.POST.get('acepto'):
+            errores.append("Tenés que aceptar que los datos sean verificados.")
+
+        if errores:
+            for e in errores:
+                messages.error(request, e)
+        else:
+            import re
+            PostulanteReparto.objects.create(
+                nombre=nombre,
+                dni=re.sub(r'\D', '', dni) or dni,
+                telefono=re.sub(r'\D', '', telefono) or telefono,
+                direccion=request.POST.get('direccion', '').strip(),
+                localidad=request.POST.get('localidad', '').strip(),
+                fecha_nacimiento=request.POST.get('fecha_nacimiento') or None,
+                vehiculo=request.POST.get('vehiculo', 'moto'),
+                patente=request.POST.get('patente', '').strip().upper(),
+                modelo_vehiculo=request.POST.get('modelo_vehiculo', '').strip(),
+                experiencia=request.POST.get('experiencia', '').strip(),
+                foto_dni=request.FILES.get('foto_dni'),
+            )
+            enviado = True
+
+    cfg = ConfiguracionTienda.get()
+    return render(request, 'tienda/trabaja.html', {
+        'enviado': enviado,
+        'cfg': cfg,
+    })
