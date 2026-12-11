@@ -1304,10 +1304,10 @@ body {
 }
 .trabaja-moto {
     display: block;
-    width: min(400px, 82vw);
-    margin: 1.2rem auto 0;
-    border-radius: 14px;
-    box-shadow: 0 12px 32px rgba(0,0,0,.45);
+    width: min(230px, 55vw);
+    margin: 1rem auto 0;
+    border-radius: 12px;
+    box-shadow: 0 8px 24px rgba(0,0,0,.45);
 }
 .trabaja-sub { font-size: 1.15rem; max-width: 560px; margin: 0 auto 1.4rem; opacity: .95; }
 .trabaja-beneficios {
