@@ -284,6 +284,11 @@ class PostulanteReparto(models.Model):
         ('auto', 'Auto'),
         ('camioneta', 'Camioneta / Utilitario'),
     ]
+    HORARIO_CHOICES = [
+        ('manana', 'Mañana'),
+        ('tarde', 'Tarde'),
+        ('ambos', 'Mañana y tarde'),
+    ]
     ESTADO_CHOICES = [
         ('nuevo', 'Nuevo'),
         ('contactado', 'Contactado'),
@@ -304,6 +309,9 @@ class PostulanteReparto(models.Model):
                                verbose_name="Patente / Dominio")
     modelo_vehiculo = models.CharField(max_length=100, blank=True,
                                        verbose_name="Marca y modelo del vehículo")
+    horario = models.CharField(max_length=10, choices=HORARIO_CHOICES,
+                               default='ambos',
+                               verbose_name="Horario que prefiere trabajar")
     experiencia = models.TextField(blank=True,
                                    verbose_name="Experiencia repartiendo")
     foto_dni = models.ImageField(upload_to='', blank=True,

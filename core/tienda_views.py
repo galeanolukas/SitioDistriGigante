@@ -437,6 +437,7 @@ def trabaja(request):
                 vehiculo=request.POST.get('vehiculo', 'moto'),
                 patente=request.POST.get('patente', '').strip().upper(),
                 modelo_vehiculo=request.POST.get('modelo_vehiculo', '').strip(),
+                horario=request.POST.get('horario') if request.POST.get('horario') in ('manana', 'tarde', 'ambos') else 'ambos',
                 experiencia=request.POST.get('experiencia', '').strip(),
                 foto_dni=request.FILES.get('foto_dni'),
             )

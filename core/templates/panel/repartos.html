@@ -210,6 +210,7 @@
                     {{ post.get_vehiculo_display }}
                     {% if post.patente %}<br><strong>{{ post.patente }}</strong>{% endif %}
                     {% if post.modelo_vehiculo %} {{ post.modelo_vehiculo }}{% endif %}
+                    <br><i class="bi bi-clock"></i> {{ post.get_horario_display }}
                     {% if post.experiencia %}<br><span class="text-muted">{{ post.experiencia|truncatechars:70 }}</span>{% endif %}
                 </td>
                 <td>
