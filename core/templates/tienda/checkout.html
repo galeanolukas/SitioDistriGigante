@@ -94,6 +94,11 @@
                     {% if op.tipo == 'transporte' and op.cronograma %}
                         <small><i class="bi bi-calendar3"></i> {{ op.cronograma }}</small>
                     {% endif %}
+                    {% if op.tipo == 'retiro' and op.retiro_direccion %}
+                        <small><i class="bi bi-geo-alt"></i> Retirás en: {{ op.retiro_direccion }}
+                            {% if op.retiro_maps_url %}— <a href="{{ op.retiro_maps_url }}" target="_blank" rel="noopener">ver mapa</a>{% endif %}
+                        </small>
+                    {% endif %}
                     {% if op.tipo == 'moto' and not op.telefono_moto %}
                         <small><i class="bi bi-telephone"></i> Te pasamos el teléfono de la moto por WhatsApp</small>
                     {% endif %}
@@ -150,7 +155,16 @@
                 <span>Envío</span>
                 <span>según opción elegida</span>
             </div>
-            <button type="submit" class="btn-cta">
+            {% if falta_minimo > 0 %}
+            <div class="aviso-local aviso-cerrado mt-2">
+                <i class="bi bi-cart-x"></i>
+                <div>
+                    <strong>Compra mínima: ${{ compra_minima|floatformat:0 }}</strong><br>
+                    Te faltan ${{ falta_minimo|floatformat:0 }} en productos para poder pedir.
+                </div>
+            </div>
+            {% endif %}
+            <button type="submit" class="btn-cta" {% if falta_minimo > 0 %}disabled{% endif %}>
                 <i class="bi bi-check2-circle"></i> Confirmar pedido
             </button>
             <a href="{% url 'tienda_carrito' %}" class="btn-secundario">Volver al carrito</a>

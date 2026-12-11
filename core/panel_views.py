@@ -1261,6 +1261,8 @@ def _envio_datos(request, op):
     op.tiempo_entrega = request.POST.get('tiempo_entrega', '').strip()
     op.cronograma = request.POST.get('cronograma', '').strip()
     op.telefono_moto = request.POST.get('telefono_moto', '').strip()
+    op.retiro_direccion = request.POST.get('retiro_direccion', '').strip()
+    op.retiro_ubicacion = request.POST.get('retiro_ubicacion', '').strip()
     op.activo = request.POST.get('activo') == 'on'
     try:
         op.costo = int(request.POST.get('costo') or 0)
@@ -1284,6 +1286,18 @@ def envios(request):
         return redirect('panel')
 
     if request.method == 'POST':
+        if request.POST.get('accion') == 'compra_minima':
+            cfg = ConfiguracionTienda.get()
+            try:
+                cfg.compra_minima = max(
+                    0, int(request.POST.get('compra_minima') or 0))
+            except (TypeError, ValueError):
+                cfg.compra_minima = 0
+            cfg.save(update_fields=['compra_minima'])
+            txt = f"${cfg.compra_minima:,.0f}".replace(',', '.') \
+                if cfg.compra_minima else 'sin mínimo'
+            messages.success(request, f"Compra mínima: {txt}.")
+            return redirect('panel_envios')
         op = _envio_datos(request, OpcionEnvio())
         if op.nombre:
             op.save()
@@ -1296,6 +1310,7 @@ def envios(request):
         'rol': request.rol,
         'opciones': OpcionEnvio.objects.all(),
         'tipos': OpcionEnvio.TIPO_ENVIO_CHOICES[:4],
+        'cfg': ConfiguracionTienda.get(),
     }
     return render(request, 'panel/envios.html', context)
 

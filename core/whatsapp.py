@@ -72,7 +72,15 @@ def mensaje_estado(pedido):
     tel = Cliente.normalizar_telefono(pedido.contacto_telefono)
     seguimiento = (f"\nSeguí tu pedido ingresando tu número en: "
                    f"https://www.distribuidoragigante.com/mis-pedidos/?telefono={tel}") if tel else ''
+    retiro = ''
+    op = pedido.opcion_envio
+    if op and op.tipo == 'retiro' and op.retiro_direccion:
+        retiro = f"\nRetirás en: {op.retiro_direccion}"
+        if op.retiro_maps_url:
+            retiro += f" — {op.retiro_maps_url}"
+    total_txt = '${:,.0f}'.format(
+        pedido.total_precio + (pedido.costo_envio or 0)).replace(',', '.')
     return (f"Hola {pedido.contacto_nombre}, te escribimos de Distribuidora Gigante. "
             f"Tu pedido #{pedido.id} está en estado: *{estado}*. "
-            f"Total: ${(pedido.total_precio + (pedido.costo_envio or 0)):,.0f}."
-            f"{cierre}{seguimiento}".replace(',', '.'))
+            f"Total: {total_txt}."
+            f"{cierre}{retiro}{seguimiento}")

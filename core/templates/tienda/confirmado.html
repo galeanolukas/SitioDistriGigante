@@ -40,6 +40,19 @@
         </div>
     </div>
 
+    {% if pedido.opcion_envio.tipo == 'retiro' and pedido.opcion_envio.retiro_direccion %}
+    <div class="aviso-local aviso-abierto mt-3">
+        <i class="bi bi-shop"></i>
+        <div>
+            <strong>Retirás tu pedido en:</strong> {{ pedido.opcion_envio.retiro_direccion }}
+            {% if pedido.opcion_envio.retiro_maps_url %}
+            <br><a href="{{ pedido.opcion_envio.retiro_maps_url }}" target="_blank" rel="noopener">
+                <i class="bi bi-geo-alt-fill"></i> Ver ubicación en el mapa</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endif %}
+
     <div class="d-grid gap-2 mt-4">
         <a href="{{ wa_pedido_url }}" target="_blank" rel="noopener" class="btn-cta btn-wa">
             <i class="bi bi-whatsapp"></i> Enviar pedido por WhatsApp

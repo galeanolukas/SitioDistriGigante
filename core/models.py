@@ -227,6 +227,18 @@ class OpcionEnvio(models.Model):
     cronograma = models.CharField(
         max_length=200, blank=True, verbose_name="Cronograma de rutas",
         help_text="Solo transporte: ej. 'Lunes y jueves — Zona Norte'")
+    retiro_direccion = models.CharField(
+        max_length=200, blank=True, verbose_name="Dirección de retiro",
+        help_text="Solo retiro: dirección del depósito/local que ve el cliente")
+    retiro_ubicacion = models.CharField(
+        max_length=100, blank=True, verbose_name="Ubicación GPS (lat,lng)",
+        help_text="Solo retiro: coordenadas para el link a Google Maps")
+
+    @property
+    def retiro_maps_url(self):
+        if self.retiro_ubicacion:
+            return f"https://www.google.com/maps?q={self.retiro_ubicacion}"
+        return None
 
     class Meta:
         verbose_name = 'Opción de Envío'
@@ -1212,6 +1224,11 @@ class ConfiguracionTienda(models.Model):
         max_length=10, choices=FORZAR_CHOICES, default='auto',
         verbose_name="Estado del local",
         help_text="Auto sigue el horario; forzar pisa el horario hasta cambiarlo")
+
+    compra_minima = models.DecimalField(
+        max_digits=12, decimal_places=0, default=0,
+        verbose_name="Compra mínima",
+        help_text="Monto mínimo de productos para poder pedir (0 = sin mínimo)")
 
     importar_excluir = models.CharField(
         max_length=300, blank=True, default='pack surtido, surtido manaos',

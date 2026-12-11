@@ -564,6 +564,7 @@ body {
     box-shadow: 0 3px 0 rgba(0,0,0,.15);
 }
 .btn-cta:hover { background: #ffdf52; color: var(--blue-dark); }
+.btn-cta:disabled { opacity: .5; cursor: not-allowed; }
 .btn-wa { background: var(--wa); color: #fff; }
 .btn-wa:hover { background: #1eb856; color: #fff; }
 .btn-mp { background: #009ee3; color: #fff; }

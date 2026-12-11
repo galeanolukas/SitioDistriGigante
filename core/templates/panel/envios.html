@@ -7,8 +7,29 @@
     Lo que el cliente elige en el checkout. <b>Moto envío</b> solo aparece disponible
     hasta el máximo de unidades configurado y muestra el teléfono del servicio.
     <b>Transporte</b> muestra el cronograma de rutas. <b>A acordar</b> queda para que
-    el admin cierre la entrega por WhatsApp.
+    el admin cierre la entrega por WhatsApp. <b>Retiro</b> muestra la dirección y el
+    mapa del depósito al cliente.
 </p>
+
+<div class="panel-card mb-4">
+    <form method="post" class="row g-2 align-items-end">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="compra_minima">
+        <div class="col-12 col-md-4">
+            <label class="form-label small mb-1 fw-bold">
+                <i class="bi bi-cart-check"></i> Compra mínima del pedido
+            </label>
+            <input type="number" name="compra_minima" class="form-control form-control-sm"
+                   min="0" value="{{ cfg.compra_minima|floatformat:0 }}" placeholder="0 = sin mínimo">
+        </div>
+        <div class="col-6 col-md-2">
+            <button class="btn btn-sm btn-dark w-100">Guardar</button>
+        </div>
+        <div class="col-12">
+            <small class="text-muted">Si el total de productos no llega, el checkout no deja pedir y le avisa cuánto le falta.</small>
+        </div>
+    </form>
+</div>
 
 <div class="panel-card mb-4">
     <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle"></i> Nueva opción</h2>
@@ -49,6 +70,14 @@
         <div class="col-12 col-md-4 campo-transporte" hidden>
             <label class="form-label small mb-1">Cronograma de rutas</label>
             <input type="text" name="cronograma" class="form-control form-control-sm" placeholder="Ej: Lunes y jueves — Zona Norte">
+        </div>
+        <div class="col-6 col-md-3 campo-retiro" hidden>
+            <label class="form-label small mb-1">Dirección de retiro</label>
+            <input type="text" name="retiro_direccion" class="form-control form-control-sm" placeholder="Ej: Av. Italia 2350, Formosa">
+        </div>
+        <div class="col-6 col-md-3 campo-retiro" hidden>
+            <label class="form-label small mb-1">Ubicación GPS (lat,lng)</label>
+            <input type="text" name="retiro_ubicacion" class="form-control form-control-sm" placeholder="Ej: -26.1775,-58.1781">
         </div>
         <div class="col-12 col-md-4">
             <label class="form-label small mb-1">Tiempo de entrega (opcional)</label>
@@ -118,6 +147,14 @@
             <label class="form-label small mb-1">Cronograma de rutas</label>
             <input type="text" name="cronograma" value="{{ op.cronograma }}" class="form-control form-control-sm">
         </div>
+        <div class="col-6 col-md-3 campo-retiro" {% if op.tipo != 'retiro' %}hidden{% endif %}>
+            <label class="form-label small mb-1">Dirección de retiro</label>
+            <input type="text" name="retiro_direccion" value="{{ op.retiro_direccion }}" class="form-control form-control-sm">
+        </div>
+        <div class="col-6 col-md-3 campo-retiro" {% if op.tipo != 'retiro' %}hidden{% endif %}>
+            <label class="form-label small mb-1">Ubicación GPS (lat,lng)</label>
+            <input type="text" name="retiro_ubicacion" value="{{ op.retiro_ubicacion }}" class="form-control form-control-sm">
+        </div>
         <div class="col-12 col-md-4">
             <label class="form-label small mb-1">Tiempo de entrega</label>
             <input type="text" name="tiempo_entrega" value="{{ op.tiempo_entrega }}" class="form-control form-control-sm">
@@ -143,6 +180,9 @@ document.querySelectorAll('[data-tipo-select]').forEach(function (sel) {
         });
         form.querySelectorAll('.campo-transporte').forEach(function (el) {
             el.hidden = sel.value !== 'transporte';
+        });
+        form.querySelectorAll('.campo-retiro').forEach(function (el) {
+            el.hidden = sel.value !== 'retiro';
         });
     };
     sel.addEventListener('change', toggle);
