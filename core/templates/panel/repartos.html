@@ -1,0 +1,178 @@
+{% extends 'panel/base.html' %}
+{% block title %}Repartos — Panel GIGANTE{% endblock %}
+
+{% block content %}
+<h1 class="seccion-titulo mb-1">Repartos en moto</h1>
+<p class="text-muted small mb-3">
+    Asigná los pedidos con moto envío a un repartidor. Su ganancia es el
+    porcentaje configurado sobre el total del pedido. Con "Generar hoja de ruta"
+    la IA ordena las paradas por dirección/ubicación del cliente.
+</p>
+
+{% if ruta_generada %}
+<div class="panel-card mb-4 border border-success">
+    <h2 class="h6 fw-bold mb-2">
+        <i class="bi bi-signpost-2"></i> Hoja de ruta — {{ ruta_generada.repartidor.nombre }}
+    </h2>
+    <ol class="mb-3">
+        {% for p in ruta_generada.paradas %}
+        <li class="mb-2">
+            <strong>#{{ p.pedido_id }} — {{ p.cliente }}</strong>
+            <span class="text-muted">({% if p.pagado %}ya pagado{% else %}cobrar ${{ p.cobrar|floatformat:0 }}{% endif %})</span>
+            <div class="small text-muted">{{ p.direccion }}
+                {% if p.maps_url %}— <a href="{{ p.maps_url }}" target="_blank" rel="noopener">mapa</a>{% endif %}
+            </div>
+        </li>
+        {% endfor %}
+    </ol>
+    <p class="mb-2"><strong>Ganancia del reparto: ${{ ruta_generada.total_comision|floatformat:0 }}</strong></p>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="{{ ruta_generada.url_ruta }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">
+            <i class="bi bi-map"></i> Abrir ruta en Maps
+        </a>
+        {% if ruta_generada.wa_url %}
+        <a href="{{ ruta_generada.wa_url }}" target="_blank" rel="noopener" class="btn btn-sm btn-success">
+            <i class="bi bi-whatsapp"></i> Enviar hoja de ruta al repartidor
+        </a>
+        {% endif %}
+        <a href="{% url 'panel_repartos' %}" class="btn btn-sm btn-outline-secondary">Cerrar</a>
+    </div>
+    <details class="mt-2">
+        <summary class="small text-muted" style="cursor:pointer">Ver texto del mensaje</summary>
+        <pre class="small bg-light p-2 rounded mt-1" style="white-space:pre-wrap">{{ ruta_generada.mensaje }}</pre>
+    </details>
+</div>
+{% endif %}
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="panel-card mb-3">
+            <h2 class="h6 fw-bold mb-2"><i class="bi bi-inbox"></i> Pedidos moto sin asignar</h2>
+            {% for p in sin_asignar %}
+            <div class="d-flex align-items-center gap-2 py-2 border-bottom flex-wrap">
+                <div class="flex-grow-1">
+                    <strong>#{{ p.id }} — {{ p.contacto_nombre }}</strong>
+                    <span class="badge badge-{{ p.estado }}">{{ p.get_estado_display }}</span>
+                    <div class="small text-muted">
+                        {% if p.cliente.direccion %}{{ p.cliente.direccion }}{% if p.cliente.localidad %}, {{ p.cliente.localidad }}{% endif %}
+                        {% else %}sin dirección cargada{% endif %}
+                        {% if p.cliente.maps_url %} — <a href="{{ p.cliente.maps_url }}" target="_blank" rel="noopener"><i class="bi bi-geo-alt"></i> mapa</a>{% endif %}
+                        · ${{ p.total_precio|add:p.costo_envio|floatformat:0 }}
+                    </div>
+                </div>
+                <form method="post" class="d-flex gap-1 align-items-center">
+                    {% csrf_token %}
+                    <input type="hidden" name="accion" value="asignar">
+                    <input type="hidden" name="pedido_id" value="{{ p.id }}">
+                    <select name="repartidor_id" class="form-select form-select-sm" style="width:auto" required>
+                        {% for rep in rep_activos %}
+                        <option value="{{ rep.id }}">{{ rep.nombre }}</option>
+                        {% endfor %}
+                    </select>
+                    <button class="btn btn-sm btn-dark" {% if not rep_activos %}disabled{% endif %}>Asignar</button>
+                </form>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">No hay pedidos con moto envío esperando repartidor.</p>
+            {% endfor %}
+        </div>
+
+        <div class="panel-card">
+            <h2 class="h6 fw-bold mb-2"><i class="bi bi-map"></i> Rutas de hoy ({{ hoy|date:'d/m' }})</h2>
+            {% for r in rutas %}
+            <div class="border rounded p-2 mb-2">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <strong>{{ r.rep.nombre }}</strong>
+                        <span class="small text-muted">— {{ r.pedidos|length }} parada{{ r.pedidos|length|pluralize }} ·
+                        comisión ${{ r.comision|floatformat:0 }}</span>
+                    </div>
+                    <a href="{% url 'panel_repartos' %}?ruta={{ r.rep.id }}" class="btn btn-sm btn-success">
+                        <i class="bi bi-signpost-split"></i> Generar hoja de ruta
+                    </a>
+                </div>
+                <ul class="list-unstyled small mb-0 mt-1">
+                    {% for p in r.pedidos %}
+                    <li class="d-flex align-items-center gap-2 py-1">
+                        #{{ p.id }} {{ p.contacto_nombre }}
+                        <span class="badge badge-{{ p.estado }}">{{ p.get_estado_display }}</span>
+                        <span class="text-muted">${{ p.comision_reparto|floatformat:0 }}</span>
+                        <form method="post" class="ms-auto">
+                            {% csrf_token %}
+                            <input type="hidden" name="accion" value="desasignar">
+                            <input type="hidden" name="pedido_id" value="{{ p.id }}">
+                            <button class="btn btn-sm btn-outline-danger py-0" title="Desasignar"><i class="bi bi-x-lg"></i></button>
+                        </form>
+                    </li>
+                    {% endfor %}
+                </ul>
+            </div>
+            {% empty %}
+            <p class="text-muted small mb-0">Todavía no hay pedidos asignados hoy.</p>
+            {% endfor %}
+        </div>
+    </div>
+
+    <div class="col-lg-5">
+        <div class="panel-card mb-3">
+            <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle"></i> Nuevo repartidor</h2>
+            <form method="post" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="rep_crear">
+                <div class="col-12 col-md-5">
+                    <label class="form-label small mb-1">Nombre</label>
+                    <input type="text" name="nombre" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-6 col-md-4">
+                    <label class="form-label small mb-1">Teléfono / WhatsApp</label>
+                    <input type="tel" name="telefono" class="form-control form-control-sm" placeholder="Ej: 3704-123456">
+                </div>
+                <div class="col-6 col-md-2">
+                    <label class="form-label small mb-1">% ganancia</label>
+                    <input type="number" name="porcentaje" class="form-control form-control-sm" min="0" max="100" value="7">
+                </div>
+                <div class="col-12 col-md-1">
+                    <button class="btn-cta btn-sm w-100"><i class="bi bi-check-lg"></i></button>
+                </div>
+            </form>
+        </div>
+
+        {% for rep in repartidores %}
+        <div class="panel-card mb-2">
+            <form method="post" class="row g-2 align-items-end">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="rep_guardar">
+                <input type="hidden" name="rep_id" value="{{ rep.id }}">
+                <div class="col-12 col-md-4">
+                    <label class="form-label small mb-1">Nombre</label>
+                    <input type="text" name="nombre" value="{{ rep.nombre }}" class="form-control form-control-sm" required>
+                </div>
+                <div class="col-6 col-md-3">
+                    <label class="form-label small mb-1">Teléfono</label>
+                    <input type="tel" name="telefono" value="{{ rep.telefono }}" class="form-control form-control-sm">
+                </div>
+                <div class="col-4 col-md-2">
+                    <label class="form-label small mb-1">% ganancia</label>
+                    <input type="number" name="porcentaje" value="{{ rep.porcentaje }}" class="form-control form-control-sm" min="0" max="100">
+                </div>
+                <div class="col-8 col-md-3 d-flex gap-2 align-items-end">
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" name="activo" id="ra-{{ rep.id }}" {% if rep.activo %}checked{% endif %}>
+                        <label class="form-check-label small" for="ra-{{ rep.id }}">Activo</label>
+                    </div>
+                    <button class="btn btn-sm btn-dark">Guardar</button>
+                </div>
+            </form>
+            <form method="post" class="d-inline" onsubmit="return confirm('¿Eliminar repartidor {{ rep.nombre }}?')">
+                {% csrf_token %}
+                <input type="hidden" name="accion" value="rep_borrar">
+                <input type="hidden" name="rep_id" value="{{ rep.id }}">
+                <button class="btn btn-sm btn-link text-danger py-0"><i class="bi bi-trash"></i></button>
+            </form>
+        </div>
+        {% empty %}
+        <div class="panel-card text-center text-muted py-3">Todavía no hay repartidores.</div>
+        {% endfor %}
+    </div>
+</div>
+{% endblock %}

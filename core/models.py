@@ -131,9 +131,17 @@ class Pedido(models.Model):
 								 limit_choices_to=Q(groups__name="vendedor") | Q(groups__name="admin"), help_text="Vendedor asignado al pedido")
     
     # Campos de envío
-    opcion_envio = models.ForeignKey('OpcionEnvio', on_delete=models.SET_NULL, null=True, blank=True, 
+    opcion_envio = models.ForeignKey('OpcionEnvio', on_delete=models.SET_NULL, null=True, blank=True,
                                    verbose_name="Opción de envío")
     costo_envio = models.DecimalField(max_digits=10, decimal_places=0, default=0, verbose_name="Costo de envío")
+    repartidor = models.ForeignKey('Repartidor', on_delete=models.SET_NULL, null=True, blank=True,
+                                   related_name='pedidos_reparto', verbose_name="Repartidor asignado")
+    reparto_fecha = models.DateField(null=True, blank=True,
+                                     verbose_name="Fecha de reparto")
+    comision_reparto = models.DecimalField(
+        max_digits=10, decimal_places=0, default=0,
+        verbose_name="Comisión del repartidor",
+        help_text="Monto calculado al asignar (% del total del pedido)")
 
     class Meta:
         verbose_name = 'Pedido'
@@ -244,9 +252,28 @@ class OpcionEnvio(models.Model):
         verbose_name = 'Opción de Envío'
         verbose_name_plural = 'Opciones de Envío'
         ordering = ['orden', 'id']
-        
+
     def __str__(self):
         return f"{self.nombre} - ${self.costo}"
+
+
+class Repartidor(models.Model):
+    """Encargado de moto envío: reparte pedidos a domicilio.
+    Su ganancia es un % sobre el total de cada pedido repartido."""
+    nombre = models.CharField(max_length=100, verbose_name="Nombre")
+    telefono = models.CharField(max_length=30, blank=True,
+                                verbose_name="Teléfono / WhatsApp")
+    porcentaje = models.PositiveIntegerField(
+        default=7, verbose_name="Porcentaje por carga (%)")
+    activo = models.BooleanField(default=True, verbose_name="Activo")
+
+    class Meta:
+        verbose_name = 'Repartidor'
+        verbose_name_plural = 'Repartidores'
+        ordering = ['nombre']
+
+    def __str__(self):
+        return f"{self.nombre} ({self.porcentaje}%)"
 
 class DetallePedido(models.Model):
     pedido = models.ForeignKey(Pedido, related_name='detalles_pedido', on_delete=models.CASCADE)

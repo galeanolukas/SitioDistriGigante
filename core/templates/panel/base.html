@@ -38,6 +38,9 @@
                 <a href="{% url 'panel_deposito' %}" class="cat-chip {% if request.resolver_match.url_name == 'panel_deposito' %}active{% endif %}">
                     <i class="bi bi-box-seam"></i> Depósito
                 </a>
+                <a href="{% url 'panel_repartos' %}" class="cat-chip {% if request.resolver_match.url_name == 'panel_repartos' %}active{% endif %}">
+                    <i class="bi bi-bicycle"></i> Repartos
+                </a>
                 {% endif %}
                 {% if rol == 'admin' or rol == 'caja' %}
                 <a href="{% url 'panel_caja' %}" class="cat-chip {% if request.resolver_match.url_name == 'panel_caja' %}active{% endif %}">

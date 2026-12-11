@@ -19,7 +19,9 @@ from .forms import PanelProductForm, MercadoPagoCuentaForm
 from .importer import importar_lista_precios
 from .models import (Pedido, Product, MovimientoCaja, Category, Perfil,
                      DetallePedido, MercadoPagoCuenta, ConfiguracionTienda,
-                     Cliente, MainCategory, Oferta, OpcionEnvio, Feriado)
+                     Cliente, MainCategory, Oferta, OpcionEnvio, Feriado,
+                     Repartidor)
+from . import repartos as repartos_mod
 
 
 # ---------- Roles ----------
@@ -1338,3 +1340,145 @@ def envio_borrar(request, envio_id):
     op.delete()
     messages.success(request, f"Opción '{op.nombre}' eliminada.")
     return redirect('panel_envios')
+
+
+@panel_access
+def repartos(request):
+    """Repartidores de moto, asignación de envíos y hoja de ruta.
+    Acceso: depósito y admin."""
+    if not puede(request.rol, 'deposito'):
+        messages.error(request, "Esta sección es para Depósito.")
+        return redirect('panel')
+
+    hoy = timezone.now().date()
+    if request.method == 'POST':
+        accion = request.POST.get('accion', '')
+        if accion == 'rep_crear':
+            Repartidor.objects.create(
+                nombre=request.POST.get('nombre', '').strip(),
+                telefono=request.POST.get('telefono', '').strip(),
+                porcentaje=_post_int(request, 'porcentaje') or 7)
+            messages.success(request, "Repartidor agregado.")
+        elif accion == 'rep_guardar':
+            rep = get_object_or_404(Repartidor, id=_post_int(request, 'rep_id'))
+            rep.nombre = request.POST.get('nombre', '').strip() or rep.nombre
+            rep.telefono = request.POST.get('telefono', '').strip()
+            rep.porcentaje = _post_int(request, 'porcentaje') or 7
+            rep.activo = bool(request.POST.get('activo'))
+            rep.save()
+            messages.success(request, f"Repartidor '{rep.nombre}' actualizado.")
+        elif accion == 'rep_borrar':
+            rep = get_object_or_404(Repartidor, id=_post_int(request, 'rep_id'))
+            rep.delete()
+            messages.success(request, f"Repartidor '{rep.nombre}' eliminado.")
+        elif accion == 'asignar':
+            pedido = get_object_or_404(Pedido, id=_post_int(request, 'pedido_id'))
+            rep = get_object_or_404(Repartidor, id=_post_int(request, 'repartidor_id'))
+            pedido.repartidor = rep
+            pedido.reparto_fecha = hoy
+            pedido.comision_reparto = (
+                pedido.total_precio * rep.porcentaje / 100)
+            pedido.save(update_fields=['repartidor', 'reparto_fecha',
+                                       'comision_reparto'])
+            messages.success(request,
+                f"Pedido #{pedido.id} asignado a {rep.nombre} "
+                f"(${pedido.comision_reparto:,.0f} de comisión)."
+                .replace(',', '.'))
+        elif accion == 'desasignar':
+            pedido = get_object_or_404(Pedido, id=_post_int(request, 'pedido_id'))
+            pedido.repartidor = None
+            pedido.reparto_fecha = None
+            pedido.comision_reparto = 0
+            pedido.save(update_fields=['repartidor', 'reparto_fecha',
+                                       'comision_reparto'])
+            messages.success(request,
+                f"Pedido #{pedido.id} desasignado del reparto.")
+        return redirect('panel_repartos')
+
+    # Pedidos con moto aún sin repartidor, listos para repartir
+    sin_asignar = (Pedido.objects
+                   .filter(opcion_envio__tipo='moto', repartidor__isnull=True,
+                           estado__in=['pendiente', 'aprobado', 'preparando'])
+                   .select_related('cliente', 'opcion_envio')
+                   .order_by('fecha_pedido'))
+
+    # Rutas de hoy: pedidos asignados no entregados/cancelados
+    asignados = (Pedido.objects
+                 .filter(repartidor__isnull=False, reparto_fecha=hoy)
+                 .exclude(estado__in=['entregado', 'cancelado'])
+                 .select_related('cliente', 'repartidor', 'opcion_envio')
+                 .order_by('repartidor__nombre', 'fecha_pedido'))
+
+    por_rep = {}
+    for p in asignados:
+        por_rep.setdefault(p.repartidor, []).append(p)
+    rutas = [{'rep': rep, 'pedidos': ps,
+              'comision': sum(p.comision_reparto or 0 for p in ps)}
+             for rep, ps in por_rep.items()]
+
+    context = {
+        'rol': request.rol,
+        'repartidores': Repartidor.objects.all(),
+        'rep_activos': Repartidor.objects.filter(activo=True),
+        'sin_asignar': sin_asignar,
+        'rutas': rutas,
+        'hoy': hoy,
+        'ruta_generada': _ruta(request),
+    }
+    return render(request, 'panel/repartos.html', context)
+
+
+def _ruta(request):
+    """Arma la hoja de ruta de un repartidor si viene ?ruta=<id>."""
+    rep_id = request.GET.get('ruta')
+    if not rep_id:
+        return None
+    rep = Repartidor.objects.filter(id=rep_id, activo=True).first()
+    if not rep:
+        return None
+    hoy = timezone.now().date()
+    pedidos = list(Pedido.objects
+                   .filter(repartidor=rep, reparto_fecha=hoy)
+                   .exclude(estado__in=['entregado', 'cancelado'])
+                   .select_related('cliente', 'opcion_envio'))
+    if not pedidos:
+        return None
+
+    retiro = (OpcionEnvio.objects
+              .filter(tipo='retiro', activo=True).first())
+    origen_txt = retiro.retiro_direccion if retiro else ''
+    origen_coords = repartos_mod._coords(retiro.retiro_ubicacion) if retiro else None
+
+    paradas = []
+    for p in pedidos:
+        cl = p.cliente
+        direccion = ', '.join(x for x in [
+            getattr(cl, 'direccion', '') or '',
+            getattr(cl, 'localidad', '') or ''] if x) or p.contacto_nombre
+        coords = repartos_mod._coords(getattr(cl, 'ubicacion', ''))
+        paradas.append({
+            'pedido_id': p.id,
+            'cliente': p.contacto_nombre,
+            'direccion': direccion,
+            'direccion_gps': getattr(cl, 'ubicacion', '') or '',
+            'coords': coords,
+            'maps_url': cl.maps_url if cl else None,
+            'cobrar': float(p.total_precio) + float(p.costo_envio or 0),
+            'pagado': p.pagado,
+            'comision': float(p.comision_reparto or 0),
+        })
+
+    orden = repartos_mod.ordenar_paradas(paradas, origen_coords, origen_txt)
+    paradas = [paradas[i] for i in orden]
+    url_ruta = repartos_mod.maps_url_ruta(paradas, origen_coords, origen_txt)
+    mensaje = repartos_mod.mensaje_ruta(rep, hoy, paradas, origen_txt, url_ruta)
+
+    from .whatsapp import wa_url
+    return {
+        'repartidor': rep,
+        'paradas': paradas,
+        'url_ruta': url_ruta,
+        'mensaje': mensaje,
+        'wa_url': wa_url(rep.telefono, mensaje) if rep.telefono else None,
+        'total_comision': sum(p['comision'] for p in paradas),
+    }

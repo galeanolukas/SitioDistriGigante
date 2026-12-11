@@ -20,6 +20,7 @@ urlpatterns = [
     path('panel/categorias/', panel_views.categorias, name='panel_categorias'),
     path('panel/envios/', panel_views.envios, name='panel_envios'),
     path('panel/envio/<int:envio_id>/guardar/', panel_views.envio_guardar, name='panel_envio_guardar'),
+    path('panel/repartos/', panel_views.repartos, name='panel_repartos'),
     path('panel/envio/<int:envio_id>/borrar/', panel_views.envio_borrar, name='panel_envio_borrar'),
     path('panel/categoria/<int:cat_id>/guardar/', panel_views.categoria_guardar, name='panel_categoria_guardar'),
     path('panel/categoria/<int:cat_id>/borrar/', panel_views.categoria_borrar, name='panel_categoria_borrar'),
