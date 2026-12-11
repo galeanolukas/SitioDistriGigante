@@ -1,13 +1,16 @@
 {% extends 'tienda/base.html' %}
+{% load static %}
 {% block title %}Trabajá como repartidor — GIGANTE Distribuidora{% endblock %}
 {% block meta_description %}Sumate al equipo de reparto de Distribuidora Gigante. Ganás un porcentaje por cada envío. Registrate acá.{% endblock %}
 {% block og_title %}¡Trabajá repartiendo con GIGANTE!{% endblock %}
 {% block og_description %}Buscamos repartidores con moto de carga, auto o camioneta. Ganás un % por cada carga — pago diario y en efectivo. Anotate en 1 minuto.{% endblock %}
+{% block og_image %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/og_trabaja.png' %}{% endblock %}
 
 {% block content %}
 <div class="trabaja-hero">
     <div class="trabaja-hero-inner">
         <span class="trabaja-badge">¡Se busca!</span>
+        <img src="{% static 'img/motocarga.svg' %}" alt="Moto de carga GIGANTE" class="trabaja-moto">
         <h1>Trabajá <em>repartiendo</em><br>con GIGANTE</h1>
         <p class="trabaja-sub">Sumate al equipo de envíos de la distribuidora.
             Ganás un <strong>porcentaje por cada carga</strong> que hagas —

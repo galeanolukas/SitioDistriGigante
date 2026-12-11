@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 480" role="img" aria-label="Motocarga GIGANTE">
+  <rect width="800" height="480" fill="#111111"/>
+
+  <!-- línea roja de marca -->
+  <rect x="0" y="428" width="800" height="14" fill="#d32f2f"/>
+
+  <!-- rueda delantera -->
+  <circle cx="210" cy="375" r="62" fill="#ffcc00"/>
+  <circle cx="210" cy="375" r="30" fill="#111111"/>
+  <circle cx="210" cy="375" r="9" fill="#ffcc00"/>
+
+  <!-- ruedas traseras de la carga -->
+  <circle cx="505" cy="380" r="55" fill="#ffcc00"/>
+  <circle cx="505" cy="380" r="26" fill="#111111"/>
+  <circle cx="505" cy="380" r="8" fill="#ffcc00"/>
+  <circle cx="655" cy="380" r="55" fill="#ffcc00"/>
+  <circle cx="655" cy="380" r="26" fill="#111111"/>
+  <circle cx="655" cy="380" r="8" fill="#ffcc00"/>
+
+  <!-- guardabarros delantero -->
+  <path d="M148,338 A 76 76 0 0 1 272,338" fill="none" stroke="#ffcc00" stroke-width="14" stroke-linecap="round"/>
+
+  <!-- horquilla y dirección -->
+  <path d="M215,175 L205,330" fill="none" stroke="#ffcc00" stroke-width="16" stroke-linecap="round"/>
+  <path d="M215,175 L182,105" fill="none" stroke="#ffcc00" stroke-width="16" stroke-linecap="round"/>
+  <!-- manubrio -->
+  <path d="M182,105 L142,96" fill="none" stroke="#ffcc00" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="138" cy="95" r="10" fill="#ffcc00"/>
+  <!-- faro -->
+  <circle cx="190" cy="150" r="12" fill="#ffcc00"/>
+
+  <!-- cuadro hacia el asiento -->
+  <path d="M213,225 L352,342" fill="none" stroke="#ffcc00" stroke-width="16" stroke-linecap="round"/>
+  <path d="M352,342 L350,282" fill="none" stroke="#ffcc00" stroke-width="16" stroke-linecap="round"/>
+  <!-- asiento -->
+  <path d="M298,282 L436,282" fill="none" stroke="#ffcc00" stroke-width="18" stroke-linecap="round"/>
+
+  <!-- caja de carga -->
+  <rect x="430" y="168" width="312" height="198" rx="14" fill="#ffcc00"/>
+  <!-- puerta de la caja -->
+  <line x1="586" y1="172" x2="586" y2="362" stroke="#111111" stroke-width="3" opacity="0.25"/>
+  <!-- logo GIGANTE sobre la caja -->
+  <text x="586" y="272" text-anchor="middle" font-family="'Arial Black','Arial',sans-serif"
+        font-weight="900" font-style="italic" font-size="36" fill="#111111">GIGANTE</text>
+  <text x="586" y="300" text-anchor="middle" font-family="'Arial',sans-serif"
+        font-weight="700" font-size="14" fill="#d32f2f" letter-spacing="3">DISTRIBUIDORA</text>
+</svg>
