@@ -21,9 +21,12 @@ def mensaje_pedido(pedido):
     lineas = [
         f"*Nuevo pedido #{pedido.id}*",
         f"Cliente: {pedido.contacto_nombre}",
-        "",
-        "*Productos:*",
     ]
+    if pedido.cliente and pedido.cliente.dni:
+        lineas.append(f"DNI: {pedido.cliente.dni}")
+    if pedido.contacto_telefono:
+        lineas.append(f"Tel: {pedido.contacto_telefono}")
+    lineas += ["", "*Productos:*"]
     for det in pedido.detalles_pedido.select_related('producto'):
         cod = f"[{det.producto.numero}] " if det.producto.numero else ''
         lineas.append(
