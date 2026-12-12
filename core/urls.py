@@ -15,6 +15,7 @@ urlpatterns = [
     path('panel/pedidos/', panel_views.pedidos, name='panel_pedidos'),
     path('panel/pedido/<int:pedido_id>/accion/', panel_views.pedido_accion, name='panel_pedido_accion'),
     path('panel/pedido/item/<int:detalle_id>/borrar/', panel_views.pedido_item_borrar, name='panel_pedido_item_borrar'),
+    path('panel/pedido/item/<int:detalle_id>/editar/', panel_views.pedido_item_editar, name='panel_pedido_item_editar'),
     path('panel/pedido/<int:pedido_id>/dni/', panel_views.pedido_cliente_dni, name='panel_pedido_cliente_dni'),
     path('panel/stock/', panel_views.stock_update, name='panel_stock'),
     path('panel/categorias/', panel_views.categorias, name='panel_categorias'),

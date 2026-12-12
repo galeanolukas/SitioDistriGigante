@@ -198,3 +198,5 @@
 .mov-tipo-ingreso { color: #198754; font-weight: 700; }
 .mov-tipo-egreso { color: #dc3545; font-weight: 700; }
 .mov-tipo-retiro { color: #fd7e14; font-weight: 700; }
+
+.item-qty-input { width: 3.4rem; text-align: center; padding: .1rem .2rem; }

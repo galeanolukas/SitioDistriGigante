@@ -334,10 +334,43 @@ def caja(request):
 
 @panel_access
 @require_POST
+def pedido_item_editar(request, detalle_id):
+    """Cambia la cantidad de un ítem del pedido (Mostrador/Depósito/Admin,
+    pedido editable). El subtotal se recalcula con el precio unitario."""
+    if not puede(request.rol, 'mostrador', 'deposito'):
+        messages.error(request, "Solo Mostrador, Depósito o Admin pueden editar pedidos.")
+        return redirect('panel')
+    detalle = get_object_or_404(DetallePedido, id=detalle_id)
+    pedido = detalle.pedido
+    if not pedido.editable:
+        messages.error(request,
+            f"El pedido #{pedido.id} está '{pedido.get_estado_display()}', "
+            "ya no se pueden editar productos.")
+        return redirect(request.META.get('HTTP_REFERER') or 'panel_pedidos')
+    try:
+        cant = max(1, int(request.POST.get('cantidad') or 0))
+    except (TypeError, ValueError):
+        messages.error(request, "Cantidad inválida.")
+        return redirect(request.META.get('HTTP_REFERER') or 'panel_pedidos')
+
+    unit = (detalle.subtotal / detalle.cantidad
+            if detalle.cantidad else detalle.producto.precio)
+    detalle.cantidad = cant
+    detalle.subtotal = unit * cant
+    detalle.save()
+    pedido.actualizar_pedido()
+    messages.success(request,
+        f"Pedido #{pedido.id}: '{detalle.producto.nombre}' ×{cant}. "
+        f"Nuevo total: ${pedido.total_precio:,.0f}".replace(',', '.'))
+    return redirect(request.META.get('HTTP_REFERER') or 'panel_pedidos')
+
+
+@panel_access
+@require_POST
 def pedido_item_borrar(request, detalle_id):
-    """Quita un producto del pedido (Mostrador/Admin, pedido editable).
+    """Quita un producto del pedido (Mostrador/Depósito/Admin, pedido editable).
     Si queda sin productos, el pedido se cancela."""
-    if not puede(request.rol, 'mostrador'):
+    if not puede(request.rol, 'mostrador', 'deposito'):
         messages.error(request, "Solo Mostrador o Admin pueden editar pedidos.")
         return redirect('panel')
     detalle = get_object_or_404(DetallePedido, id=detalle_id)

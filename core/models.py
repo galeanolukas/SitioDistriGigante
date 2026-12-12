@@ -205,6 +205,16 @@ class Pedido(models.Model):
         from .whatsapp import wa_url, mensaje_estado
         return wa_url(telefono, mensaje_estado(self))
 
+    @property
+    def wa_detalle_url(self):
+        """Link wa.me para mandar el pedido completo (detalle + lista)
+        al WhatsApp de la empresa — lista de picking para Depósito."""
+        from .whatsapp import wa_url, mensaje_pedido
+        cfg = ConfiguracionTienda.get()
+        if not cfg.whatsapp_numero:
+            return ''
+        return wa_url(cfg.whatsapp_numero, mensaje_pedido(self))
+
 class OpcionEnvio(models.Model):
     TIPO_ENVIO_CHOICES = [
         ('retiro', 'Retiro en el local'),
