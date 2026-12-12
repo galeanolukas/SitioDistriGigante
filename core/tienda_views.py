@@ -419,6 +419,7 @@ def trabaja(request):
     Formulario con datos de seguridad: DNI, domicilio, vehículo, patente."""
     from .models import PostulanteReparto
     enviado = False
+    postulante_nombre = ''
     if request.method == 'POST':
         nombre = request.POST.get('nombre', '').strip()
         dni = request.POST.get('dni', '').strip()
@@ -454,10 +455,12 @@ def trabaja(request):
                 foto_vehiculo=request.FILES.get('foto_vehiculo'),
             )
             enviado = True
+            postulante_nombre = nombre
 
     cfg = ConfiguracionTienda.get()
     return render(request, 'tienda/trabaja.html', {
         'enviado': enviado,
+        'postulante_nombre': (postulante_nombre.split() or [''])[0],
         'cfg': cfg,
     })
 
