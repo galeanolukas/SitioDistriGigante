@@ -284,12 +284,22 @@ def checkout(request):
                     cliente.vendedor = _vendedor_de_sesion(request)
                 cliente.save()
 
+                costo_envio = opcion_envio.costo
+                if opcion_envio.tipo == 'moto' and opcion_envio.costo_km:
+                    from .repartos import cotizar_moto
+                    quote = cotizar_moto(
+                        opcion_envio, direccion=direccion,
+                        localidad=localidad,
+                        ubicacion=request.POST.get('ubicacion', '').strip())
+                    if quote:
+                        costo_envio = quote['costo']
+
                 pedido = Pedido.objects.create(
                     user=request.user if request.user.is_authenticated else None,
                     cliente=cliente,
                     vendedor=cliente.vendedor,
                     opcion_envio=opcion_envio,
-                    costo_envio=opcion_envio.costo,
+                    costo_envio=costo_envio,
                     metodo_pago=metodo_pago,
                     observaciones=observaciones,
                 )
@@ -450,3 +460,20 @@ def trabaja(request):
         'enviado': enviado,
         'cfg': cfg,
     })
+
+
+@require_POST
+def api_cotizar_envio(request):
+    """Cotiza el costo de moto envío por distancia depósito→cliente."""
+    from .repartos import cotizar_moto
+    opcion = get_object_or_404(OpcionEnvio, id=request.POST.get('opcion_id'),
+                               activo=True)
+    quote = cotizar_moto(
+        opcion,
+        direccion=request.POST.get('direccion', '').strip(),
+        localidad=request.POST.get('localidad', '').strip(),
+        ubicacion=request.POST.get('ubicacion', '').strip())
+    if quote:
+        return JsonResponse({'ok': True, 'costo': quote['costo'],
+                             'km': quote['km']})
+    return JsonResponse({'ok': False})

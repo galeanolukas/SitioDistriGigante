@@ -1271,6 +1271,10 @@ def _envio_datos(request, op):
     except (TypeError, ValueError):
         op.costo = 0
     try:
+        op.costo_km = int(request.POST.get('costo_km') or 0)
+    except (TypeError, ValueError):
+        op.costo_km = 0
+    try:
         op.max_items = max(1, int(request.POST.get('max_items') or 5))
     except (TypeError, ValueError):
         op.max_items = 5

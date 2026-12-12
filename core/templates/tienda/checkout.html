@@ -84,7 +84,7 @@
             </label>
             {% else %}
             <label class="opcion-radio">
-                <input type="radio" name="opcion_envio" value="{{ op.id }}" data-tipo="{{ op.tipo }}" required>
+                <input type="radio" name="opcion_envio" value="{{ op.id }}" data-tipo="{{ op.tipo }}" data-costo="{{ op.costo|floatformat:0 }}" required>
                 <span class="opcion-info">
                     <strong>{{ op.nombre }}</strong>
                     {% if op.descripcion %}<small>{{ op.descripcion }}</small>{% endif %}
@@ -113,6 +113,7 @@
             {% if tienda_cfg.texto_envios %}
             <p class="text-muted small mt-2 mb-0"><i class="bi bi-truck"></i> {{ tienda_cfg.texto_envios }}</p>
             {% endif %}
+            <p class="small mt-2 mb-0" id="cotizacionEnvio" style="display:none"></p>
         </div>
 
         <div class="form-card">
@@ -153,7 +154,7 @@
             </div>
             <div class="resumen-linea text-muted">
                 <span>Envío</span>
-                <span>según opción elegida</span>
+                <span id="resumenEnvio">según opción elegida</span>
             </div>
             {% if falta_minimo > 0 %}
             <div class="aviso-local aviso-cerrado mt-2" id="avisoMinimo">
@@ -180,6 +181,65 @@
     </div>
 </form>
 
+<script>
+(function () {
+    var resumen = document.getElementById('resumenEnvio');
+    var cotiz = document.getElementById('cotizacionEnvio');
+    if (!resumen || !cotiz) return;
+    var csrf = document.querySelector('input[name="csrfmiddlewaretoken"]').value;
+
+    function fmt(n) {
+        return '$' + Number(n).toLocaleString('es-AR');
+    }
+
+    function cotizar() {
+        var sel = document.querySelector('input[name="opcion_envio"]:checked');
+        if (!sel) { resumen.textContent = 'según opción elegida'; cotiz.style.display = 'none'; return; }
+        if (sel.dataset.tipo !== 'moto') {
+            resumen.textContent = sel.dataset.costo > 0 ? fmt(sel.dataset.costo) : 'Gratis';
+            cotiz.style.display = 'none';
+            return;
+        }
+        cotiz.style.display = '';
+        cotiz.innerHTML = '<i class="bi bi-calculator"></i> Cotizando envío por distancia…';
+        var body = new URLSearchParams({
+            opcion_id: sel.value,
+            direccion: document.querySelector('input[name="direccion"]').value,
+            localidad: document.querySelector('input[name="localidad"]') ?
+                document.querySelector('input[name="localidad"]').value : '',
+            ubicacion: document.getElementById('gpsUbicacion').value
+        });
+        fetch('{% url "api_cotizar_envio" %}', {
+            method: 'POST',
+            headers: { 'X-CSRFToken': csrf, 'Content-Type': 'application/x-www-form-urlencoded' },
+            body: body
+        }).then(function (r) { return r.json(); }).then(function (d) {
+            var sel2 = document.querySelector('input[name="opcion_envio"]:checked');
+            if (!sel2 || sel2.dataset.tipo !== 'moto') return;
+            if (d.ok) {
+                resumen.textContent = fmt(d.costo) + ' aprox.';
+                cotiz.innerHTML = '<i class="bi bi-check-circle text-success"></i> ' +
+                    'Envío estimado: <strong>' + fmt(d.costo) + '</strong> (~' + d.km + ' km desde el depósito)';
+            } else {
+                resumen.textContent = 'a coordinar';
+                cotiz.innerHTML = '<i class="bi bi-geo-alt"></i> No pudimos calcular la distancia — ' +
+                    'compartí tu ubicación o coordinamos el costo por WhatsApp';
+            }
+        }).catch(function () { resumen.textContent = 'a coordinar'; });
+    }
+
+    document.querySelectorAll('input[name="opcion_envio"]').forEach(function (r) {
+        r.addEventListener('change', cotizar);
+    });
+    ['direccion', 'localidad', 'gpsUbicacion'].forEach(function (name) {
+        var el = document.querySelector('[name="' + name + '"], #' + name);
+        if (el) el.addEventListener('change', function () {
+            var sel = document.querySelector('input[name="opcion_envio"]:checked');
+            if (sel && sel.dataset.tipo === 'moto') cotizar();
+        });
+    });
+})();
+</script>
 <script>
 (function () {
     var aviso = document.getElementById('avisoMinimo');
@@ -216,6 +276,7 @@
             var lat = pos.coords.latitude.toFixed(6);
             var lng = pos.coords.longitude.toFixed(6);
             input.value = lat + ',' + lng;
+            input.dispatchEvent(new Event('change'));
             estado.innerHTML = '✓ Ubicación agregada · ' +
                 '<a href="https://www.google.com/maps?q=' + lat + ',' + lng +
                 '" target="_blank" rel="noopener">ver en el mapa</a>';

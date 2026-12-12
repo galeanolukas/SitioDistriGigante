@@ -222,6 +222,10 @@ class OpcionEnvio(models.Model):
     nombre = models.CharField(max_length=100, verbose_name="Nombre de la opción")
     descripcion = models.TextField(blank=True, verbose_name="Descripción")
     costo = models.DecimalField(max_digits=10, decimal_places=0, default=0, verbose_name="Costo")
+    costo_km = models.DecimalField(
+        max_digits=10, decimal_places=0, default=0, verbose_name="$ por km (moto envío)",
+        help_text="Solo moto envío: tarifa = Costo (base) + $ por km × distancia al depósito. "
+                  "0 = costo fijo, sin cotizar por distancia")
     activo = models.BooleanField(default=True, verbose_name="Activo")
     tiempo_entrega = models.CharField(max_length=50, blank=True, verbose_name="Tiempo de entrega")
     orden = models.PositiveIntegerField(default=0, verbose_name="Orden",

@@ -8,6 +8,7 @@ las paradas y el mensaje de WhatsApp para el repartidor.
 import json
 import math
 import re
+import urllib.request
 from urllib.parse import quote
 
 from decouple import config
@@ -35,6 +36,52 @@ def _dist_km(a, b):
          math.cos(math.radians(a[0])) * math.cos(math.radians(b[0])) *
          math.sin(dlng / 2) ** 2)
     return 2 * r * math.asin(math.sqrt(h))
+
+
+def _geocodificar(direccion, localidad=''):
+    """Dirección textual -> (lat, lng) vía Nominatim (OpenStreetMap).
+    Requiere una dirección concreta: sin ella devuelve el centroide de la
+    ciudad/provincia y produce cotizaciones absurdas."""
+    if not direccion or len(direccion.strip()) < 4:
+        return None
+    q = ', '.join(p for p in (direccion, localidad, 'Formosa', 'Argentina') if p)
+    url = ('https://nominatim.openstreetmap.org/search?format=json&limit=1'
+           '&countrycodes=ar&q=' + quote(q))
+    try:
+        req = urllib.request.Request(
+            url, headers={'User-Agent': 'SitioDistriGigante/1.0'})
+        data = json.loads(urllib.request.urlopen(req, timeout=4).read())
+        if data:
+            return (float(data[0]['lat']), float(data[0]['lon']))
+    except Exception:
+        return None
+    return None
+
+
+def deposito_coords():
+    """(lat, lng) del depósito: primer retiro con ubicación GPS cargada."""
+    from .models import OpcionEnvio
+    op = (OpcionEnvio.objects.filter(tipo='retiro', activo=True)
+          .exclude(retiro_ubicacion='').first())
+    return _coords(op.retiro_ubicacion) if op else None
+
+
+def cotizar_moto(opcion, direccion='', localidad='', ubicacion='',
+                 origen=None):
+    """Cotiza el envío en moto: base + $/km × distancia depósito→cliente.
+    Devuelve {'costo', 'km'} o None si no se pudo calcular."""
+    if not opcion or not opcion.costo_km:
+        return None
+    if origen is None:
+        origen = deposito_coords()
+    destino = _coords(ubicacion) or _geocodificar(direccion, localidad)
+    if not origen or not destino:
+        return None
+    km = _dist_km(origen, destino) * 1.35  # factor callejero aprox.
+    if km > 60:  # fuera del radio razonable del servicio de moto
+        return None
+    costo = float(opcion.costo) + km * float(opcion.costo_km)
+    return {'costo': int(math.ceil(costo / 100) * 100), 'km': round(km, 1)}
 
 
 def _orden_vecino(paradas, origen):

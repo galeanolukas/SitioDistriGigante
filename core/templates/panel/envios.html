@@ -48,7 +48,7 @@
             <input type="text" name="nombre" class="form-control form-control-sm" required placeholder="Ej: Moto Envío">
         </div>
         <div class="col-6 col-md-2">
-            <label class="form-label small mb-1">Costo $</label>
+            <label class="form-label small mb-1">Costo base $</label>
             <input type="number" name="costo" class="form-control form-control-sm" min="0" value="0">
         </div>
         <div class="col-6 col-md-1">
@@ -62,6 +62,10 @@
         <div class="col-6 col-md-3 campo-moto" hidden>
             <label class="form-label small mb-1">Máx. unidades</label>
             <input type="number" name="max_items" class="form-control form-control-sm" min="1" value="5">
+        </div>
+        <div class="col-6 col-md-3 campo-moto" hidden>
+            <label class="form-label small mb-1">$ por km (0 = fijo)</label>
+            <input type="number" name="costo_km" class="form-control form-control-sm" min="0" value="0">
         </div>
         <div class="col-6 col-md-3 campo-moto" hidden>
             <label class="form-label small mb-1">Tel. servicio moto</label>
@@ -118,7 +122,7 @@
             <input type="text" name="nombre" value="{{ op.nombre }}" class="form-control form-control-sm" required>
         </div>
         <div class="col-4 col-md-1">
-            <label class="form-label small mb-1">Costo $</label>
+            <label class="form-label small mb-1">Costo base $</label>
             <input type="number" name="costo" value="{{ op.costo|floatformat:0 }}" class="form-control form-control-sm" min="0">
         </div>
         <div class="col-4 col-md-1">
@@ -138,6 +142,10 @@
         <div class="col-6 col-md-3 campo-moto" {% if op.tipo != 'moto' %}hidden{% endif %}>
             <label class="form-label small mb-1">Máx. unidades</label>
             <input type="number" name="max_items" value="{{ op.max_items }}" class="form-control form-control-sm" min="1">
+        </div>
+        <div class="col-6 col-md-3 campo-moto" {% if op.tipo != 'moto' %}hidden{% endif %}>
+            <label class="form-label small mb-1">$ por km (0 = fijo)</label>
+            <input type="number" name="costo_km" value="{{ op.costo_km|floatformat:0 }}" class="form-control form-control-sm" min="0">
         </div>
         <div class="col-6 col-md-3 campo-moto" {% if op.tipo != 'moto' %}hidden{% endif %}>
             <label class="form-label small mb-1">Tel. servicio moto</label>
