@@ -213,8 +213,10 @@
             if (!sel2 || sel2.dataset.tipo !== 'moto') return;
             if (d.ok) {
                 resumen.textContent = fmt(d.costo) + ' aprox.';
+                var nom = sel2.nextElementSibling ?
+                    sel2.nextElementSibling.querySelector('strong').textContent : 'Envío';
                 cotiz.innerHTML = '<i class="bi bi-check-circle text-success"></i> ' +
-                    'Envío estimado: <strong>' + fmt(d.costo) + '</strong> (~' + d.km + ' km desde el depósito)';
+                    nom + ' — costo estimado: <strong>' + fmt(d.costo) + '</strong> (~' + d.km + ' km desde el depósito)';
             } else {
                 resumen.textContent = 'a coordinar';
                 cotiz.innerHTML = '<i class="bi bi-geo-alt"></i> No pudimos calcular la distancia — ' +
