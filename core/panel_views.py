@@ -10,10 +10,13 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.models import User, Group
 from django.core.paginator import Paginator
 from django.db.models import Q, Sum, Count, Prefetch, F
+from django.http import HttpResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.urls import reverse
 from django.utils import timezone
 from django.views.decorators.http import require_POST
+
+from weasyprint import HTML
 
 from .forms import PanelProductForm, MercadoPagoCuentaForm
 from .importer import importar_lista_precios
@@ -345,6 +348,98 @@ def caja(request):
                              key=lambda p: p.fecha_pedido),
     }
     return render(request, 'panel/caja.html', context)
+
+
+@panel_access
+def caja_reporte(request):
+    """Reporte PDF de caja: totales, cobros, pendientes y movimientos."""
+    if not puede(request.rol, 'caja'):
+        messages.error(request, "Esta sección es para Caja.")
+        return redirect('panel')
+
+    hoy = timezone.localdate()
+    total = lambda p: p.total_precio + (p.costo_envio or 0)
+    activos = list(Pedido.objects.exclude(estado='cancelado').select_related('cliente'))
+    movimientos = list(MovimientoCaja.objects.select_related('user').order_by('-fecha')[:60])
+    movs = {t: MovimientoCaja.objects.filter(tipo=t).aggregate(t=Sum('monto'))['t'] or 0
+            for t in ('ingreso', 'egreso', 'retiro')}
+    cobrado_total = sum(total(p) for p in activos if p.pagado)
+    cobrado_hoy = sum(total(p) for p in activos
+                      if p.fecha_pago and timezone.localdate(p.fecha_pago) == hoy)
+    pagados = sorted((p for p in activos if p.pagado),
+                     key=lambda p: p.fecha_pago or p.fecha_pedido, reverse=True)
+    pendientes = sorted((p for p in activos if not p.pagado),
+                        key=lambda p: p.fecha_pedido)
+
+    def m(v):
+        return '${:,.0f}'.format(v).replace(',', '.')
+
+    filas_pag = ''.join(
+        f"<tr><td>#{p.id}</td><td>{p.contacto_nombre}</td>"
+        f"<td>{timezone.localtime(p.fecha_pago).strftime('%d/%m/%Y %H:%M') if p.fecha_pago else '—'}</td>"
+        f"<td>{p.get_metodo_pago_display()}</td><td class='num'>{m(total(p))}</td></tr>"
+        for p in pagados)
+    filas_pend = ''.join(
+        f"<tr><td>#{p.id}</td><td>{p.contacto_nombre}</td>"
+        f"<td>{timezone.localtime(p.fecha_pedido).strftime('%d/%m/%Y')}</td>"
+        f"<td>{p.get_estado_display()}</td><td class='num'>{m(total(p))}</td></tr>"
+        for p in pendientes)
+    filas_mov = ''.join(
+        f"<tr><td>{timezone.localtime(mv.fecha).strftime('%d/%m/%Y %H:%M')}</td>"
+        f"<td class='{mv.tipo}'>{mv.get_tipo_display()}</td><td>{mv.descripcion}</td>"
+        f"<td>{mv.user.username if mv.user else '—'}</td><td class='num'>{m(mv.monto)}</td></tr>"
+        for mv in movimientos)
+
+    html = f"""<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+    @page {{ size: A4; margin: 18mm; }}
+    body {{ font-family: Helvetica, Arial, sans-serif; color: #222; font-size: 12px; }}
+    h1 {{ color: #c8102e; margin: 0; font-size: 22px; }}
+    h2 {{ color: #00407a; font-size: 14px; margin: 22px 0 6px; border-bottom: 2px solid #00407a; padding-bottom: 4px; }}
+    .sub {{ color: #666; margin-top: 2px; }}
+    .resumen td {{ padding: 4px 14px 4px 0; font-size: 13px; }}
+    table.lista {{ width: 100%; border-collapse: collapse; margin-top: 6px; }}
+    table.lista th {{ background: #00407a; color: #fff; padding: 6px 8px; text-align: left; font-size: 11px; }}
+    table.lista td {{ padding: 5px 8px; border-bottom: 1px solid #ddd; }}
+    .num {{ text-align: right; font-weight: bold; }}
+    .ingreso {{ color: #1a7f37; }} .egreso {{ color: #b42318; }} .retiro {{ color: #b45309; }}
+    .tot {{ font-weight: bold; background: #f0f0f0; }}
+    .footer {{ margin-top: 24px; font-size: 10px; color: #888; text-align: center; }}
+    </style></head><body>
+    <h1>Reporte de Caja — Distribuidora GIGANTE</h1>
+    <p class="sub">Generado: {timezone.localtime().strftime('%d/%m/%Y %H:%M')}</p>
+    <h2>Resumen general</h2>
+    <table class="resumen"><tr>
+        <td>Vendido total: <strong>{m(sum(total(p) for p in activos))}</strong></td>
+        <td>Cobrado total: <strong>{m(cobrado_total)}</strong></td>
+        <td>Por cobrar: <strong>{m(sum(total(p) for p in activos if not p.pagado))}</strong></td>
+        <td>Caja neta: <strong>{m(cobrado_total + movs['ingreso'] - movs['egreso'] - movs['retiro'])}</strong></td>
+    </tr><tr>
+        <td>Hoy vendido: <strong>{m(sum(total(p) for p in activos if timezone.localdate(p.fecha_pedido) == hoy))}</strong></td>
+        <td>Hoy cobrado: <strong>{m(cobrado_hoy)}</strong></td>
+        <td>Movimientos: <strong>+{m(movs['ingreso'])} / -{m(movs['egreso'])} / retiros {m(movs['retiro'])}</strong></td>
+        <td></td>
+    </tr></table>
+    <h2>Pedidos cobrados ({len(pagados)})</h2>
+    <table class="lista"><tr><th>#</th><th>Cliente</th><th>Fecha pago</th><th>Método</th><th>Total</th></tr>
+    {filas_pag or '<tr><td colspan="5">Sin pedidos cobrados.</td></tr>'}
+    <tr class="tot"><td colspan="4">Total cobrado</td><td class="num">{m(cobrado_total)}</td></tr></table>
+    <h2>Pendientes de cobro ({len(pendientes)})</h2>
+    <table class="lista"><tr><th>#</th><th>Cliente</th><th>Fecha pedido</th><th>Estado</th><th>Total</th></tr>
+    {filas_pend or '<tr><td colspan="5">Todo cobrado.</td></tr>'}
+    <tr class="tot"><td colspan="4">Total por cobrar</td><td class="num">{m(sum(total(p) for p in activos if not p.pagado))}</td></tr></table>
+    <h2>Movimientos de caja (últimos {len(movimientos)})</h2>
+    <table class="lista"><tr><th>Fecha</th><th>Tipo</th><th>Descripción</th><th>Usuario</th><th>Monto</th></tr>
+    {filas_mov or '<tr><td colspan="5">Sin movimientos.</td></tr>'}</table>
+    <div class="footer">Distribuidora GIGANTE — reporte generado automáticamente</div>
+    </body></html>"""
+
+    try:
+        pdf = HTML(string=html).write_pdf()
+    except Exception:
+        return HttpResponse(html, content_type='text/html')
+    resp = HttpResponse(pdf, content_type='application/pdf')
+    resp['Content-Disposition'] = f'attachment; filename="caja_{hoy.strftime("%Y%m%d")}.pdf"'
+    return resp
 
 
 @panel_access
