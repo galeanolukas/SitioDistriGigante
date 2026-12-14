@@ -10,6 +10,7 @@
         <div id="boton_mp" style="display:flex;justify-content:center;"></div>
         <script src="https://sdk.mercadopago.com/js/v2"></script>
         <script>{{ boton_mp|safe }}</script>
+        <p class="small text-muted mt-2 mb-0">Hacé click en el botón para pagar tu pedido con MercadoPago — tarjeta, débito o dinero en cuenta.</p>
     </div>
 
     <a href="{% url 'pedido_confirmado' pedido.id %}" class="btn-secundario mt-3">Volver al pedido</a>
