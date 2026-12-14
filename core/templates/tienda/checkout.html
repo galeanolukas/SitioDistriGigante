@@ -99,7 +99,7 @@
                         <small><i class="bi bi-telephone"></i> Te pasamos el teléfono de la moto por WhatsApp</small>
                     {% endif %}
                     {% if op.tiempo_entrega %}<small><i class="bi bi-clock"></i> {{ op.tiempo_entrega }}</small>{% endif %}
-                    {% if op.tipo == 'moto' %}<small id="cotizacionEnvio" style="display:none"></small>{% endif %}
+                    {% if op.tipo == 'moto' %}<small id="cotizacionEnvio" class="cotiz-envio" style="display:none"></small>{% endif %}
                 </span>
                 <span class="opcion-costo">{% if op.tipo == 'moto' %}Pago{% elif op.costo > 0 %}${{ op.costo|floatformat:0 }}{% else %}Gratis{% endif %}</span>
             </label>
