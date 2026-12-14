@@ -56,6 +56,7 @@ def mensaje_estado(pedido):
     avisarán (cierre forzado, ej. feriado)."""
     estado = pedido.get_estado_display()
     cierre = ''
+    cfg = None
     try:
         from .models import ConfiguracionTienda
         cfg = ConfiguracionTienda.get()
@@ -81,9 +82,16 @@ def mensaje_estado(pedido):
         retiro = f"\nRetirás en: {op.retiro_direccion}"
         if op.retiro_maps_url:
             retiro += f" — {op.retiro_maps_url}"
+    aviso_min = ''
+    if (op and op.tipo == 'retiro' and cfg and cfg.compra_minima
+            and pedido.total_precio < cfg.compra_minima):
+        min_txt = '${:,.0f}'.format(cfg.compra_minima).replace(',', '.')
+        aviso_min = (f" *Importante:* tu pedido no llega al mínimo para envío a "
+                     f"domicilio ({min_txt}) — quedó como *retiro en el local*. "
+                     "Si no pasás a retirarlo, será descartado.")
     total_txt = '${:,.0f}'.format(
         pedido.total_precio + (pedido.costo_envio or 0)).replace(',', '.')
     return (f"Hola {pedido.contacto_nombre}, te escribimos de Distribuidora Gigante. "
             f"Tu pedido #{pedido.id} está en estado: *{estado}*. "
             f"Total: {total_txt}."
-            f"{cierre}{retiro}{seguimiento}")
+            f"{aviso_min}{cierre}{retiro}{seguimiento}")
