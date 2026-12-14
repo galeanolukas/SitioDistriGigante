@@ -22,7 +22,7 @@
 <div class="row g-4">
     <div class="col-lg-7">
         <div class="panel-card">
-            <h2>Pedidos de hoy</h2>
+            <h2>Pedidos del día <small class="text-muted fw-normal">(nuevos, cobrados o entregados hoy)</small></h2>
             <div class="table-responsive">
                 <table class="table tabla-panel align-middle mb-0">
                     <thead><tr><th>#</th><th>Cliente</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr></thead>
@@ -36,7 +36,10 @@
                             {% if pedido.pagado %}<span class="badge badge-entregado">Pagado</span>
                             {% else %}<span class="badge badge-pendiente">{{ pedido.get_metodo_pago_display }}</span>{% endif %}
                         </td>
-                        <td><span class="badge badge-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span></td>
+                        <td><span class="badge badge-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span>
+                            {% if pedido.cobrado_hoy %}<div class="small text-success">cobrado hoy</div>{% endif %}
+                            {% if pedido.entregado_hoy %}<div class="small text-primary">entregado hoy</div>{% endif %}
+                            {% if not pedido.nuevo_hoy %}<div class="small text-muted">pedido anterior</div>{% endif %}</td>
                         <td class="text-end text-nowrap">
                             {% if not pedido.pagado %}
                             <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}" class="d-inline">

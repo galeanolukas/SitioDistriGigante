@@ -1329,8 +1329,9 @@ def respuesta_pago_mp(request, pedido_id):
         if estado == 'exito':
             if not pedido.pagado and pedido.estado != 'cancelado':
                 pedido.pagado = True
+                pedido.fecha_pago = timezone.now()
                 pedido.save()
-                
+
                 # Vaciar el carrito
                 try:
                     cart = Cart.objects.get(user=request.user)
@@ -1422,6 +1423,7 @@ def mercadopago_webhook(request):
                             if payment_status == 'approved':
                                 if not pedido.pagado and pedido.estado != 'cancelado':
                                     pedido.pagado = True
+                                    pedido.fecha_pago = timezone.now()
                                     pedido.save()
 
                                     # Vaciar carrito
