@@ -313,31 +313,36 @@ def caja(request):
             messages.error(request, "Completá tipo, monto y descripción.")
         return redirect('panel_caja')
 
-    pedidos_hoy = list(Pedido.objects
-        .filter(Q(fecha_pedido__date=hoy) | Q(fecha_pago__date=hoy) | Q(fecha_entrega__date=hoy))
-        .exclude(estado='cancelado').select_related('cliente'))
-    movimientos_hoy = MovimientoCaja.objects.filter(fecha__date=hoy)
-
+    activos = list(Pedido.objects.exclude(estado='cancelado').select_related('cliente'))
+    pedidos_hoy = [p for p in activos
+                   if timezone.localdate(p.fecha_pedido) == hoy
+                   or (p.fecha_pago and timezone.localdate(p.fecha_pago) == hoy)
+                   or (p.fecha_entrega and timezone.localdate(p.fecha_entrega) == hoy)]
     for p in pedidos_hoy:
         p.nuevo_hoy = timezone.localdate(p.fecha_pedido) == hoy
         p.cobrado_hoy = bool(p.fecha_pago and timezone.localdate(p.fecha_pago) == hoy)
         p.entregado_hoy = bool(p.fecha_entrega and timezone.localdate(p.fecha_entrega) == hoy)
 
-    vendido = sum(p.total_precio + (p.costo_envio or 0) for p in pedidos_hoy if p.nuevo_hoy)
-    cobrado = sum(p.total_precio + (p.costo_envio or 0) for p in pedidos_hoy if p.cobrado_hoy)
-    movs = {t: movimientos_hoy.filter(tipo=t).aggregate(t=Sum('monto'))['t'] or 0
+    total = lambda p: p.total_precio + (p.costo_envio or 0)
+    movimientos = MovimientoCaja.objects.select_related('user')
+    movs = {t: movimientos.filter(tipo=t).aggregate(t=Sum('monto'))['t'] or 0
             for t in ('ingreso', 'egreso', 'retiro')}
+    cobrado_total = sum(total(p) for p in activos if p.pagado)
 
     context = {
         'rol': request.rol,
-        'vendido_hoy': vendido,
-        'cobrado_hoy': cobrado,
-        'por_cobrar': sum(p.total_precio + (p.costo_envio or 0)
-                          for p in pedidos_hoy if not p.pagado),
+        'hoy': hoy,
+        'vendido_total': sum(total(p) for p in activos),
+        'cobrado_total': cobrado_total,
+        'por_cobrar': sum(total(p) for p in activos if not p.pagado),
+        'vendido_hoy': sum(total(p) for p in pedidos_hoy if p.nuevo_hoy),
+        'cobrado_hoy': sum(total(p) for p in pedidos_hoy if p.cobrado_hoy),
         'movs': movs,
-        'caja_neta': cobrado + movs['ingreso'] - movs['egreso'] - movs['retiro'],
-        'movimientos': movimientos_hoy.select_related('user'),
+        'caja_neta': cobrado_total + movs['ingreso'] - movs['egreso'] - movs['retiro'],
+        'movimientos': movimientos.order_by('-fecha')[:30],
         'pedidos': sorted(pedidos_hoy, key=lambda p: p.fecha_pedido, reverse=True),
+        'pendientes': sorted((p for p in activos if not p.pagado),
+                             key=lambda p: p.fecha_pedido),
     }
     return render(request, 'panel/caja.html', context)
 

@@ -2,14 +2,17 @@
 {% block title %}Caja — GIGANTE{% endblock %}
 
 {% block content %}
-<h1 class="seccion-titulo mb-3"><i class="bi bi-cash-stack"></i> Caja del día</h1>
+<h1 class="seccion-titulo mb-1"><i class="bi bi-cash-stack"></i> Caja</h1>
+<p class="text-muted mb-3">Totales generales · <strong>Hoy ({{ hoy|date:"d/m/Y" }}):</strong>
+    cobrado <strong class="text-success">${{ cobrado_hoy|floatformat:0 }}</strong> ·
+    vendido <strong>${{ vendido_hoy|floatformat:0 }}</strong></p>
 
 <div class="row g-3 mb-4">
     <div class="col-6 col-md-3">
-        <div class="stat-card"><span class="stat-num">${{ vendido_hoy|floatformat:0 }}</span><span class="stat-label">Vendido hoy</span></div>
+        <div class="stat-card"><span class="stat-num">${{ vendido_total|floatformat:0 }}</span><span class="stat-label">Vendido (total)</span></div>
     </div>
     <div class="col-6 col-md-3">
-        <div class="stat-card"><span class="stat-num text-success">${{ cobrado_hoy|floatformat:0 }}</span><span class="stat-label">Cobrado</span></div>
+        <div class="stat-card"><span class="stat-num text-success">${{ cobrado_total|floatformat:0 }}</span><span class="stat-label">Cobrado (total)</span></div>
     </div>
     <div class="col-6 col-md-3">
         <div class="stat-card"><span class="stat-num text-danger">${{ por_cobrar|floatformat:0 }}</span><span class="stat-label">Por cobrar</span></div>
@@ -23,6 +26,7 @@
     <div class="col-lg-7">
         <div class="panel-card">
             <h2>Pedidos del día <small class="text-muted fw-normal">(nuevos, cobrados o entregados hoy)</small></h2>
+            {% if not pedidos %}<p class="text-muted small mb-2">Sin actividad hoy.</p>{% endif %}
             <div class="table-responsive">
                 <table class="table tabla-panel align-middle mb-0">
                     <thead><tr><th>#</th><th>Cliente</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr></thead>
@@ -59,6 +63,38 @@
                 </table>
             </div>
         </div>
+
+        <div class="panel-card mt-3">
+            <h2>Pendientes de cobro <small class="text-muted fw-normal">({{ pendientes|length }} pedidos · ${{ por_cobrar|floatformat:0 }})</small></h2>
+            <div class="table-responsive">
+                <table class="table tabla-panel align-middle mb-0">
+                    <thead><tr><th>#</th><th>Cliente</th><th>Fecha</th><th>Total</th><th>Pago</th><th>Estado</th><th></th></tr></thead>
+                    <tbody>
+                    {% for pedido in pendientes %}
+                    <tr>
+                        <td><strong>#{{ pedido.id }}</strong></td>
+                        <td>{{ pedido.contacto_nombre|truncatechars:18 }}</td>
+                        <td class="small text-muted">{{ pedido.fecha_pedido|date:"d/m" }}</td>
+                        <td>${{ pedido.total_precio|add:pedido.costo_envio|floatformat:0 }}</td>
+                        <td><span class="badge badge-pendiente">{{ pedido.get_metodo_pago_display }}</span></td>
+                        <td><span class="badge badge-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span></td>
+                        <td class="text-end text-nowrap">
+                            <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}" class="d-inline">
+                                {% csrf_token %}<input type="hidden" name="accion" value="pagar">
+                                <button class="btn-acc btn-pagar" title="Marcar pagado"><i class="bi bi-cash"></i></button>
+                            </form>
+                            {% if pedido.wa_notificar_url %}
+                            <a href="{{ pedido.wa_notificar_url }}" target="_blank" class="btn-acc btn-wa-mini"><i class="bi bi-whatsapp"></i></a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr><td colspan="7" class="text-center text-muted py-3">Todo cobrado.</td></tr>
+                    {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
     </div>
 
     <div class="col-lg-5">
@@ -88,7 +124,7 @@
         </div>
 
         <div class="panel-card">
-            <h2>Movimientos de hoy
+            <h2>Movimientos
                 <small class="text-muted fw-normal">
                     (+${{ movs.ingreso|floatformat:0 }} / −${{ movs.egreso|floatformat:0 }} / retiros ${{ movs.retiro|floatformat:0 }})
                 </small>
@@ -98,6 +134,7 @@
                 <span>
                     <span class="mov-tipo-{{ mov.tipo }}">{{ mov.get_tipo_display }}</span>
                     <span class="small text-muted">— {{ mov.descripcion|truncatechars:35 }}</span>
+                    <span class="small text-muted d-block">{{ mov.fecha|date:"d/m/Y H:i" }}</span>
                 </span>
                 <strong>${{ mov.monto|floatformat:0 }}</strong>
             </div>
