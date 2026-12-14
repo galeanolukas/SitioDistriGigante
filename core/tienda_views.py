@@ -348,7 +348,9 @@ def pedido_confirmado(request, pedido_id):
 def pedido_pago_mp(request, pedido_id):
     """Genera el botón de MercadoPago para un pedido guest"""
     pedido = get_object_or_404(Pedido, id=pedido_id)
-    if not _pedido_es_mio(request, pedido):
+    tel_link = Cliente.normalizar_telefono(request.GET.get('tel', '').strip())
+    tel_ok = bool(tel_link) and tel_link == Cliente.normalizar_telefono(pedido.contacto_telefono)
+    if not _pedido_es_mio(request, pedido) and not tel_ok:
         messages.error(request, "No tenés acceso a ese pedido.")
         return redirect('index')
     if pedido.pagado:

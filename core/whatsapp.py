@@ -89,9 +89,13 @@ def mensaje_estado(pedido):
         aviso_min = (f" *Importante:* tu pedido no llega al mínimo para envío a "
                      f"domicilio ({min_txt}) — quedó como *retiro en el local*. "
                      "Si no pasás a retirarlo, será descartado.")
+    pago = ''
+    if pedido.metodo_pago == 'mercadopago' and not pedido.pagado and tel:
+        pago = (f"\nPagalo online con MercadoPago: "
+                f"https://www.distribuidoragigante.com/tienda/pedido/{pedido.id}/pago/?tel={tel}")
     total_txt = '${:,.0f}'.format(
         pedido.total_precio + (pedido.costo_envio or 0)).replace(',', '.')
     return (f"Hola {pedido.contacto_nombre}, te escribimos de Distribuidora Gigante. "
             f"Tu pedido #{pedido.id} está en estado: *{estado}*. "
             f"Total: {total_txt}."
-            f"{aviso_min}{cierre}{retiro}{seguimiento}")
+            f"{aviso_min}{cierre}{retiro}{pago}{seguimiento}")

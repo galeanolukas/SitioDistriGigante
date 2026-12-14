@@ -87,6 +87,12 @@
         </div>
 
         <div class="d-flex gap-2 mt-2">
+            {% if pedido.metodo_pago == 'mercadopago' and not pedido.pagado %}
+            <a class="btn btn-sm btn-primary flex-fill"
+               href="{% url 'pedido_pago_mp' pedido.id %}?tel={{ telefono|urlencode }}">
+                <i class="bi bi-credit-card"></i> Pagar con MercadoPago
+            </a>
+            {% endif %}
             <a class="btn btn-sm btn-outline-success flex-fill"
                href="https://wa.me/{{ wa_consulta_numero }}?text=Hola,%20consulto%20por%20mi%20pedido%20%23{{ pedido.id }}"
                target="_blank" rel="noopener">
