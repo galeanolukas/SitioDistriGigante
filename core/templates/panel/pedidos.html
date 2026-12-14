@@ -36,6 +36,11 @@
             <td><span class="badge badge-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span></td>
             <td>{{ pedido.vendedor.username|default:'—'|truncatechars:12 }}</td>
             <td class="text-end text-nowrap">
+                <button class="btn-acc btn-wa-mini" style="background:#6c757d"
+                        title="Copiar ficha de cliente (para el alta)"
+                        data-ficha="{{ pedido.ficha_cliente_txt }}" onclick="copiarFicha(this)">
+                    <i class="bi bi-clipboard"></i>
+                </button>
                 {% if pedido.wa_notificar_url %}
                 <a href="{{ pedido.wa_notificar_url }}" target="_blank" class="btn-acc btn-wa-mini"><i class="bi bi-whatsapp"></i></a>
                 {% endif %}
@@ -57,4 +62,14 @@
     {% if pedidos.has_next %}<li class="page-item"><a class="page-link" href="?page={{ pedidos.next_page_number }}{% if estado %}&estado={{ estado }}{% endif %}{% if q %}&q={{ q }}{% endif %}">»</a></li>{% endif %}
 </ul></nav>
 {% endif %}
+
+<script>
+function copiarFicha(btn) {
+    navigator.clipboard.writeText(btn.dataset.ficha).then(function () {
+        var i = btn.querySelector('i');
+        i.className = 'bi bi-check-lg';
+        setTimeout(function () { i.className = 'bi bi-clipboard'; }, 1500);
+    });
+}
+</script>
 {% endblock %}

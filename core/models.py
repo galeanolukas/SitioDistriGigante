@@ -208,6 +208,33 @@ class Pedido(models.Model):
         return wa_url(telefono, mensaje_estado(self))
 
     @property
+    def ficha_cliente_txt(self):
+        """Ficha del cliente lista para copiar y mandar por WhatsApp
+        al despachante (formato ABM de clientes del sistema de gestión)."""
+        c = self.cliente
+        lat = lng = ''
+        ub = (c.ubicacion if c else '') or ''
+        if ',' in ub:
+            lat, lng = (p.strip() for p in ub.split(',', 1))
+        lines = [
+            f'*FICHA CLIENTE — Pedido #{self.id}*',
+            f'*Cliente:* {self.contacto_nombre}',
+            f'*Identificación:* DNI {c.dni if c and c.dni else "—"}',
+            f'*Tel:* {self.contacto_telefono or "—"}',
+            f'*Localidad:* {c.localidad if c and c.localidad else "—"}',
+            f'*Calle:* {c.direccion if c and c.direccion else "—"}',
+            '*N°:* —   *Piso:* —   *Dpto:* —',
+            f'*Latitud:* {lat or "—"}   *Longitud:* {lng or "—"}',
+        ]
+        if c and c.ubicacion:
+            lines.append(f'*Mapa:* https://www.google.com/maps?q={c.ubicacion}')
+        lines += [
+            '*Tipo Cliente:* HABITUAL — *IVA:* Consumidor Final',
+            f'*Vendedor:* {self.vendedor.username if self.vendedor_id else "—"}',
+        ]
+        return '\n'.join(lines)
+
+    @property
     def wa_detalle_url(self):
         """Link wa.me para mandar el pedido completo (detalle + lista)
         al WhatsApp de la empresa — lista de picking para Depósito."""
