@@ -309,8 +309,18 @@ def caja(request):
             monto = 0
         descripcion = request.POST.get('descripcion', '').strip()
         if tipo in ('ingreso', 'egreso', 'retiro') and monto > 0 and descripcion:
-            MovimientoCaja.objects.create(
+            mov = MovimientoCaja.objects.create(
                 tipo=tipo, monto=monto, descripcion=descripcion, user=request.user)
+            fecha_txt = request.POST.get('fecha_mov', '').strip()
+            if fecha_txt:
+                try:
+                    f = datetime.strptime(fecha_txt, '%Y-%m-%d')
+                    if f.date() <= hoy:
+                        mov.fecha = timezone.make_aware(
+                            f.replace(hour=23, minute=59))
+                        mov.save()
+                except ValueError:
+                    pass
             messages.success(request, "Movimiento registrado.")
         else:
             messages.error(request, "Completá tipo, monto y descripción.")

@@ -119,7 +119,12 @@
                         <input type="number" name="monto" class="form-control" placeholder="Monto $" min="1" required>
                     </div>
                     <div class="col-12">
-                        <input type="text" name="descripcion" class="form-control" placeholder="Descripción" required>
+                        <input type="text" name="descripcion" class="form-control" placeholder="Descripción / justificación (ej: venta del sábado registrada tarde)" required>
+                    </div>
+                    <div class="col-12">
+                        <input type="date" name="fecha_mov" class="form-control" max="{{ hoy|date:'Y-m-d' }}"
+                               title="Opcional: fecha real del movimiento (para ventas olvidadas de días anteriores)">
+                        <small class="text-muted">Opcional: fecha real si corresponde a otro día.</small>
                     </div>
                     <div class="col-12">
                         <button class="btn-cta mt-1" style="background:var(--primary)">Guardar</button>
@@ -139,7 +144,7 @@
                 <span>
                     <span class="mov-tipo-{{ mov.tipo }}">{{ mov.get_tipo_display }}</span>
                     <span class="small text-muted">— {{ mov.descripcion|truncatechars:35 }}</span>
-                    <span class="small text-muted d-block">{{ mov.fecha|date:"d/m/Y H:i" }}</span>
+                    <span class="small text-muted d-block">{{ mov.fecha|date:"d/m/Y H:i" }}{% if mov.user %} · {{ mov.user.username }}{% endif %}</span>
                 </span>
                 <strong>${{ mov.monto|floatformat:0 }}</strong>
             </div>
