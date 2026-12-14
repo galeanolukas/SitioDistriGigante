@@ -815,6 +815,10 @@ def clientes(request):
                 cliente.dni = request.POST.get('dni', '').strip()
                 cliente.direccion = request.POST.get('direccion', '').strip()
                 cliente.localidad = request.POST.get('localidad', '').strip()
+                tc = request.POST.get('tipo_comercio', '').strip()
+                tf = request.POST.get('tipo_factura', '').strip()
+                cliente.tipo_comercio = tc if tc in dict(Cliente.TIPO_COMERCIO_CHOICES) else ''
+                cliente.tipo_factura = tf if tf in dict(Cliente.TIPO_FACTURA_CHOICES) else ''
                 if es_vendedor and not cliente.vendedor_id:
                     cliente.vendedor = request.user
                 cliente.save()
@@ -890,6 +894,8 @@ def clientes(request):
                        if not es_vendedor else None),
         'ref_link': request.build_absolute_uri(
             f'/?ref={request.user.username}'),
+        'tipos_comercio': Cliente.TIPO_COMERCIO_CHOICES,
+        'tipos_factura': Cliente.TIPO_FACTURA_CHOICES,
     }
     return render(request, 'panel/clientes.html', context)
 

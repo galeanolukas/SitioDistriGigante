@@ -228,6 +228,11 @@ class Pedido(models.Model):
         ]
         if c and c.ubicacion:
             lines.append(f'*Mapa:* https://www.google.com/maps?q={c.ubicacion}')
+        if c:
+            if c.tipo_comercio:
+                lines.append(f'*Comercio:* {c.get_tipo_comercio_display()}')
+            if c.tipo_factura:
+                lines.append(f'*Factura:* {c.get_tipo_factura_display()}')
         lines += [
             '*Tipo Cliente:* HABITUAL — *IVA:* Consumidor Final',
             f'*Vendedor:* {self.vendedor.username if self.vendedor_id else "—"}',
@@ -1214,6 +1219,37 @@ class Cliente(models.Model):
     ubicacion = models.CharField(max_length=100, blank=True,
                                verbose_name="Ubicación GPS (lat,lng)")
     notas = models.TextField(blank=True, verbose_name="Notas")
+
+    TIPO_COMERCIO_CHOICES = [
+        ('kiosco_ventana', 'Kiosco ventana'),
+        ('negocio_pasillo', 'Negocio pasillo / estantes'),
+        ('autoservicio_1', 'Autoservicio (1 caja)'),
+        ('autoservicio_2', 'Autoservicio (2 o más cajas)'),
+        ('mayorista', 'Mayorista'),
+        ('panaderia', 'Panadería'),
+        ('farmacia', 'Farmacia'),
+        ('ferreteria', 'Ferretería'),
+        ('fruteria', 'Frutería / verdulería'),
+        ('kiosco_escuela', 'Kiosco de escuela'),
+        ('libreria', 'Librería'),
+        ('estacion', 'Estación de servicio'),
+        ('cafe_bar', 'Café / bar'),
+        ('rotiseria', 'Rotisería'),
+        ('particular', 'Consumidor particular'),
+        ('otro', 'Otro'),
+    ]
+    tipo_comercio = models.CharField(max_length=30, blank=True,
+                                     choices=TIPO_COMERCIO_CHOICES,
+                                     verbose_name="Tipo de comercio")
+
+    TIPO_FACTURA_CHOICES = [
+        ('a', 'Factura A (Responsable Inscripto)'),
+        ('b', 'Factura B'),
+        ('ticket', 'Ticket / sin factura'),
+    ]
+    tipo_factura = models.CharField(max_length=15, blank=True,
+                                    choices=TIPO_FACTURA_CHOICES,
+                                    verbose_name="Factura que prefiere")
     vendedor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name='clientes_captados', verbose_name="Vendedor asignado")
     fecha_registro = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de registro")

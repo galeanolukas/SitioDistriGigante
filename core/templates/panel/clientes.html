@@ -47,6 +47,20 @@
             <label class="form-label small mb-1">Localidad</label>
             <input type="text" name="localidad" class="form-control form-control-sm">
         </div>
+        <div class="col-6 col-md-4">
+            <label class="form-label small mb-1">Tipo de comercio</label>
+            <select name="tipo_comercio" class="form-select form-select-sm">
+                <option value="">—</option>
+                {% for v, l in tipos_comercio %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+            </select>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Factura que pide</label>
+            <select name="tipo_factura" class="form-select form-select-sm">
+                <option value="">—</option>
+                {% for v, l in tipos_factura %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
+            </select>
+        </div>
         <div class="col-12 col-md-1 d-flex align-items-end">
             <button class="btn-cta btn-sm w-100">Crear</button>
         </div>
@@ -77,6 +91,8 @@
                         <div class="small text-muted fw-normal">
                             <i class="bi bi-whatsapp"></i> {{ c.telefono }}
                             {% if c.dni %} · <i class="bi bi-person-vcard"></i> {{ c.dni }}{% endif %}
+                            {% if c.tipo_comercio %} · <i class="bi bi-shop"></i> {{ c.get_tipo_comercio_display }}{% endif %}
+                            {% if c.tipo_factura %} · <i class="bi bi-receipt"></i> {{ c.get_tipo_factura_display }}{% endif %}
                         </div>
                     </td>
                     <td class="d-none d-md-table-cell small text-muted">

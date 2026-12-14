@@ -488,3 +488,17 @@ def api_cotizar_envio(request):
         return JsonResponse({'ok': True, 'costo': quote['costo'],
                              'km': quote['km']})
     return JsonResponse({'ok': False})
+
+
+def api_cliente_datos(request):
+    """Datos conocidos del cliente por teléfono — autocompleta el checkout
+    para que el cliente confirme (o corrija) su ficha."""
+    tel = Cliente.normalizar_telefono(request.GET.get('telefono', ''))
+    c = Cliente.objects.filter(telefono=tel).first() if len(tel) >= 8 else None
+    if not c:
+        return JsonResponse({'ok': False})
+    return JsonResponse({
+        'ok': True, 'nombre': c.nombre, 'dni': c.dni,
+        'direccion': c.direccion, 'localidad': c.localidad,
+        'ubicacion': c.ubicacion,
+    })

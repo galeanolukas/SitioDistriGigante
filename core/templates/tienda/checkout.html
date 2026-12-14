@@ -19,8 +19,9 @@
             <div class="row">
                 <div class="col-md-7 mb-3">
                     <label class="form-label">Teléfono / WhatsApp *</label>
-                    <input type="tel" name="telefono" class="form-control" required
+                    <input type="tel" name="telefono" class="form-control" required id="ckTel"
                            value="{{ datos.telefono|default:'' }}" placeholder="Ej: 3705123456">
+                    <span id="ckTelEstado" class="small"></span>
                 </div>
                 <div class="col-md-5 mb-3">
                     <label class="form-label">DNI / Documento</label>
@@ -51,6 +52,12 @@
                 <label class="form-label">Observaciones</label>
                 <textarea name="observaciones" class="form-control" rows="2"
                           placeholder="Horario de entrega, referencias, etc."></textarea>
+                <small class="text-muted d-block mt-1">
+                    Si es para tu negocio, contanos cuál es: kiosco ventana, negocio pasillo/estantes,
+                    autoservicio (1 o más cajas), mayorista, panadería, farmacia, ferretería,
+                    frutería/verdulería, kiosco de escuela, librería, estación de servicio,
+                    café/bar o rotisería — y si querés <strong>factura A, B o ticket</strong>.
+                </small>
             </div>
         </div>
 
@@ -287,6 +294,46 @@
             btn.disabled = false;
         }, { enableHighAccuracy: true, timeout: 10000 });
     });
+})();
+</script>
+<script>
+(function () {
+    var tel = document.getElementById('ckTel');
+    var estado = document.getElementById('ckTelEstado');
+    if (!tel) return;
+    var timer = null, cargado = false;
+    function buscar() {
+        var t = tel.value.replace(/\D/g, '');
+        if (t.length < 8 || cargado) return;
+        fetch('{% url "api_cliente_datos" %}?telefono=' + encodeURIComponent(t))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (!d.ok) return;
+                cargado = true;
+                ['nombre', 'dni', 'direccion', 'localidad'].forEach(function (f) {
+                    var el = document.querySelector('[name=' + f + ']');
+                    if (el && d[f]) el.value = d[f];
+                });
+                if (d.ubicacion) {
+                    var gps = document.getElementById('gpsUbicacion');
+                    var gs = document.getElementById('gpsEstado');
+                    if (gps) { gps.value = d.ubicacion; gps.dispatchEvent(new Event('change')); }
+                    if (gs) gs.textContent = '✓ ubicación guardada';
+                }
+                estado.className = 'small text-success';
+                estado.textContent = '✓ ¡Hola de nuevo, ' + d.nombre.split(' ')[0] +
+                    '! Completamos tus datos — verificá que estén bien antes de confirmar.';
+            })
+            .catch(function () {});
+    }
+    tel.addEventListener('input', function () {
+        clearTimeout(timer);
+        cargado = false;
+        estado.textContent = '';
+        timer = setTimeout(buscar, 600);
+    });
+    tel.addEventListener('blur', buscar);
+    if (tel.value.replace(/\D/g, '').length >= 8) buscar();
 })();
 </script>
 {% endblock %}
