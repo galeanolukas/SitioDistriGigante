@@ -145,14 +145,10 @@ class MPCheckOut(SDK):
                 'items': self.preferencias['items'],
                 'back_urls': self.preferencias.get('back_urls', {}),
             }
-            
-            # FORZAR eliminación de auto_return si existe
-            if 'auto_return' in preference_data:
-                del preference_data['auto_return']
-            
-            # Eliminar cualquier otro campo problemático
-            if 'notification_url' in preference_data and not preference_data['notification_url']:
-                del preference_data['notification_url']
+            if self.preferencias.get('external_reference'):
+                preference_data['external_reference'] = self.preferencias['external_reference']
+            if self.preferencias.get('notification_url'):
+                preference_data['notification_url'] = self.preferencias['notification_url']
 
             # Crear la preferencia
             preference_response = self.preference().create(preference_data)

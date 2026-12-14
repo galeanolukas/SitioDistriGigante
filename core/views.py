@@ -1325,7 +1325,6 @@ def respuesta_pago_mp(request, pedido_id):
         if estado == 'exito':
             if pedido.estado == 'pendiente':  # Solo procesar si aún está pendiente
                 pedido.pagado = True
-                pedido.estado = 'pagado'
                 pedido.save()
                 
                 # Vaciar el carrito
@@ -1387,9 +1386,12 @@ def mercadopago_webhook(request):
             payment_id = data.get('data', {}).get('id')
             
             if payment_id:
-                # Obtener información del pago desde MercadoPago
-                sdk = mercadopago.SDK("TEST-7867507306076979-091418-7e221cf9b9d21514d56b55c7143e0ecd-33669542")  # Usar token de cuenta activa
-                
+                # Obtener información del pago con la cuenta activa de MercadoPago
+                cuenta_mp = MercadoPagoCuenta.objects.filter(activa=True).first()
+                if not cuenta_mp or not cuenta_mp.access_token:
+                    return JsonResponse({'error': 'No hay cuenta de MercadoPago configurada'}, status=400)
+                sdk = mercadopago.SDK(cuenta_mp.access_token)
+
                 payment_info = sdk.payment().get(payment_id)
                 
                 if payment_info['status'] == 200:
@@ -1409,25 +1411,23 @@ def mercadopago_webhook(request):
                             
                             if payment_status == 'approved':
                                 if pedido.estado == 'pendiente':
-                                    pedido.estado = 'pagado'
+                                    pedido.pagado = True
                                     pedido.save()
-                                    
+
                                     # Vaciar carrito
                                     try:
                                         cart = Cart.objects.get(user=pedido.user)
                                         cart.products.clear()
                                     except Cart.DoesNotExist:
                                         pass
-                                    
+
                                     # Enviar email de confirmación
                                     enviar_email_confirmacion_compra(pedido, "Pago Exitoso")
-                                    
+
                                     print(f"Pedido #{pedido.id} marcado como pagado vía webhook")
-                                    
+
                             elif payment_status == 'rejected':
-                                pedido.estado = 'cancelado'
-                                pedido.save()
-                                print(f"Pedido #{pedido.id} marcado como cancelado vía webhook")
+                                print(f"Pago rechazado para pedido #{pedido.id} — queda pendiente de pago")
                                 
                         except (ValueError, Pedido.DoesNotExist) as e:
                             print(f"No se encontró pedido para external_reference {external_reference}: {e}")
