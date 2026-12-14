@@ -263,12 +263,6 @@ def checkout(request):
             errores.append(
                 f"La compra mínima para envío es {minimo} — te faltan {falta} "
                 "en productos, o elegí retiro en el local.")
-        if opcion_envio and opcion_envio.tipo == 'moto' \
-                and cantidad > opcion_envio.max_items:
-            errores.append(
-                f"Moto envío es solo para pedidos de hasta "
-                f"{opcion_envio.max_items} unidades.")
-
         if errores:
             for e in errores:
                 messages.error(request, e)
