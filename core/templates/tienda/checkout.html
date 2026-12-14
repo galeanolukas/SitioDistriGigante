@@ -100,7 +100,7 @@
                     {% endif %}
                     {% if op.tiempo_entrega %}<small><i class="bi bi-clock"></i> {{ op.tiempo_entrega }}</small>{% endif %}
                 </span>
-                <span class="opcion-costo">{% if op.tipo == 'moto' %}Pago · desde ${{ op.costo|floatformat:0 }}{% elif op.costo > 0 %}${{ op.costo|floatformat:0 }}{% else %}Gratis{% endif %}</span>
+                <span class="opcion-costo">{% if op.tipo == 'moto' %}Pago{% elif op.costo > 0 %}${{ op.costo|floatformat:0 }}{% else %}Gratis{% endif %}</span>
             </label>
             {% empty %}
             <p class="text-muted">Coordinaremos la entrega por WhatsApp.</p>
