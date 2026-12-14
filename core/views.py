@@ -1306,9 +1306,11 @@ def respuesta_pago_mp(request, pedido_id):
         elif not request.user.is_authenticated:
             # Pedidos guest: sesión que los creó o link de pago validado por teléfono
             tel_link = Cliente.normalizar_telefono(request.GET.get('tel', '').strip())
-            pedido = get_object_or_404(Pedido, id=pedido_id, user__isnull=True)
-            if (pedido_id not in request.session.get('pedidos_tienda', []) and
-                    (not tel_link or tel_link != Cliente.normalizar_telefono(pedido.contacto_telefono))):
+            pedido = get_object_or_404(Pedido, id=pedido_id)
+            sesion_ok = (pedido.user_id is None and
+                         pedido_id in request.session.get('pedidos_tienda', []))
+            tel_ok = bool(tel_link) and tel_link == Cliente.normalizar_telefono(pedido.contacto_telefono)
+            if not sesion_ok and not tel_ok:
                 raise Pedido.DoesNotExist
         else:
             pedido = get_object_or_404(Pedido, id=pedido_id, user=request.user)
@@ -1356,7 +1358,7 @@ def respuesta_pago_mp(request, pedido_id):
 
                 messages.error(request, f"El pago del pedido #{pedido.id} falló. Puedes intentarlo nuevamente.")
         
-        if pedido.user is None:
+        if pedido.cliente_id is not None or pedido.user is None:
             url = reverse('pedido_confirmado', args=[pedido.id])
             tel_link = request.GET.get('tel', '').strip()
             if tel_link:
