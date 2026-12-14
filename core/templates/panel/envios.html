@@ -32,6 +32,83 @@
 </div>
 
 <div class="panel-card mb-4">
+    <h2 class="h6 fw-bold mb-1"><i class="bi bi-map"></i> Zonas de reparto — Transporte de la empresa</h2>
+    <p class="text-muted small mb-3">
+        Barrios agrupados por día de entrega. En el checkout, cuando el cliente escribe su
+        barrio, <b>Transporte de la empresa</b> le muestra qué días reparte en su zona.
+    </p>
+
+    {% for z in zonas %}
+    <form method="post" class="row g-2 align-items-end mb-2 pb-2 border-bottom">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="zona_guardar">
+        <input type="hidden" name="zona_id" value="{{ z.id }}">
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Zona</label>
+            <input type="text" name="nombre" value="{{ z.nombre }}" class="form-control form-control-sm" required>
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label small mb-1">Barrios (uno por línea o con coma)</label>
+            <textarea name="barrios" class="form-control form-control-sm" rows="2" required>{{ z.barrios }}</textarea>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Días de reparto</label>
+            <input type="text" name="dias" value="{{ z.dias }}" class="form-control form-control-sm" required placeholder="Ej: Martes y viernes">
+        </div>
+        <div class="col-3 col-md-1">
+            <label class="form-label small mb-1">Orden</label>
+            <input type="number" name="orden" value="{{ z.orden }}" class="form-control form-control-sm" min="0">
+        </div>
+        <div class="col-3 col-md-1">
+            <div class="form-check mb-0">
+                <input type="checkbox" name="activo" class="form-check-input" id="zon-{{ z.id }}" {% if z.activo %}checked{% endif %}>
+                <label class="form-check-label small" for="zon-{{ z.id }}">Activa</label>
+            </div>
+        </div>
+        <div class="col-6 col-md-1 d-flex gap-1">
+            <button class="btn btn-sm btn-dark w-100">OK</button>
+            <button form="zdel-{{ z.id }}" class="btn btn-sm btn-outline-danger"
+                    onclick="return confirm('¿Eliminar zona {{ z.nombre }}?')">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    </form>
+    <form id="zdel-{{ z.id }}" method="post" class="d-none">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="zona_borrar">
+        <input type="hidden" name="zona_id" value="{{ z.id }}">
+    </form>
+    {% endfor %}
+
+    <form method="post" class="row g-2 align-items-end mt-2">
+        {% csrf_token %}
+        <input type="hidden" name="accion" value="zona_crear">
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1 fw-bold"><i class="bi bi-plus-circle"></i> Nueva zona</label>
+            <input type="text" name="nombre" class="form-control form-control-sm" required placeholder="Ej: Zona Norte">
+        </div>
+        <div class="col-12 col-md-4">
+            <label class="form-label small mb-1">Barrios (uno por línea o con coma)</label>
+            <textarea name="barrios" class="form-control form-control-sm" rows="2" required placeholder="Ej: Centro, San Martín, Vial"></textarea>
+        </div>
+        <div class="col-6 col-md-3">
+            <label class="form-label small mb-1">Días de reparto</label>
+            <input type="text" name="dias" class="form-control form-control-sm" required placeholder="Ej: Lunes y jueves">
+        </div>
+        <div class="col-3 col-md-1">
+            <label class="form-label small mb-1">Orden</label>
+            <input type="number" name="orden" value="0" class="form-control form-control-sm" min="0">
+        </div>
+        <div class="col-3 col-md-1">
+            <input type="hidden" name="activo" value="on">
+        </div>
+        <div class="col-12 col-md-1">
+            <button class="btn-cta btn-sm w-100">Crear</button>
+        </div>
+    </form>
+</div>
+
+<div class="panel-card mb-4">
     <h2 class="h6 fw-bold mb-3"><i class="bi bi-plus-circle"></i> Nueva opción</h2>
     <form method="post" class="row g-2 align-items-end">
         {% csrf_token %}

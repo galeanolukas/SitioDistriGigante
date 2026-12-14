@@ -108,6 +108,7 @@
             {% if tienda_cfg.texto_envios %}
             <p class="text-muted small mt-2 mb-0"><i class="bi bi-truck"></i> {{ tienda_cfg.texto_envios }}</p>
             {% endif %}
+            <p class="small mt-1 mb-0 fw-semibold text-primary" id="zonaReparto" style="display:none"></p>
             <p class="small mt-2 mb-0" id="cotizacionEnvio" style="display:none"></p>
         </div>
 
@@ -235,6 +236,35 @@
             if (sel && sel.dataset.tipo === 'moto') cotizar();
         });
     });
+
+    // Zona de reparto del transporte propio — días según el barrio del cliente
+    var zonaEl = document.getElementById('zonaReparto');
+    var locEl = document.querySelector('input[name="localidad"]');
+    var zonaTimer = null;
+    function buscarZona() {
+        if (!zonaEl || !locEl) return;
+        var loc = locEl.value.trim();
+        if (loc.length < 3) { zonaEl.style.display = 'none'; return; }
+        fetch('{% url "api_zona_reparto" %}?localidad=' + encodeURIComponent(loc))
+            .then(function (r) { return r.json(); })
+            .then(function (d) {
+                if (d.ok) {
+                    zonaEl.innerHTML = '<i class="bi bi-calendar-check"></i> ' +
+                        'Transporte de la empresa — tu zona (' + d.zona + ') reparte: <strong>' + d.dias + '</strong>';
+                    zonaEl.style.display = '';
+                } else {
+                    zonaEl.style.display = 'none';
+                }
+            }).catch(function () {});
+    }
+    if (locEl) {
+        locEl.addEventListener('input', function () {
+            clearTimeout(zonaTimer);
+            zonaTimer = setTimeout(buscarZona, 500);
+        });
+        locEl.addEventListener('change', buscarZona);
+        buscarZona();
+    }
 })();
 </script>
 <script>

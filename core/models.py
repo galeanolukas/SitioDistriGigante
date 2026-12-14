@@ -305,6 +305,49 @@ class OpcionEnvio(models.Model):
         return f"{self.nombre} - ${self.costo}"
 
 
+class ZonaReparto(models.Model):
+    """Zona de reparto del transporte propio: conjunto de barrios con
+    sus días de entrega. El checkout la usa para mostrar al cliente
+    qué días le llega el pedido según su barrio."""
+    nombre = models.CharField(max_length=80, verbose_name="Nombre de la zona")
+    barrios = models.TextField(
+        verbose_name="Barrios",
+        help_text="Uno por línea o separados por coma. Ej: Centro\nSan Martín\nVial")
+    dias = models.CharField(
+        max_length=120, verbose_name="Días de reparto",
+        help_text="Texto libre, ej: 'Martes y viernes'")
+    orden = models.PositiveIntegerField(default=0)
+    activo = models.BooleanField(default=True)
+
+    class Meta:
+        verbose_name = 'Zona de reparto'
+        verbose_name_plural = 'Zonas de reparto'
+        ordering = ['orden', 'nombre']
+
+    def __str__(self):
+        return f"{self.nombre} — {self.dias}"
+
+    def _barrios_lista(self):
+        import re
+        return [b.strip().lower() for b in re.split(r'[,\n;/]+', self.barrios)
+                if b.strip()]
+
+    def match_localidad(self, texto):
+        """True si la localidad del cliente cae en esta zona."""
+        t = (texto or '').strip().lower()
+        if len(t) < 3:
+            return False
+        return any(t in b or b in t for b in self._barrios_lista())
+
+    @classmethod
+    def para_localidad(cls, localidad):
+        """Primera zona activa que matchea el barrio, o None."""
+        for z in cls.objects.filter(activo=True):
+            if z.match_localidad(localidad):
+                return z
+        return None
+
+
 class Repartidor(models.Model):
     """Encargado de moto envío: reparte pedidos a domicilio.
     Su ganancia es un % sobre el total de cada pedido repartido."""

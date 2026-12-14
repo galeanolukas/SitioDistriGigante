@@ -14,7 +14,7 @@ from django.views.decorators.http import require_POST
 
 from .models import (Product, Category, Oferta, CarruselImages, Pedido,
                      DetallePedido, OpcionEnvio, Cliente, ConfiguracionTienda,
-                     MercadoPagoCuenta)
+                     MercadoPagoCuenta, ZonaReparto)
 from .context_processors import subs_visibles
 from . import tienda_cart
 from .whatsapp import wa_url, mensaje_pedido
@@ -496,3 +496,12 @@ def api_cliente_datos(request):
         'direccion': c.direccion, 'localidad': c.localidad,
         'ubicacion': c.ubicacion,
     })
+
+
+def api_zona_reparto(request):
+    """Zona de reparto (transporte propio) que cubre el barrio del cliente —
+    para mostrarle en el checkout qué días le llega el pedido."""
+    zona = ZonaReparto.para_localidad(request.GET.get('localidad', ''))
+    if not zona:
+        return JsonResponse({'ok': False})
+    return JsonResponse({'ok': True, 'zona': zona.nombre, 'dias': zona.dias})

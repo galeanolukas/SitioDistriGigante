@@ -23,7 +23,7 @@ from .importer import importar_lista_precios
 from .models import (Pedido, Product, MovimientoCaja, Category, Perfil,
                      DetallePedido, MercadoPagoCuenta, ConfiguracionTienda,
                      Cliente, MainCategory, Oferta, OpcionEnvio, Feriado,
-                     Repartidor, PostulanteReparto)
+                     Repartidor, PostulanteReparto, ZonaReparto)
 from . import repartos as repartos_mod
 
 
@@ -1463,6 +1463,28 @@ def envios(request):
                 if cfg.compra_minima else 'sin mínimo'
             messages.success(request, f"Compra mínima: {txt}.")
             return redirect('panel_envios')
+        accion_z = request.POST.get('accion')
+        if accion_z in ('zona_crear', 'zona_guardar', 'zona_borrar'):
+            zona_id = _post_int(request, 'zona_id')
+            if accion_z == 'zona_borrar':
+                z = get_object_or_404(ZonaReparto, id=zona_id)
+                z.delete()
+                messages.success(request, f"Zona '{z.nombre}' eliminada.")
+                return redirect('panel_envios')
+            zona = (get_object_or_404(ZonaReparto, id=zona_id)
+                    if accion_z == 'zona_guardar' else ZonaReparto())
+            zona.nombre = request.POST.get('nombre', '').strip()
+            zona.barrios = request.POST.get('barrios', '').strip()
+            zona.dias = request.POST.get('dias', '').strip()
+            zona.orden = _post_int(request, 'orden') or 0
+            zona.activo = bool(request.POST.get('activo'))
+            if zona.nombre and zona.barrios and zona.dias:
+                zona.save()
+                verbo = 'actualizada' if accion_z == 'zona_guardar' else 'creada'
+                messages.success(request, f"Zona '{zona.nombre}' {verbo}.")
+            else:
+                messages.error(request, "Zona: nombre, barrios y días son obligatorios.")
+            return redirect('panel_envios')
         op = _envio_datos(request, OpcionEnvio())
         if op.nombre:
             op.save()
@@ -1475,6 +1497,7 @@ def envios(request):
         'rol': request.rol,
         'opciones': OpcionEnvio.objects.all(),
         'tipos': OpcionEnvio.TIPO_ENVIO_CHOICES[:4],
+        'zonas': ZonaReparto.objects.all(),
         'cfg': ConfiguracionTienda.get(),
     }
     return render(request, 'panel/envios.html', context)
