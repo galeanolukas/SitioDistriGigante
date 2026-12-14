@@ -1304,10 +1304,12 @@ def respuesta_pago_mp(request, pedido_id):
         elif request.user.groups.filter(name__in=['vendedor']).exists():
             pedido = get_object_or_404(Pedido, id=pedido_id, vendedor=request.user)
         elif not request.user.is_authenticated:
-            # Pedidos guest: solo accesibles desde la sesión que los creó
-            if pedido_id not in request.session.get('pedidos_tienda', []):
-                raise Pedido.DoesNotExist
+            # Pedidos guest: sesión que los creó o link de pago validado por teléfono
+            tel_link = Cliente.normalizar_telefono(request.GET.get('tel', '').strip())
             pedido = get_object_or_404(Pedido, id=pedido_id, user__isnull=True)
+            if (pedido_id not in request.session.get('pedidos_tienda', []) and
+                    (not tel_link or tel_link != Cliente.normalizar_telefono(pedido.contacto_telefono))):
+                raise Pedido.DoesNotExist
         else:
             pedido = get_object_or_404(Pedido, id=pedido_id, user=request.user)
 
@@ -1323,7 +1325,7 @@ def respuesta_pago_mp(request, pedido_id):
         
         # Procesar según el estado
         if estado == 'exito':
-            if pedido.estado == 'pendiente':  # Solo procesar si aún está pendiente
+            if not pedido.pagado and pedido.estado != 'cancelado':
                 pedido.pagado = True
                 pedido.save()
                 
@@ -1346,21 +1348,27 @@ def respuesta_pago_mp(request, pedido_id):
             messages.info(request, f"Tu pago está pendiente de confirmación.")
             
         elif estado == 'fallido':
-            if pedido.estado == 'pendiente':  # Solo actualizar si aún está pendiente
+            if not pedido.pagado:
                 pedido.pagado = False
-                pedido.estado = 'cancelado'
                 pedido.save()
-                
-                # No vaciar carrito en pago fallido, podría querer reintentar
-                
+
+                # No vaciar carrito ni cancelar el pedido; el pago puede reintentarse
+
                 messages.error(request, f"El pago del pedido #{pedido.id} falló. Puedes intentarlo nuevamente.")
         
+        if pedido.user is None:
+            url = reverse('pedido_confirmado', args=[pedido.id])
+            tel_link = request.GET.get('tel', '').strip()
+            if tel_link:
+                url += f'?tel={tel_link}'
+            return redirect(url)
+
         context = {
             "estado": estado,
             "pedido": pedido,
             "mensaje": None  # El mensaje se manejará con las messages de Django
         }
-        
+
         return render(request, 'respuesta_pago.html', context)
         
     except Exception as e:
@@ -1410,7 +1418,7 @@ def mercadopago_webhook(request):
                             payment_status = payment.get('status')
                             
                             if payment_status == 'approved':
-                                if pedido.estado == 'pendiente':
+                                if not pedido.pagado and pedido.estado != 'cancelado':
                                     pedido.pagado = True
                                     pedido.save()
 

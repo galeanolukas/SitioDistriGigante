@@ -37,6 +37,7 @@
         <div class="resumen-linea text-muted">
             <span>Estado</span>
             <span class="badge bg-warning text-dark">{{ pedido.get_estado_display }}</span>
+            {% if pedido.pagado %}<span class="badge bg-success">Pagado</span>{% endif %}
         </div>
     </div>
 
@@ -60,6 +61,11 @@
         {% if mp_disponible %}
         <a href="{% url 'pedido_pago_mp' pedido.id %}" class="btn-cta btn-mp">
             <i class="bi bi-credit-card"></i> Pagar con MercadoPago
+        </a>
+        {% endif %}
+        {% if pedido.pagado and pedido.metodo_pago == 'mercadopago' %}
+        <a href="{{ wa_pago_url }}" target="_blank" rel="noopener" class="btn-cta btn-wa">
+            <i class="bi bi-whatsapp"></i> Avisar pago por WhatsApp
         </a>
         {% endif %}
         <a href="{% url 'mis_pedidos' %}?telefono={{ pedido.cliente.telefono }}" class="btn-secundario">

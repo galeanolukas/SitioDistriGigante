@@ -332,14 +332,19 @@ def checkout(request):
 def pedido_confirmado(request, pedido_id):
     """Pantalla de confirmación con link de WhatsApp y opción de pago MP"""
     pedido = get_object_or_404(Pedido, id=pedido_id)
-    if not _pedido_es_mio(request, pedido):
+    tel_link = Cliente.normalizar_telefono(request.GET.get('tel', '').strip())
+    tel_ok = bool(tel_link) and tel_link == Cliente.normalizar_telefono(pedido.contacto_telefono)
+    if not _pedido_es_mio(request, pedido) and not tel_ok:
         messages.error(request, "No tenés acceso a ese pedido.")
         return redirect('index')
 
     cfg = ConfiguracionTienda.get()
+    total = pedido.total_precio + (pedido.costo_envio or 0)
     context = {
         'pedido': pedido,
         'wa_pedido_url': wa_url(cfg.whatsapp_numero, mensaje_pedido(pedido)),
+        'wa_pago_url': wa_url(cfg.whatsapp_numero,
+            f'Hola, pagué el pedido #{pedido.id} por MercadoPago. Total: ${total:.0f}. Te paso el comprobante.'),
         'mp_disponible': (pedido.metodo_pago == 'mercadopago' and not pedido.pagado),
     }
     return render(request, 'tienda/confirmado.html', context)
@@ -369,10 +374,11 @@ def pedido_pago_mp(request, pedido_id):
             external_reference=f"pedido-{pedido.id}",
         )
         webhook_url = request.build_absolute_uri('/webhook/mercadopago/')
+        tel_suffix = f'?tel={tel_link}' if tel_ok else ''
         mp_checkout.respuestas_urls(
-            exito=request.build_absolute_uri(f'/pago-exitoso/{pedido.id}/'),
-            fallo=request.build_absolute_uri(f'/pago-fallido/{pedido.id}/'),
-            pendiente=request.build_absolute_uri(f'/pago-pendiente/{pedido.id}/'),
+            exito=request.build_absolute_uri(f'/pago-exitoso/{pedido.id}/') + tel_suffix,
+            fallo=request.build_absolute_uri(f'/pago-fallido/{pedido.id}/') + tel_suffix,
+            pendiente=request.build_absolute_uri(f'/pago-pendiente/{pedido.id}/') + tel_suffix,
             notification_url=webhook_url,
         )
         boton_mp = mp_checkout.boton(label='PAGAR PEDIDO')
