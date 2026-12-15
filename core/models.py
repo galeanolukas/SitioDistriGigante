@@ -363,7 +363,7 @@ class ZonaReparto(models.Model):
         if not nums:
             return None
         hoy = timezone.localdate()
-        for delta in range(8):
+        for delta in range(1, 8):
             d = hoy + datetime.timedelta(days=delta)
             if d.weekday() in nums:
                 return d
