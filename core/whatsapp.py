@@ -33,7 +33,10 @@ def mensaje_pedido(pedido):
             f"• {det.cantidad}x {cod}{det.producto.nombre} — ${det.subtotal:,.0f}"
             .replace(',', '.'))
     if pedido.costo_envio:
-        lineas.append(f"• Envío — ${pedido.costo_envio:,.0f}".replace(',', '.'))
+        aprox = ' (aprox.)' if (pedido.opcion_envio
+                                and pedido.opcion_envio.tipo == 'moto') else ''
+        lineas.append(
+            f"• Envío{aprox} — ${pedido.costo_envio:,.0f}".replace(',', '.'))
     lineas += [
         "",
         f"*Total: ${(pedido.total_precio + (pedido.costo_envio or 0)):,.0f}*".replace(',', '.'),
@@ -95,7 +98,12 @@ def mensaje_estado(pedido):
                 f"https://www.distribuidoragigante.com/tienda/pedido/{pedido.id}/pago/?tel={tel}")
     total_txt = '${:,.0f}'.format(
         pedido.total_precio + (pedido.costo_envio or 0)).replace(',', '.')
+    envio_txt = ''
+    if pedido.costo_envio:
+        envio_txt = ' (incluye envío ${:,.0f}{})'.format(
+            pedido.costo_envio,
+            ' aprox.' if op and op.tipo == 'moto' else '').replace(',', '.')
     return (f"Hola {pedido.contacto_nombre}, te escribimos de Distribuidora Gigante. "
             f"Tu pedido #{pedido.id} está en estado: *{estado}*. "
-            f"Total: {total_txt}."
+            f"Total: {total_txt}{envio_txt}."
             f"{aviso_min}{cierre}{retiro}{pago}{seguimiento}")

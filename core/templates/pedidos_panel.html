@@ -80,7 +80,8 @@
                         </td>
                         <td><strong>#{{ pedido.id }}</strong></td>
                         <td>{{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</td>
-                        <td><strong>${{ pedido.total_precio }}</strong></td>
+                        <td><strong>${{ pedido.total_precio|add:pedido.costo_envio }}</strong>
+                            {% if pedido.costo_envio > 0 %}<br><small class="w3-text-grey">+ envío ${{ pedido.costo_envio }}</small>{% endif %}</td>
                         <td>
                             {% if pedido.pagado %}
                             <span class="w3-tag w3-green w3-round">SI</span>

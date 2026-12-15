@@ -75,7 +75,7 @@
             {% if pedido.opcion_envio %}
             <div class="d-flex justify-content-between small text-muted">
                 <span><i class="bi bi-truck"></i> {{ pedido.opcion_envio.nombre }}</span>
-                <span>{% if pedido.costo_envio %}${{ pedido.costo_envio|floatformat:0 }}{% else %}Gratis{% endif %}</span>
+                <span>{% if pedido.costo_envio %}${{ pedido.costo_envio|floatformat:0 }}{% if pedido.opcion_envio.tipo == 'moto' %} aprox.{% endif %}{% elif pedido.opcion_envio.tipo == 'moto' %}a coordinar{% else %}Gratis{% endif %}</span>
             </div>
             {% endif %}
             <div class="d-flex justify-content-between align-items-center mt-1 pt-1 border-top">

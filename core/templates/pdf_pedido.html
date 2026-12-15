@@ -182,7 +182,7 @@
 
     <div class="main-info">
         <p style="margin: 2px 0;"><strong>No. del pedido:</strong> {{ pedido.id }} |
-           <strong>Total:</strong> ${{ pedido.total_precio }} |
+           <strong>Total:</strong> ${{ pedido.total_precio|add:pedido.costo_envio }} |
            <strong>Fecha:</strong> {{ pedido.fecha_pedido|date:"d/m/Y H:i" }}</p>
     </div>
 
@@ -290,9 +290,19 @@
             {% endfor %}
         </tbody>
         <tfoot>
+            {% if pedido.costo_envio > 0 %}
+            <tr>
+                <th colspan="3" style="text-align: right;">Subtotal productos:</th>
+                <th style="text-align: right;">${{ pedido.total_precio }}</th>
+            </tr>
+            <tr>
+                <th colspan="3" style="text-align: right;">Envío{% if pedido.opcion_envio %} ({{ pedido.opcion_envio.nombre }}){% endif %}:</th>
+                <th style="text-align: right;">${{ pedido.costo_envio }}</th>
+            </tr>
+            {% endif %}
             <tr>
                 <th colspan="3" style="text-align: right;">TOTAL:</th>
-                <th style="text-align: right; font-size: 12px;">${{ pedido.total_precio }}</th>
+                <th style="text-align: right; font-size: 12px;">${{ pedido.total_precio|add:pedido.costo_envio }}</th>
             </tr>
         </tfoot>
     </table>

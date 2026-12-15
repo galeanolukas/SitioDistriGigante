@@ -26,7 +26,7 @@
             {% if pedido.costo_envio > 0 %}
             <div class="resumen-item">
                 <span>Envío{% if pedido.opcion_envio %} ({{ pedido.opcion_envio.nombre }}){% endif %}</span>
-                <span>${{ pedido.costo_envio|floatformat:0 }}</span>
+                <span>${{ pedido.costo_envio|floatformat:0 }}{% if pedido.opcion_envio.tipo == 'moto' %} <small>aprox.</small>{% endif %}</span>
             </div>
             {% endif %}
         </div>
