@@ -316,6 +316,11 @@ class ZonaReparto(models.Model):
     dias = models.CharField(
         max_length=120, verbose_name="Días de reparto",
         help_text="Texto libre, ej: 'Martes y viernes'")
+    dias_semana = models.CharField(
+        max_length=20, blank=True, verbose_name="Días (números)",
+        help_text="Para calcular el próximo reparto. Números separados por "
+                  "coma: 0=Lun, 1=Mar, 2=Mié, 3=Jue, 4=Vie, 5=Sáb, 6=Dom. "
+                  "Ej: '0,3' = lunes y jueves")
     orden = models.PositiveIntegerField(default=0)
     activo = models.BooleanField(default=True)
 
@@ -346,6 +351,30 @@ class ZonaReparto(models.Model):
             if z.match_localidad(localidad):
                 return z
         return None
+
+    DIAS_NOMBRE = ['lunes', 'martes', 'miércoles', 'jueves', 'viernes',
+                   'sábado', 'domingo']
+
+    def proxima_fecha(self):
+        """Próximo día de reparto (hoy inclusive) según dias_semana."""
+        from django.utils import timezone
+        nums = {int(x) for x in self.dias_semana.split(',')
+                if x.strip().isdigit() and int(x.strip()) <= 6}
+        if not nums:
+            return None
+        hoy = timezone.localdate()
+        for delta in range(8):
+            d = hoy + datetime.timedelta(days=delta)
+            if d.weekday() in nums:
+                return d
+        return None
+
+    def proxima_txt(self):
+        """Ej: 'jueves 18/12' o '' si no hay días numéricos."""
+        d = self.proxima_fecha()
+        if not d:
+            return ''
+        return f"{self.DIAS_NOMBRE[d.weekday()]} {d.strftime('%d/%m')}"
 
 
 class Repartidor(models.Model):

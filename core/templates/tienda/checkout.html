@@ -250,7 +250,8 @@
             .then(function (d) {
                 if (d.ok) {
                     zonaEl.innerHTML = '<i class="bi bi-calendar-check"></i> ' +
-                        'Transporte de la empresa — tu zona (' + d.zona + ') reparte: <strong>' + d.dias + '</strong>';
+                        'Transporte de la empresa — tu zona (' + d.zona + ') reparte: <strong>' + d.dias + '</strong>' +
+                        (d.proxima ? ' · próximo reparto: <strong>' + d.proxima + '</strong>' : '');
                     zonaEl.style.display = '';
                 } else {
                     zonaEl.style.display = 'none';

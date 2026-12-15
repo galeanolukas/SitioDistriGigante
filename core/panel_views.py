@@ -1476,6 +1476,7 @@ def envios(request):
             zona.nombre = request.POST.get('nombre', '').strip()
             zona.barrios = request.POST.get('barrios', '').strip()
             zona.dias = request.POST.get('dias', '').strip()
+            zona.dias_semana = request.POST.get('dias_semana', '').strip()
             zona.orden = _post_int(request, 'orden') or 0
             zona.activo = bool(request.POST.get('activo'))
             if zona.nombre and zona.barrios and zona.dias:

@@ -51,9 +51,13 @@
             <label class="form-label small mb-1">Barrios (uno por línea o con coma)</label>
             <textarea name="barrios" class="form-control form-control-sm" rows="2" required>{{ z.barrios }}</textarea>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-2">
             <label class="form-label small mb-1">Días de reparto</label>
             <input type="text" name="dias" value="{{ z.dias }}" class="form-control form-control-sm" required placeholder="Ej: Martes y viernes">
+        </div>
+        <div class="col-6 col-md-1">
+            <label class="form-label small mb-1">Días n° <small title="0=Lun 1=Mar 2=Mié 3=Jue 4=Vie 5=Sáb 6=Dom">?</small></label>
+            <input type="text" name="dias_semana" value="{{ z.dias_semana }}" class="form-control form-control-sm" placeholder="0,3">
         </div>
         <div class="col-3 col-md-1">
             <label class="form-label small mb-1">Orden</label>
@@ -91,9 +95,13 @@
             <label class="form-label small mb-1">Barrios (uno por línea o con coma)</label>
             <textarea name="barrios" class="form-control form-control-sm" rows="2" required placeholder="Ej: Centro, San Martín, Vial"></textarea>
         </div>
-        <div class="col-6 col-md-3">
+        <div class="col-6 col-md-2">
             <label class="form-label small mb-1">Días de reparto</label>
             <input type="text" name="dias" class="form-control form-control-sm" required placeholder="Ej: Lunes y jueves">
+        </div>
+        <div class="col-6 col-md-1">
+            <label class="form-label small mb-1">Días n° <small title="0=Lun 1=Mar 2=Mié 3=Jue 4=Vie 5=Sáb 6=Dom">?</small></label>
+            <input type="text" name="dias_semana" class="form-control form-control-sm" placeholder="0,3">
         </div>
         <div class="col-3 col-md-1">
             <label class="form-label small mb-1">Orden</label>

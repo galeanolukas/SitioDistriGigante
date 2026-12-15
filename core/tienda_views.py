@@ -504,4 +504,5 @@ def api_zona_reparto(request):
     zona = ZonaReparto.para_localidad(request.GET.get('localidad', ''))
     if not zona:
         return JsonResponse({'ok': False})
-    return JsonResponse({'ok': True, 'zona': zona.nombre, 'dias': zona.dias})
+    return JsonResponse({'ok': True, 'zona': zona.nombre, 'dias': zona.dias,
+                         'proxima': zona.proxima_txt()})
