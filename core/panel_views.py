@@ -82,6 +82,7 @@ ACCIONES = {
     'entregar':   (('aprobado', 'preparando', 'despachado'), 'entregado', ('deposito', 'caja')),
     'cancelar':   (('pendiente', 'aprobado'),    'cancelado',  ('mostrador',)),
     'pagar':      (None,                         None,         ('caja',)),  # solo marca pagado
+    'despagar':   (None,                         None,         ('caja',)),  # revierte pagado
 }
 
 
@@ -107,6 +108,12 @@ def pedido_accion(request, pedido_id):
         pedido.fecha_pago = timezone.now()
         pedido.save()
         messages.success(request, f"Pedido #{pedido.id} marcado como pagado.")
+        return redirect(origen)
+    if accion == 'despagar':
+        pedido.pagado = False
+        pedido.fecha_pago = None
+        pedido.save()
+        messages.warning(request, f"Pedido #{pedido.id} — se quitó la marca de pagado.")
         return redirect(origen)
 
     if pedido.estado not in estados_origen:

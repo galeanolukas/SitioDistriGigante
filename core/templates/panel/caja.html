@@ -53,7 +53,14 @@
                             {% if not pedido.pagado %}
                             <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}" class="d-inline">
                                 {% csrf_token %}<input type="hidden" name="accion" value="pagar">
-                                <button class="btn-acc btn-pagar" title="Marcar pagado"><i class="bi bi-cash"></i></button>
+                                <button class="btn-acc btn-pagar" title="Marcar pagado"
+                                        onclick="return confirm('¿Confirmar pago del pedido #{{ pedido.id }} por ${{ pedido.total_precio|add:pedido.costo_envio|floatformat:0 }}?')"><i class="bi bi-cash"></i></button>
+                            </form>
+                            {% else %}
+                            <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}" class="d-inline">
+                                {% csrf_token %}<input type="hidden" name="accion" value="despagar">
+                                <button class="btn-acc btn-wa-mini" style="background:#6c757d" title="Quitar marca de pagado"
+                                        onclick="return confirm('¿Quitar la marca de pagado del pedido #{{ pedido.id }}?')"><i class="bi bi-arrow-counterclockwise"></i></button>
                             </form>
                             {% endif %}
                             {% if pedido.wa_notificar_url %}
@@ -86,7 +93,8 @@
                         <td class="text-end text-nowrap">
                             <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}" class="d-inline">
                                 {% csrf_token %}<input type="hidden" name="accion" value="pagar">
-                                <button class="btn-acc btn-pagar" title="Marcar pagado"><i class="bi bi-cash"></i></button>
+                                <button class="btn-acc btn-pagar" title="Marcar pagado"
+                                        onclick="return confirm('¿Confirmar pago del pedido #{{ pedido.id }} por ${{ pedido.total_precio|add:pedido.costo_envio|floatformat:0 }}?')"><i class="bi bi-cash"></i></button>
                             </form>
                             {% if pedido.wa_notificar_url %}
                             <a href="{{ pedido.wa_notificar_url }}" target="_blank" class="btn-acc btn-wa-mini"><i class="bi bi-whatsapp"></i></a>

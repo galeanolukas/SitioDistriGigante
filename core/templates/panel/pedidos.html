@@ -44,6 +44,15 @@
                 {% if pedido.wa_notificar_url %}
                 <a href="{{ pedido.wa_notificar_url }}" target="_blank" class="btn-acc btn-wa-mini"><i class="bi bi-whatsapp"></i></a>
                 {% endif %}
+                {% if pedido.estado == 'pendiente' or pedido.estado == 'aprobado' %}
+                <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}" class="d-inline">
+                    {% csrf_token %}<input type="hidden" name="accion" value="cancelar">
+                    <button class="btn-acc btn-cancelar" title="Cancelar pedido"
+                            onclick="return confirm('⚠ ¿Cancelar el pedido #{{ pedido.id }} de {{ pedido.contacto_nombre }}?\n\nLo saca del circuito de entrega — no se prepara ni se reparte.')">
+                        <i class="bi bi-x-lg"></i>
+                    </button>
+                </form>
+                {% endif %}
             </td>
         </tr>
         {% empty %}

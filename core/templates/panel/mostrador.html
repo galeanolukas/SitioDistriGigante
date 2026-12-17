@@ -78,7 +78,8 @@
             {% endif %}
             <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}">
                 {% csrf_token %}<input type="hidden" name="accion" value="cancelar">
-                <button class="btn-acc btn-cancelar" onclick="return confirm('¿Cancelar pedido #{{ pedido.id }}?')"><i class="bi bi-x-lg"></i></button>
+                <button class="btn-acc btn-cancelar" title="Cancelar pedido"
+                        onclick="return confirm('⚠ ¿Cancelar el pedido #{{ pedido.id }} de {{ pedido.contacto_nombre }}?\n\nLo saca del circuito de entrega — no se prepara ni se reparte.')"><i class="bi bi-x-lg"></i></button>
             </form>
         </div>
     </div>
