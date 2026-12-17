@@ -1,0 +1,104 @@
+{% extends 'panel/base.html' %}
+{% block title %}Pedido #{{ pedido.id }} — Panel GIGANTE{% endblock %}
+
+{% block content %}
+<div class="d-flex align-items-center gap-2 mb-3 flex-wrap">
+    <a href="{% url 'panel_pedidos' %}" class="btn btn-sm btn-outline-secondary">
+        <i class="bi bi-arrow-left"></i> Pedidos
+    </a>
+    <h1 class="seccion-titulo mb-0">Pedido #{{ pedido.id }}</h1>
+    <span class="badge badge-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span>
+    {% if pedido.pagado %}<span class="badge badge-entregado"><i class="bi bi-check-circle-fill"></i> Pagado</span>
+    {% else %}<span class="badge badge-pendiente">Sin pagar</span>{% endif %}
+    {% if pedido.wa_notificar_url %}
+    <a href="{{ pedido.wa_notificar_url }}" target="_blank" class="btn-acc btn-wa-mini ms-auto"><i class="bi bi-whatsapp"></i> Avisar</a>
+    {% endif %}
+</div>
+
+<div class="row g-3">
+    <div class="col-12 col-lg-4">
+        <div class="panel-card h-100">
+            <h2 class="h6 fw-bold mb-2"><i class="bi bi-person"></i> Cliente</h2>
+            <p class="mb-1 fw-semibold">{{ pedido.contacto_nombre }}</p>
+            {% if pedido.cliente %}
+            <p class="small text-muted mb-1">
+                <i class="bi bi-whatsapp"></i> {{ pedido.cliente.telefono }}
+                {% if pedido.cliente.dni %} · <i class="bi bi-person-vcard"></i> {{ pedido.cliente.dni }}{% endif %}
+            </p>
+            {% if pedido.cliente.direccion or pedido.cliente.localidad %}
+            <p class="small text-muted mb-1">
+                <i class="bi bi-house"></i> {{ pedido.cliente.direccion }}{% if pedido.cliente.localidad %}, {{ pedido.cliente.localidad }}{% endif %}
+            </p>
+            {% endif %}
+            {% if pedido.cliente.maps_url %}
+            <p class="small mb-1"><a href="{{ pedido.cliente.maps_url }}" target="_blank" rel="noopener"><i class="bi bi-geo-alt-fill"></i> Ver ubicación GPS</a></p>
+            {% endif %}
+            {% if pedido.cliente.tipo_comercio or pedido.cliente.tipo_factura %}
+            <p class="small text-muted mb-1">
+                {% if pedido.cliente.tipo_comercio %}<i class="bi bi-shop"></i> {{ pedido.cliente.get_tipo_comercio_display }}{% endif %}
+                {% if pedido.cliente.tipo_factura %} · <i class="bi bi-receipt"></i> {{ pedido.cliente.get_tipo_factura_display }}{% endif %}
+            </p>
+            {% endif %}
+            <a href="{% url 'panel_cliente_detalle' pedido.cliente.id %}" class="small"><i class="bi bi-list-ul"></i> Ver todos sus pedidos</a>
+            {% else %}
+            <p class="small text-muted mb-1"><i class="bi bi-whatsapp"></i> {{ pedido.contacto_telefono|default:'—' }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="panel-card h-100">
+            <h2 class="h6 fw-bold mb-2"><i class="bi bi-info-circle"></i> Datos del pedido</h2>
+            <p class="small mb-1"><strong>Fecha:</strong> {{ pedido.fecha_pedido|date:'d/m/Y H:i' }}</p>
+            <p class="small mb-1"><strong>Entrega:</strong>
+                {% if pedido.opcion_envio %}{{ pedido.opcion_envio.nombre }}{% else %}—{% endif %}
+            </p>
+            {% if pedido.opcion_envio.tipo == 'retiro' and pedido.opcion_envio.retiro_direccion %}
+            <p class="small mb-1 text-muted"><i class="bi bi-geo-alt"></i> Retira en: {{ pedido.opcion_envio.retiro_direccion }}</p>
+            {% endif %}
+            <p class="small mb-1"><strong>Pago:</strong> {{ pedido.get_metodo_pago_display }}</p>
+            {% if pedido.fecha_pago %}<p class="small mb-1 text-muted"><strong>Cobrado:</strong> {{ pedido.fecha_pago|date:'d/m/Y H:i' }}</p>{% endif %}
+            {% if pedido.fecha_entrega %}<p class="small mb-1 text-muted"><strong>Entregado:</strong> {{ pedido.fecha_entrega|date:'d/m/Y H:i' }}</p>{% endif %}
+            <p class="small mb-1"><strong>Vendedor:</strong> {{ pedido.vendedor.username|default:'—' }}</p>
+            {% if pedido.observaciones %}
+            <p class="small mb-0"><i class="bi bi-chat-left-text"></i> <strong>Obs:</strong> {{ pedido.observaciones }}</p>
+            {% endif %}
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="panel-card h-100">
+            <h2 class="h6 fw-bold mb-2"><i class="bi bi-receipt"></i> Totales</h2>
+            <div class="d-flex justify-content-between small mb-1"><span>Productos</span><span>${{ pedido.total_precio|floatformat:0 }}</span></div>
+            <div class="d-flex justify-content-between small mb-1">
+                <span>Envío{% if pedido.opcion_envio %} ({{ pedido.opcion_envio.nombre }}){% endif %}</span>
+                <span>{% if pedido.costo_envio %}${{ pedido.costo_envio|floatformat:0 }}{% if pedido.opcion_envio.tipo == 'moto' %} aprox.{% endif %}{% else %}—{% endif %}</span>
+            </div>
+            <div class="d-flex justify-content-between fw-bold border-top pt-1 mt-1">
+                <span>Total</span><span>${{ total|floatformat:0 }}</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="panel-card mt-3 p-0 overflow-hidden">
+    <h2 class="h6 fw-bold px-3 pt-3 mb-2"><i class="bi bi-bag"></i> Productos ({{ detalles|length }})</h2>
+    <div class="table-responsive">
+        <table class="table tabla-panel align-middle mb-0">
+            <thead><tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Subtotal</th></tr></thead>
+            <tbody>
+            {% for det in detalles %}
+            <tr>
+                <td>
+                    <strong>{{ det.producto.nombre }}</strong>
+                    {% if det.producto.numero %}<span class="small text-muted">#{{ det.producto.numero }}</span>{% endif %}
+                </td>
+                <td class="text-center">{{ det.cantidad }}</td>
+                <td class="text-end">${{ det.subtotal|floatformat:0 }}</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}

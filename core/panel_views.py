@@ -1707,3 +1707,35 @@ def _ruta(request):
         'wa_url': wa_url(rep.telefono, mensaje) if rep.telefono else None,
         'total_comision': sum(p['comision'] for p in paradas),
     }
+
+
+@panel_access
+def pedido_detalle(request, pedido_id):
+    """Detalle completo de un pedido para el panel (todos los roles)."""
+    pedido = get_object_or_404(
+        Pedido.objects.select_related('cliente', 'vendedor', 'opcion_envio'),
+        id=pedido_id)
+    detalles = pedido.detalles_pedido.select_related('producto')
+    return render(request, 'panel/pedido_detalle.html', {
+        'rol': request.rol,
+        'pedido': pedido,
+        'detalles': detalles,
+        'total': pedido.total_precio + (pedido.costo_envio or 0),
+    })
+
+
+@panel_access
+def cliente_detalle(request, cliente_id):
+    """Ficha del cliente con todos sus pedidos (cada uno con link a detalle)."""
+    if not puede(request.rol, 'vendedor'):
+        messages.error(request, "Esta sección es para Admin y Vendedores.")
+        return redirect('panel')
+    cliente = get_object_or_404(Cliente, id=cliente_id)
+    pedidos = (Pedido.objects.filter(cliente=cliente)
+               .select_related('opcion_envio', 'vendedor')
+               .order_by('-fecha_pedido'))
+    return render(request, 'panel/cliente.html', {
+        'rol': request.rol,
+        'cliente': cliente,
+        'pedidos': pedidos,
+    })

@@ -36,6 +36,10 @@
             <td><span class="badge badge-{{ pedido.estado }}">{{ pedido.get_estado_display }}</span></td>
             <td>{{ pedido.vendedor.username|default:'—'|truncatechars:12 }}</td>
             <td class="text-end text-nowrap">
+                <a href="{% url 'panel_pedido_detalle' pedido.id %}" class="btn-acc btn-wa-mini"
+                   style="background:#0d6efd" title="Ver detalle del pedido">
+                    <i class="bi bi-eye"></i>
+                </a>
                 <button class="btn-acc btn-wa-mini" style="background:#6c757d"
                         title="Copiar ficha de cliente (para el alta)"
                         data-ficha="{{ pedido.ficha_cliente_txt }}" onclick="copiarFicha(this)">
