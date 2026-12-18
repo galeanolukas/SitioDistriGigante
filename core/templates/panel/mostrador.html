@@ -71,7 +71,8 @@
         <div class="acciones-pedido">
             <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}">
                 {% csrf_token %}<input type="hidden" name="accion" value="aprobar">
-                <button class="btn-acc btn-aprobar"><i class="bi bi-check-lg"></i> Aprobar</button>
+                <button class="btn-acc btn-aprobar"
+                        onclick="return confirm('¿Aprobar el pedido #{{ pedido.id }} de {{ pedido.contacto_nombre }}?')"><i class="bi bi-check-lg"></i> Aprobar</button>
             </form>
             {% if pedido.wa_notificar_url %}
             <a href="{{ pedido.wa_notificar_url }}" target="_blank" class="btn-acc btn-wa-mini"><i class="bi bi-whatsapp"></i></a>

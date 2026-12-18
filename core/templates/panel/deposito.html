@@ -60,17 +60,20 @@
                     {% if pedido.estado == 'aprobado' %}
                     <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}">
                         {% csrf_token %}<input type="hidden" name="accion" value="preparar">
-                        <button class="btn-acc btn-preparar"><i class="bi bi-box2"></i> Preparar</button>
+                        <button class="btn-acc btn-preparar"
+                                onclick="return confirm('¿Pasar el pedido #{{ pedido.id }} a PREPARANDO?')"><i class="bi bi-box2"></i> Preparar</button>
                     </form>
                     {% endif %}
                     {% if pedido.estado == 'preparando' or pedido.estado == 'aprobado' %}
                     <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}">
                         {% csrf_token %}<input type="hidden" name="accion" value="despachar">
-                        <button class="btn-acc btn-despachar"><i class="bi bi-truck"></i> Despachar</button>
+                        <button class="btn-acc btn-despachar"
+                                onclick="return confirm('⚠ ¿Despachar el pedido #{{ pedido.id }} de {{ pedido.contacto_nombre }}?\n\nSale del depósito para entrega.')"><i class="bi bi-truck"></i> Despachar</button>
                     </form>
                     <form method="post" action="{% url 'panel_pedido_accion' pedido.id %}">
                         {% csrf_token %}<input type="hidden" name="accion" value="entregar">
-                        <button class="btn-acc btn-entregar"><i class="bi bi-bag-check"></i> Entregado</button>
+                        <button class="btn-acc btn-entregar"
+                                onclick="return confirm('⚠ ¿Marcar ENTREGADO el pedido #{{ pedido.id }} de {{ pedido.contacto_nombre }}?\n\nSuma a entregas del día en Caja.')"><i class="bi bi-bag-check"></i> Entregado</button>
                     </form>
                     {% endif %}
                     {% if pedido.wa_detalle_url %}
