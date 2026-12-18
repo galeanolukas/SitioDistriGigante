@@ -525,6 +525,56 @@ def pedido_item_borrar(request, detalle_id):
 
 @panel_access
 @require_POST
+def pedido_item_agregar(request, pedido_id):
+    """Agrega un producto al pedido (Mostrador/Depósito/Admin, pedido
+    editable). Acepta el número de artículo o el nombre."""
+    origen = request.META.get('HTTP_REFERER') or 'panel_pedidos'
+    if not puede(request.rol, 'mostrador', 'deposito'):
+        messages.error(request, "Solo Mostrador, Depósito o Admin pueden editar pedidos.")
+        return redirect('panel')
+    pedido = get_object_or_404(Pedido, id=pedido_id)
+    if not pedido.editable:
+        messages.error(request,
+            f"El pedido #{pedido.id} está '{pedido.get_estado_display()}', "
+            "ya no se pueden agregar productos.")
+        return redirect(origen)
+
+    clave = request.POST.get('producto', '').strip()
+    try:
+        cant = max(1, int(request.POST.get('cantidad') or 1))
+    except (TypeError, ValueError):
+        cant = 1
+    if '—' in clave:  # formato del datalist: "numero — nombre"
+        clave = clave.split('—', 1)[0].strip()
+
+    prod = (Product.objects.filter(numero__iexact=clave).first()
+            or Product.objects.filter(nombre__iexact=clave).first()
+            or Product.objects.filter(nombre__icontains=clave).first())
+    if not prod:
+        messages.error(request, f"No encontré el producto '{clave}'.")
+        return redirect(origen)
+
+    det = pedido.detalles_pedido.filter(producto=prod).first()
+    if det:
+        unit = det.subtotal / det.cantidad if det.cantidad else prod.precio
+        det.cantidad += cant
+        det.subtotal = unit * det.cantidad
+        det.save()
+        msg = f"sumó ×{cant} a '{prod.nombre}'"
+    else:
+        DetallePedido.objects.create(
+            pedido=pedido, producto=prod, cantidad=cant,
+            subtotal=prod.precio * cant)
+        msg = f"agregó '{prod.nombre}' ×{cant}"
+    pedido.actualizar_pedido()
+    messages.success(request,
+        f"Pedido #{pedido.id}: se {msg}. "
+        f"Nuevo total: ${pedido.total_precio:,.0f}".replace(',', '.'))
+    return redirect(origen)
+
+
+@panel_access
+@require_POST
 def pedido_cliente_dni(request, pedido_id):
     """Guarda el DNI/documento del cliente desde la tarjeta del pedido."""
     if not puede(request.rol, 'mostrador'):
@@ -1716,11 +1766,15 @@ def pedido_detalle(request, pedido_id):
         Pedido.objects.select_related('cliente', 'vendedor', 'opcion_envio'),
         id=pedido_id)
     detalles = pedido.detalles_pedido.select_related('producto')
+    puede_editar = pedido.editable and puede(request.rol, 'mostrador', 'deposito')
     return render(request, 'panel/pedido_detalle.html', {
         'rol': request.rol,
         'pedido': pedido,
         'detalles': detalles,
         'total': pedido.total_precio + (pedido.costo_envio or 0),
+        'puede_editar': puede_editar,
+        'productos': (Product.objects.order_by('nombre')
+                      if puede_editar else []),
     })
 
 

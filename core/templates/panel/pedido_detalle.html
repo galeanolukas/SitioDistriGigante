@@ -85,7 +85,7 @@
     <h2 class="h6 fw-bold px-3 pt-3 mb-2"><i class="bi bi-bag"></i> Productos ({{ detalles|length }})</h2>
     <div class="table-responsive">
         <table class="table tabla-panel align-middle mb-0">
-            <thead><tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Subtotal</th></tr></thead>
+            <thead><tr><th>Producto</th><th class="text-center">Cant.</th><th class="text-end">Subtotal</th>{% if puede_editar %}<th></th>{% endif %}</tr></thead>
             <tbody>
             {% for det in detalles %}
             <tr>
@@ -93,12 +93,49 @@
                     <strong>{{ det.producto.nombre }}</strong>
                     {% if det.producto.numero %}<span class="small text-muted">#{{ det.producto.numero }}</span>{% endif %}
                 </td>
-                <td class="text-center">{{ det.cantidad }}</td>
+                <td class="text-center">
+                    {% if puede_editar %}
+                    <form method="post" action="{% url 'panel_pedido_item_editar' det.id %}" class="d-flex align-items-center justify-content-center gap-1">
+                        {% csrf_token %}
+                        <input type="number" name="cantidad" value="{{ det.cantidad }}" min="1"
+                               class="form-control form-control-sm item-qty-input">
+                        <button class="btn-quitar-item" title="Guardar cantidad" style="color:#0f5132"><i class="bi bi-check-lg"></i></button>
+                    </form>
+                    {% else %}{{ det.cantidad }}{% endif %}
+                </td>
                 <td class="text-end">${{ det.subtotal|floatformat:0 }}</td>
+                {% if puede_editar %}
+                <td class="text-end">
+                    <form method="post" action="{% url 'panel_pedido_item_borrar' det.id %}" class="d-inline"
+                          onsubmit="return confirm('¿Quitar {{ det.producto.nombre|truncatechars:30 }} del pedido #{{ pedido.id }}?')">
+                        {% csrf_token %}
+                        <button class="btn-quitar-item" title="Quitar producto"><i class="bi bi-x-lg"></i></button>
+                    </form>
+                </td>
+                {% endif %}
             </tr>
             {% endfor %}
             </tbody>
         </table>
     </div>
+    {% if puede_editar %}
+    <form method="post" action="{% url 'panel_pedido_item_agregar' pedido.id %}"
+          class="d-flex align-items-center gap-2 px-3 py-2 border-top">
+        {% csrf_token %}
+        <input type="text" name="producto" list="lista-productos" required
+               class="form-control form-control-sm" placeholder="Agregar producto — n° o nombre…" style="max-width:340px">
+        <datalist id="lista-productos">
+            {% for p in productos %}
+            <option value="{{ p.numero|default:'' }}{% if p.numero %} — {% endif %}{{ p.nombre }}">
+            {% endfor %}
+        </datalist>
+        <input type="number" name="cantidad" value="1" min="1" class="form-control form-control-sm" style="width:80px">
+        <button class="btn btn-sm btn-cta"><i class="bi bi-plus-lg"></i> Agregar</button>
+    </form>
+    {% elif not pedido.editable %}
+    <p class="small text-muted px-3 py-2 mb-0 border-top">
+        <i class="bi bi-lock"></i> Pedido '{{ pedido.get_estado_display }}' — ya no se pueden editar productos.
+    </p>
+    {% endif %}
 </div>
 {% endblock %}
