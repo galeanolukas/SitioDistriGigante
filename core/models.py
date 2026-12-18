@@ -234,7 +234,7 @@ class Pedido(models.Model):
             if c.tipo_factura:
                 lines.append(f'*Factura:* {c.get_tipo_factura_display()}')
         lines += [
-            '*Tipo Cliente:* HABITUAL — *IVA:* Consumidor Final',
+            '*Tipo Cliente:* WEB (catálogo online) — *IVA:* Consumidor Final',
             f'*Vendedor:* {self.vendedor.username if self.vendedor_id else "—"}',
         ]
         return '\n'.join(lines)
