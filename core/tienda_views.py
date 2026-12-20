@@ -65,21 +65,24 @@ def tienda(request, tp=None, es_rubro=False):
     rubro_activo = None
     if q:
         products = Product.objects.filter(
-            Q(nombre__icontains=q) | Q(marca__icontains=q), activo=True
+            Q(nombre__icontains=q) | Q(marca__icontains=q), activo=True,
+            stock__gt=0,
         ).order_by(orden)
     elif tp == 'ofertas':
-        products = Product.objects.filter(en_oferta__activa=True, activo=True).order_by(orden)
+        products = Product.objects.filter(en_oferta__activa=True, activo=True,
+                                          stock__gt=0).order_by(orden)
     elif es_rubro:
         products = Product.objects.filter(
-            categoria__main__nombre=tp, activo=True).order_by(*orden_jerarquico)
+            categoria__main__nombre=tp, activo=True, stock__gt=0).order_by(*orden_jerarquico)
         rubro_activo = tp
     elif tp:
-        products = Product.objects.filter(categoria__nombre=tp, activo=True).order_by(orden)
+        products = Product.objects.filter(categoria__nombre=tp, activo=True,
+                                          stock__gt=0).order_by(orden)
         cat = Category.objects.filter(nombre=tp).select_related('main').first()
         if cat and cat.main_id:
             rubro_activo = cat.main.nombre
     else:
-        products = Product.objects.filter(activo=True).order_by(*orden_jerarquico)
+        products = Product.objects.filter(activo=True, stock__gt=0).order_by(*orden_jerarquico)
 
     paginator = Paginator(products.select_related('en_oferta', 'categoria'),
                           PRODUCTOS_POR_PAGINA)
@@ -90,7 +93,8 @@ def tienda(request, tp=None, es_rubro=False):
 
     context = {
         'products': page_obj,
-        'ofertas': Oferta.objects.filter(activa=True).select_related('producto')[:12],
+        'ofertas': (Oferta.objects.filter(activa=True, producto__stock__gt=0)
+                    .select_related('producto')[:12]),
         'flyers': CarruselImages.objects.all(),
         'destacados': Product.objects.filter(destacado=True, stock__gt=0, activo=True)[:8],
         'mas_consultados': (Product.objects.filter(contador_clicks__gt=0, stock__gt=0)

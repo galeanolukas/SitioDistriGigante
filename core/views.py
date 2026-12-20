@@ -106,7 +106,8 @@ def buscar_productos(request):
     
     if q:
         # Realizar la búsqueda y obtener los resultados
-        resultados = Product.objects.filter(nombre__icontains=q).order_by('id')
+        resultados = Product.objects.filter(nombre__icontains=q, activo=True,
+                                            stock__gt=0).order_by('id')
         paginator = Paginator(resultados, 6)  # Mostrar 6 productos por página
 
         page_number = request.GET.get('page')
