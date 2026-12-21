@@ -252,6 +252,8 @@ def checkout(request):
             errores.append("Ingresá tu nombre.")
         if not Cliente.normalizar_telefono(telefono):
             errores.append("Ingresá un teléfono válido.")
+        if not direccion:
+            errores.append("Ingresá tu dirección (calle y número).")
         if not opcion_envio_id:
             errores.append("Elegí una opción de envío o retiro.")
         if metodo_pago == 'mercadopago' and not mp_disponible:
