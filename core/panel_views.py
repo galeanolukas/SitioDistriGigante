@@ -876,6 +876,7 @@ def clientes(request):
                 tf = request.POST.get('tipo_factura', '').strip()
                 cliente.tipo_comercio = tc if tc in dict(Cliente.TIPO_COMERCIO_CHOICES) else ''
                 cliente.tipo_factura = tf if tf in dict(Cliente.TIPO_FACTURA_CHOICES) else ''
+                cliente.codigo_externo = request.POST.get('codigo_externo', '').strip()
                 if es_vendedor and not cliente.vendedor_id:
                     cliente.vendedor = request.user
                 cliente.save()
@@ -1785,6 +1786,12 @@ def cliente_detalle(request, cliente_id):
         messages.error(request, "Esta sección es para Admin y Vendedores.")
         return redirect('panel')
     cliente = get_object_or_404(Cliente, id=cliente_id)
+    if request.method == 'POST':
+        cliente.codigo_externo = request.POST.get('codigo_externo', '').strip()
+        cliente.save(update_fields=['codigo_externo'])
+        messages.success(request,
+            f"Código interno de '{cliente.nombre}' guardado.")
+        return redirect('panel_cliente_detalle', cliente_id=cliente.id)
     pedidos = (Pedido.objects.filter(cliente=cliente)
                .select_related('opcion_envio', 'vendedor')
                .order_by('-fecha_pedido'))

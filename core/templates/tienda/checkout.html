@@ -114,7 +114,7 @@
 
         <div class="form-card">
             <h2>Pago</h2>
-            <label class="opcion-radio">
+            <label class="opcion-radio" id="opPagoAcordado">
                 <input type="radio" name="metodo_pago" value="acordado" checked>
                 <span class="opcion-info">
                     <strong><i class="bi bi-whatsapp text-success"></i> Acordar por WhatsApp</strong>
@@ -122,13 +122,17 @@
                 </span>
             </label>
             {% if mp_disponible %}
-            <label class="opcion-radio">
+            <label class="opcion-radio" id="opPagoMP">
                 <input type="radio" name="metodo_pago" value="mercadopago">
                 <span class="opcion-info">
                     <strong><i class="bi bi-credit-card"></i> MercadoPago</strong>
                     <small>Pagás online ahora con tarjeta, débito o saldo MP.</small>
                 </span>
             </label>
+            <p class="small mt-2 mb-0" id="avisoPagoEnvio" style="display:none">
+                <i class="bi bi-info-circle"></i> Los <strong>envíos a domicilio</strong> se
+                confirman pagando online con MercadoPago — el pago se realiza antes de confirmar el pedido.
+            </p>
             {% endif %}
         </div>
     </div>
@@ -226,9 +230,27 @@
         }).catch(function () { resumen.textContent = 'a coordinar'; });
     }
 
+    // Envío a domicilio => pago online obligatorio (MercadoPago)
+    var opAcordado = document.getElementById('opPagoAcordado');
+    var opMP = document.getElementById('opPagoMP');
+    var avisoPago = document.getElementById('avisoPagoEnvio');
+    function actualizarPago() {
+        if (!opAcordado || !opMP) return;
+        var sel = document.querySelector('input[name="opcion_envio"]:checked');
+        var esEnvio = sel && sel.dataset.tipo !== 'retiro';
+        opAcordado.style.display = esEnvio ? 'none' : '';
+        if (esEnvio) {
+            opMP.querySelector('input').checked = true;
+            avisoPago.style.display = '';
+        } else {
+            avisoPago.style.display = 'none';
+        }
+    }
+
     document.querySelectorAll('input[name="opcion_envio"]').forEach(function (r) {
-        r.addEventListener('change', cotizar);
+        r.addEventListener('change', function () { cotizar(); actualizarPago(); });
     });
+    actualizarPago();
     ['direccion', 'localidad', 'gpsUbicacion'].forEach(function (name) {
         var el = document.querySelector('[name="' + name + '"], #' + name);
         if (el) el.addEventListener('change', function () {

@@ -233,6 +233,8 @@ class Pedido(models.Model):
                 lines.append(f'*Comercio:* {c.get_tipo_comercio_display()}')
             if c.tipo_factura:
                 lines.append(f'*Factura:* {c.get_tipo_factura_display()}')
+            if c.codigo_externo:
+                lines.append(f'*Cód. interno:* {c.codigo_externo}')
         lines += [
             '*Tipo Cliente:* WEB (catálogo online) — *IVA:* Consumidor Final',
             f'*Vendedor:* {self.vendedor.username if self.vendedor_id else "—"}',
@@ -1322,6 +1324,10 @@ class Cliente(models.Model):
     tipo_factura = models.CharField(max_length=15, blank=True,
                                     choices=TIPO_FACTURA_CHOICES,
                                     verbose_name="Factura que prefiere")
+    codigo_externo = models.CharField(
+        max_length=40, blank=True, verbose_name="Código sistema interno",
+        help_text="ID del cliente en el sistema de gestión de la empresa "
+                  "(el que se usa para cargar pedidos)")
     vendedor = models.ForeignKey(User, on_delete=models.SET_NULL, null=True, blank=True,
                                  related_name='clientes_captados', verbose_name="Vendedor asignado")
     fecha_registro = models.DateTimeField(auto_now_add=True, verbose_name="Fecha de registro")

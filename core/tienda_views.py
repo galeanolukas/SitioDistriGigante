@@ -263,6 +263,9 @@ def checkout(request):
         if opcion_envio_id and not opcion_envio:
             errores.append("La opción de envío no es válida.")
         es_retiro = opcion_envio and opcion_envio.tipo == 'retiro'
+        if opcion_envio and not es_retiro and mp_disponible:
+            # Los envíos a domicilio se confirman solo con pago online previo
+            metodo_pago = 'mercadopago'
         if cfg.compra_minima and total < cfg.compra_minima and not es_retiro:
             falta = '${:,.0f}'.format(cfg.compra_minima - total).replace(',', '.')
             minimo = '${:,.0f}'.format(cfg.compra_minima).replace(',', '.')

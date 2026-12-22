@@ -61,6 +61,10 @@
                 {% for v, l in tipos_factura %}<option value="{{ v }}">{{ l }}</option>{% endfor %}
             </select>
         </div>
+        <div class="col-6 col-md-2">
+            <label class="form-label small mb-1">Cód. sistema interno</label>
+            <input type="text" name="codigo_externo" class="form-control form-control-sm" placeholder="Ej: CLI-0452">
+        </div>
         <div class="col-12 col-md-1 d-flex align-items-end">
             <button class="btn-cta btn-sm w-100">Crear</button>
         </div>
@@ -94,6 +98,7 @@
                             {% if c.dni %} · <i class="bi bi-person-vcard"></i> {{ c.dni }}{% endif %}
                             {% if c.tipo_comercio %} · <i class="bi bi-shop"></i> {{ c.get_tipo_comercio_display }}{% endif %}
                             {% if c.tipo_factura %} · <i class="bi bi-receipt"></i> {{ c.get_tipo_factura_display }}{% endif %}
+                            {% if c.codigo_externo %} · <i class="bi bi-hash"></i> {{ c.codigo_externo }}{% endif %}
                         </div>
                     </td>
                     <td class="d-none d-md-table-cell small text-muted">
