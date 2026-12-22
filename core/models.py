@@ -239,6 +239,18 @@ class Pedido(models.Model):
             '*Tipo Cliente:* WEB (catálogo online) — *IVA:* Consumidor Final',
             f'*Vendedor:* {self.vendedor.username if self.vendedor_id else "—"}',
         ]
+        entrega = self.opcion_envio.nombre if self.opcion_envio else '—'
+        total = float(self.total_precio) + float(self.costo_envio or 0)
+        tel = Cliente.normalizar_telefono(self.contacto_telefono)
+        lines += [
+            f'*Entrega:* {entrega}',
+            f'*Total pedido:* ${total:,.0f}'.replace(',', '.'),
+            f'*Fecha:* {timezone.localtime(self.fecha_pedido).strftime("%d/%m/%Y %H:%M")}',
+        ]
+        if tel:
+            lines.append(
+                '*Seguimiento:* '
+                f'https://www.distribuidoragigante.com/mis-pedidos/?telefono={tel}')
         return '\n'.join(lines)
 
     @property
