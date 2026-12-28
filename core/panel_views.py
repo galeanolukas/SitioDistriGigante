@@ -1451,6 +1451,13 @@ def mp_cuenta(request, cuenta_id=None):
         cuenta.activa = True
         cuenta.save()
         messages.success(request, f"Cuenta '{cuenta.nombre}' activada.")
+    elif accion == 'desactivar' and cuenta_id:
+        cuenta = get_object_or_404(MercadoPagoCuenta, id=cuenta_id)
+        cuenta.activa = False
+        cuenta.save(update_fields=['activa'])
+        messages.success(request,
+            f"Cuenta '{cuenta.nombre}' desactivada — sin cuenta activa "
+            "los pagos MP van a fallar hasta activar otra.")
     else:
         form = MercadoPagoCuentaForm(request.POST)
         if form.is_valid():

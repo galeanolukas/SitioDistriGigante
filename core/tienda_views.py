@@ -388,7 +388,12 @@ def pedido_pago_mp(request, pedido_id):
         messages.info(request, "Este pedido ya fue pagado.")
         return redirect('pedido_confirmado', pedido_id=pedido.id)
 
-    cuenta_mp = MercadoPagoCuenta.objects.filter(activa=True).first() or CuentaMpTest()
+    cuenta_mp = MercadoPagoCuenta.objects.filter(activa=True).first()
+    if not cuenta_mp:
+        messages.error(request,
+            "El pago online está deshabilitado por el momento — "
+            "consultanos por WhatsApp para coordinar.")
+        return redirect('pedido_confirmado', pedido_id=pedido.id)
     try:
         mp_checkout = MPCheckOut(cuenta_mp)
         total_con_envio = float(pedido.total_precio) + float(pedido.costo_envio or 0)

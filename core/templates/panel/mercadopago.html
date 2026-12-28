@@ -56,7 +56,15 @@
                 <td><strong>{{ c.nombre|default:'(sin nombre)' }}</strong></td>
                 <td class="d-none d-md-table-cell"><small class="text-muted">{{ c.public_key|truncatechars:25 }}</small></td>
                 <td class="text-center">
-                    {% if c.activa %}<span class="badge text-bg-success">Activa</span>
+                    {% if c.activa %}
+                    <span class="badge text-bg-success">Activa</span>
+                    <form method="post" action="{% url 'panel_mp_cuenta' c.id %}" class="d-inline">
+                        {% csrf_token %}
+                        <button name="accion" value="desactivar" class="btn btn-sm btn-outline-secondary"
+                                onclick="return confirm('¿Desactivar {{ c.nombre }}? Sin cuenta activa los pagos MP van a fallar.')">
+                            Desactivar
+                        </button>
+                    </form>
                     {% else %}
                     <form method="post" action="{% url 'panel_mp_cuenta' c.id %}" class="d-inline">
                         {% csrf_token %}
