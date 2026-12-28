@@ -1376,9 +1376,18 @@ def mercadopago(request):
 
     if request.method == 'POST':
         cfg = ConfiguracionTienda.get()
-        cfg.mp_habilitado = request.POST.get('mp_habilitado') == 'on'
-        cfg.save()
-        messages.success(request, 'Configuración guardada.')
+        if request.POST.get('accion') == 'transferencia':
+            cfg.transferencia_activo = 'transferencia_activo' in request.POST
+            cfg.transferencia_alias = request.POST.get('transferencia_alias', '').strip()
+            cfg.transferencia_cvu = request.POST.get('transferencia_cvu', '').strip()
+            cfg.transferencia_titular = request.POST.get('transferencia_titular', '').strip()
+            cfg.save(update_fields=['transferencia_activo', 'transferencia_alias',
+                                    'transferencia_cvu', 'transferencia_titular'])
+            messages.success(request, 'Datos de transferencia guardados.')
+        else:
+            cfg.mp_habilitado = request.POST.get('mp_habilitado') == 'on'
+            cfg.save()
+            messages.success(request, 'Configuración guardada.')
         return redirect('panel_mp')
 
     context = {

@@ -103,11 +103,26 @@
             </form>
         </div>
         {% endif %}
+        {% if pedido.metodo_pago == 'transferencia' and not pedido.pagado and tienda_cfg.transferencia_alias %}
+        <p class="small mb-1 mt-2">
+            <i class="bi bi-bank text-primary"></i>
+            <strong>Transferí:</strong> alias <strong>{{ tienda_cfg.transferencia_alias }}</strong>
+            {% if tienda_cfg.transferencia_cvu %}· CVU {{ tienda_cfg.transferencia_cvu }}{% endif %}
+            {% if tienda_cfg.transferencia_titular %}· a nombre de {{ tienda_cfg.transferencia_titular }}{% endif %}
+        </p>
+        {% endif %}
         <div class="d-flex gap-2 mt-2">
             {% if pedido.metodo_pago == 'mercadopago' and not pedido.pagado %}
             <a class="btn btn-sm btn-primary flex-fill"
                href="{% url 'pedido_pago_mp' pedido.id %}?tel={{ telefono|urlencode }}">
                 <i class="bi bi-credit-card"></i> Pagar con MercadoPago
+            </a>
+            {% endif %}
+            {% if pedido.metodo_pago == 'transferencia' and not pedido.pagado and tienda_cfg.transferencia_alias %}
+            <a class="btn btn-sm btn-outline-primary flex-fill"
+               href="{{ pedido.wa_transf_url }}" target="_blank" rel="noopener"
+               title="Alias: {{ tienda_cfg.transferencia_alias }}">
+                <i class="bi bi-bank"></i> Transferí — avisar
             </a>
             {% endif %}
             <a class="btn btn-sm btn-outline-success flex-fill"

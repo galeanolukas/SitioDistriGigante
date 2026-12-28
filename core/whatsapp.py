@@ -96,6 +96,11 @@ def mensaje_estado(pedido):
     if pedido.metodo_pago == 'mercadopago' and not pedido.pagado and tel:
         pago = (f"\nPagalo online con MercadoPago: "
                 f"https://www.distribuidoragigante.com/tienda/pedido/{pedido.id}/pago/?tel={tel}")
+    elif pedido.metodo_pago == 'transferencia' and not pedido.pagado \
+            and cfg and cfg.transferencia_alias:
+        cvu = f' (CVU {cfg.transferencia_cvu})' if cfg.transferencia_cvu else ''
+        pago = (f"\nPagá por transferencia al alias *{cfg.transferencia_alias}*{cvu} "
+                "y avisanos con el comprobante.")
     total_txt = '${:,.0f}'.format(
         pedido.total_precio + (pedido.costo_envio or 0)).replace(',', '.')
     envio_txt = ''

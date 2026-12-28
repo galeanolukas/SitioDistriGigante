@@ -129,9 +129,20 @@
                     <small>Pagás online ahora con tarjeta, débito o saldo MP.</small>
                 </span>
             </label>
+            {% endif %}
+            {% if transf_disponible %}
+            <label class="opcion-radio" id="opPagoTransf">
+                <input type="radio" name="metodo_pago" value="transferencia">
+                <span class="opcion-info">
+                    <strong><i class="bi bi-bank"></i> Transferencia</strong>
+                    <small>Transferís a nuestro alias y avisás — llega al instante, sin comisión.</small>
+                </span>
+            </label>
+            {% endif %}
+            {% if mp_disponible or transf_disponible %}
             <p class="small mt-2 mb-0" id="avisoPagoEnvio" style="display:none">
                 <i class="bi bi-info-circle"></i> Los <strong>envíos a domicilio</strong> se
-                confirman pagando online con MercadoPago — el pago se realiza antes de confirmar el pedido.
+                confirman con pago previo — online con MercadoPago o por transferencia.
             </p>
             {% endif %}
         </div>
@@ -230,19 +241,23 @@
         }).catch(function () { resumen.textContent = 'a coordinar'; });
     }
 
-    // Envío a domicilio => pago online obligatorio (MercadoPago)
+    // Envío a domicilio => pago previo obligatorio (MercadoPago o transferencia)
     var opAcordado = document.getElementById('opPagoAcordado');
     var opMP = document.getElementById('opPagoMP');
+    var opTransf = document.getElementById('opPagoTransf');
     var avisoPago = document.getElementById('avisoPagoEnvio');
     function actualizarPago() {
-        if (!opAcordado || !opMP) return;
+        if (!opAcordado) return;
         var sel = document.querySelector('input[name="opcion_envio"]:checked');
         var esEnvio = sel && sel.dataset.tipo !== 'retiro';
         opAcordado.style.display = esEnvio ? 'none' : '';
         if (esEnvio) {
-            opMP.querySelector('input').checked = true;
-            avisoPago.style.display = '';
-        } else {
+            if (opAcordado.querySelector('input').checked) {
+                var target = opMP || opTransf;
+                if (target) target.querySelector('input').checked = true;
+            }
+            if (avisoPago) avisoPago.style.display = '';
+        } else if (avisoPago) {
             avisoPago.style.display = 'none';
         }
     }

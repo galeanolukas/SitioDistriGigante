@@ -248,6 +248,8 @@ def checkout(request):
             f"Pedidos pausados temporalmente — {cfg.pedidos_pausa_texto()}")
         return redirect('tienda_carrito')
     opciones_envio = OpcionEnvio.objects.filter(activo=True)
+    transf_disponible = bool(
+        cfg.transferencia_activo and cfg.transferencia_alias)
     mp_disponible = cfg.mp_habilitado and MercadoPagoCuenta.objects.filter(activa=True).exists()
     datos = request.session.get('checkout_data', {})
 
@@ -276,14 +278,19 @@ def checkout(request):
             errores.append("Elegí una opción de envío o retiro.")
         if metodo_pago == 'mercadopago' and not mp_disponible:
             metodo_pago = 'acordado'
+        if metodo_pago == 'transferencia' and not transf_disponible:
+            metodo_pago = 'acordado'
+        if metodo_pago not in ('acordado', 'mercadopago', 'transferencia'):
+            metodo_pago = 'acordado'
 
         opcion_envio = OpcionEnvio.objects.filter(id=opcion_envio_id, activo=True).first()
         if opcion_envio_id and not opcion_envio:
             errores.append("La opción de envío no es válida.")
         es_retiro = opcion_envio and opcion_envio.tipo == 'retiro'
-        if opcion_envio and not es_retiro and mp_disponible:
-            # Los envíos a domicilio se confirman solo con pago online previo
-            metodo_pago = 'mercadopago'
+        if opcion_envio and not es_retiro and metodo_pago == 'acordado':
+            # Los envíos a domicilio exigen pago previo: online (MP) o transferencia
+            metodo_pago = ('mercadopago' if mp_disponible else
+                           'transferencia' if transf_disponible else 'acordado')
         if cfg.compra_minima and total < cfg.compra_minima and not es_retiro:
             falta = '${:,.0f}'.format(cfg.compra_minima - total).replace(',', '.')
             minimo = '${:,.0f}'.format(cfg.compra_minima).replace(',', '.')
@@ -358,6 +365,7 @@ def checkout(request):
         'cantidad': cantidad,
         'opciones_envio': opciones_envio,
         'mp_disponible': mp_disponible,
+        'transf_disponible': transf_disponible,
         'datos': datos,
         'compra_minima': cfg.compra_minima,
         'falta_minimo': max(cfg.compra_minima - total, 0),
@@ -382,6 +390,13 @@ def pedido_confirmado(request, pedido_id):
         'wa_pago_url': wa_url(cfg.whatsapp_numero,
             f'Hola, pagué el pedido #{pedido.id} por MercadoPago. Total: ${total:.0f}. Te paso el comprobante.'),
         'mp_disponible': (pedido.metodo_pago == 'mercadopago' and not pedido.pagado),
+        'transf_disponible': (pedido.metodo_pago == 'transferencia'
+                            and not pedido.pagado
+                            and cfg.transferencia_alias),
+        'transf_total': total,
+        'wa_transf_url': wa_url(cfg.whatsapp_numero,
+            f'Hola, ya transferí el pedido #{pedido.id} por ${total:.0f}. '
+            'Te paso el comprobante.'),
     }
     return render(request, 'tienda/confirmado.html', context)
 
@@ -450,6 +465,11 @@ def mis_pedidos(request):
                          'preparando': 3, 'despachado': 4, 'entregado': 5}
             for p in pedidos:
                 p.paso = 0 if p.estado == 'cancelado' else pasos_map.get(p.estado, 1)
+                if p.metodo_pago == 'transferencia' and not p.pagado:
+                    tot = p.total_precio + (p.costo_envio or 0)
+                    p.wa_transf_url = wa_url(cfg.whatsapp_numero,
+                        f'Hola, ya transferí el pedido #{p.id} por '
+                        f'${tot:.0f}. Te paso el comprobante.')
         else:
             messages.info(request, "No encontramos pedidos para ese teléfono.")
 

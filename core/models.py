@@ -113,6 +113,7 @@ class Pedido(models.Model):
     METODO_PAGO_CHOICES = [
         ('acordado', 'A acordar por WhatsApp'),
         ('mercadopago', 'MercadoPago'),
+        ('transferencia', 'Transferencia'),
     ]
 
     user = models.ForeignKey(User, on_delete=models.CASCADE, verbose_name="Usuario", null=True, blank=True)
@@ -1496,6 +1497,16 @@ class ConfiguracionTienda(models.Model):
     pedidos_pausa_mensaje = models.CharField(
         max_length=200, blank=True, verbose_name="Mensaje de pausa",
         help_text="Motivo que ve el cliente; vacío usa uno genérico")
+
+    # Pago por transferencia (CVU/alias — llega al instante, sin comisión)
+    transferencia_activo = models.BooleanField(
+        default=False, verbose_name="Aceptar transferencia")
+    transferencia_alias = models.CharField(
+        max_length=80, blank=True, verbose_name="Alias")
+    transferencia_cvu = models.CharField(
+        max_length=40, blank=True, verbose_name="CVU/CBU")
+    transferencia_titular = models.CharField(
+        max_length=80, blank=True, verbose_name="Titular de la cuenta")
 
     importar_excluir = models.CharField(
         max_length=300, blank=True, default='pack surtido, surtido manaos',

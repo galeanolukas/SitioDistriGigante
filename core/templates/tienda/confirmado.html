@@ -63,6 +63,24 @@
             <i class="bi bi-credit-card"></i> Pagar con MercadoPago
         </a>
         {% endif %}
+        {% if transf_disponible %}
+        <div class="alert alert-info text-start mb-0">
+            <strong><i class="bi bi-bank"></i> Pagá por transferencia</strong>
+            <p class="mb-1">Monto: <strong>${{ transf_total|floatformat:0 }}</strong></p>
+            <p class="mb-1">Alias: <strong>{{ tienda_cfg.transferencia_alias }}</strong>
+                <button type="button" class="btn btn-sm btn-outline-secondary ms-1"
+                        onclick="navigator.clipboard.writeText('{{ tienda_cfg.transferencia_alias }}');this.textContent='¡Copiado!'">Copiar</button></p>
+            {% if tienda_cfg.transferencia_cvu %}
+            <p class="mb-1">CVU/CBU: <strong>{{ tienda_cfg.transferencia_cvu }}</strong></p>
+            {% endif %}
+            {% if tienda_cfg.transferencia_titular %}
+            <p class="mb-2">Titular: <strong>{{ tienda_cfg.transferencia_titular }}</strong></p>
+            {% endif %}
+            <a href="{{ wa_transf_url }}" target="_blank" rel="noopener" class="btn-cta btn-wa btn-sm">
+                <i class="bi bi-whatsapp"></i> Ya transferí — avisar
+            </a>
+        </div>
+        {% endif %}
         {% if pedido.pagado and pedido.metodo_pago == 'mercadopago' %}
         <a href="{{ wa_pago_url }}" target="_blank" rel="noopener" class="btn-cta btn-wa">
             <i class="bi bi-whatsapp"></i> Avisar pago por WhatsApp
