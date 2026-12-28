@@ -1,4 +1,4 @@
-"""Sincronización de stock y precios con el sistema Suplai (MySQL remoto).
+"""Sincronización de stock y precios con el sistema Galileo (ERP) (MySQL remoto).
 
 La base remota (`srv561.hstgr.io`) es el sistema que maneja el stock real
 de los productos. `sync_suplai()` trae `SUPLAI_PRODUCTOS` y actualiza los
@@ -23,12 +23,15 @@ from .models import CargaArchivo, ConfiguracionTienda, Product
 
 
 def conectar():
+    def env(nombre, default=''):
+        return config(f'GALILEO_{nombre}', default=config(f'SUPLAI_{nombre}',
+                                                          default=default))
     return pymysql.connect(
-        host=config('SUPLAI_DB_HOST', default='srv561.hstgr.io'),
-        user=config('SUPLAI_DB_USER', default=''),
-        password=config('SUPLAI_DB_PASSWORD', default=''),
-        database=config('SUPLAI_DB_NAME', default=''),
-        port=config('SUPLAI_DB_PORT', default=3306, cast=int),
+        host=env('DB_HOST', 'srv561.hstgr.io'),
+        user=env('DB_USER'),
+        password=env('DB_PASSWORD'),
+        database=env('DB_NAME'),
+        port=int(env('DB_PORT', '3306')),
         connect_timeout=15,
         charset='utf8mb4',
         cursorclass=pymysql.cursors.DictCursor)
@@ -59,7 +62,7 @@ def fetch_productos(lista_id='1'):
 
 
 def fetch_listas_precios():
-    """Listas de precios disponibles en Suplai (para elegir en el panel)."""
+    """Listas de precios disponibles en Galileo (para elegir en el panel)."""
     conn = conectar()
     try:
         with conn.cursor() as cur:
@@ -76,30 +79,30 @@ def _guardar_reporte(reporte):
     """Guarda en ConfiguracionTienda el resumen del último sync."""
     try:
         resumen = {k: v for k, v in reporte.items()
-                   if k in ('filas_suplai', 'actualizados', 'sin_cambios',
+                   if k in ('filas_galileo', 'actualizados', 'sin_cambios',
                             'nuevos', 'sin_match', 'aplicado', 'error',
                             'lista_precio')}
         resumen['bajas'] = len(reporte.get('bajas', []))
         cfg = ConfiguracionTienda.get()
-        cfg.suplai_ultimo_sync = timezone.now()
-        cfg.suplai_ultimo_reporte = json.dumps(resumen)
-        cfg.save(update_fields=['suplai_ultimo_sync', 'suplai_ultimo_reporte'])
+        cfg.galileo_ultimo_sync = timezone.now()
+        cfg.galileo_ultimo_reporte = json.dumps(resumen)
+        cfg.save(update_fields=['galileo_ultimo_sync', 'galileo_ultimo_reporte'])
     except Exception:
         pass
 
 
-def sync_suplai(aplicar=False, usuario=None, sync_precios=True, lista_id=None):
+def sync_galileo(aplicar=False, usuario=None, sync_precios=True, lista_id=None):
     """Sincroniza Product con SUPLAI_PRODUCTOS.
 
     - sku presente y activo con precio > 0: actualiza (o crea) el producto
     - sku presente pero inactivo o precio <= 0: stock=0 (baja)
-    - productos locales que no figuran en Suplai: no se tocan
+    - productos locales que no figuran en Galileo: no se tocan
     - sync_precios=False actualiza solo stock (conserva el precio local)
     - el precio sale de la grilla SUPLAI_PRECIOS de `lista_id`
       (por defecto la configurada en el panel; fallback a precio1)
     """
     if lista_id is None:
-        lista_id = (ConfiguracionTienda.get().suplai_lista_precio or '1').strip()
+        lista_id = (ConfiguracionTienda.get().galileo_lista_precio or '1').strip()
     filas = fetch_productos(lista_id)
 
     productos_db = list(Product.objects.select_related('categoria').all())
@@ -162,7 +165,7 @@ def sync_suplai(aplicar=False, usuario=None, sync_precios=True, lista_id=None):
 
     reporte = {
         'lista_precio': lista_id,
-        'filas_suplai': len(filas),
+        'filas_galileo': len(filas),
         'actualizados': len(actualizados),
         'sin_cambios': sin_cambios,
         'nuevos': len(nuevos),
@@ -180,7 +183,7 @@ def sync_suplai(aplicar=False, usuario=None, sync_precios=True, lista_id=None):
     with transaction.atomic():
         carga = CargaArchivo.objects.create(
             usuario=usuario,
-            descripcion=f'Sync Suplai ({len(filas)} filas)')
+            descripcion=f'Sync Galileo ({len(filas)} filas)')
 
         for producto, data in actualizados:
             producto.numero = data['numero']
@@ -218,30 +221,30 @@ def sync_suplai(aplicar=False, usuario=None, sync_precios=True, lista_id=None):
 def sync_debido():
     """True si el sync automático está activo y ya venció el intervalo."""
     cfg = ConfiguracionTienda.get()
-    if not cfg.suplai_sync_activo:
+    if not cfg.galileo_sync_activo:
         return False
-    if not cfg.suplai_ultimo_sync:
+    if not cfg.galileo_ultimo_sync:
         return True
-    limite = timezone.now() - timedelta(minutes=cfg.suplai_sync_intervalo)
-    return cfg.suplai_ultimo_sync < limite
+    limite = timezone.now() - timedelta(minutes=cfg.galileo_sync_intervalo)
+    return cfg.galileo_ultimo_sync < limite
 
 
 def correr_auto():
     """Sync para cron/tarea programada: corre solo si está activo y venció
     el intervalo configurado. Devuelve el reporte o None si no correspondía."""
     cfg = ConfiguracionTienda.get()
-    if not cfg.suplai_sync_activo:
+    if not cfg.galileo_sync_activo:
         return None
-    limite = timezone.now() - timedelta(minutes=cfg.suplai_sync_intervalo)
+    limite = timezone.now() - timedelta(minutes=cfg.galileo_sync_intervalo)
     # claim atómico: solo un proceso corre el sync a la vez
     claimed = ConfiguracionTienda.objects.filter(pk=1).filter(
-        Q(suplai_ultimo_sync__isnull=True) |
-        Q(suplai_ultimo_sync__lt=limite)
-    ).update(suplai_ultimo_sync=timezone.now())
+        Q(galileo_ultimo_sync__isnull=True) |
+        Q(galileo_ultimo_sync__lt=limite)
+    ).update(galileo_ultimo_sync=timezone.now())
     if not claimed:
         return None
     try:
-        return sync_suplai(aplicar=True, sync_precios=cfg.suplai_sync_precios)
+        return sync_galileo(aplicar=True, sync_precios=cfg.galileo_sync_precios)
     except Exception as e:
         _guardar_reporte({'error': str(e), 'aplicado': False})
         raise
@@ -265,13 +268,13 @@ def _sync_en_bg():
     try:
         correr_auto()
     except Exception as e:
-        print(f'Sync Suplai automático falló: {e}')
+        print(f'Sync Galileo automático falló: {e}')
     finally:
         db.close_old_connections()
 
 
 def aplicar_items(items):
-    """Actualización directa de stock desde el webhook de Suplai.
+    """Actualización directa de stock desde el webhook de Galileo.
 
     items: lista de dicts {'sku': str, 'stock': int, 'precio': optional}.
     Devuelve (actualizados, no_encontrados).

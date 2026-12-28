@@ -1,9 +1,9 @@
 {% extends 'panel/base.html' %}
-{% block title %}Suplai — Panel GIGANTE{% endblock %}
+{% block title %}Galileo — Panel GIGANTE{% endblock %}
 
 {% block content %}
-<h1 class="seccion-titulo mb-1">Sync con Suplai</h1>
-<p class="text-muted small mb-3">Actualización automática de stock y precios desde el sistema Suplai.</p>
+<h1 class="seccion-titulo mb-1">Sync con Galileo</h1>
+<p class="text-muted small mb-3">Actualización automática de stock y precios desde el sistema Galileo.</p>
 
 <div class="panel-card mb-4">
     <form method="post">
@@ -15,35 +15,35 @@
                 <small class="text-muted">Se corre solo cuando haya tráfico en el sitio (o por cron).</small>
             </div>
             <div class="form-check form-switch fs-4">
-                <input class="form-check-input" type="checkbox" name="suplai_sync_activo"
-                       {% if cfg.suplai_sync_activo %}checked{% endif %} onchange="this.form.submit()">
+                <input class="form-check-input" type="checkbox" name="galileo_sync_activo"
+                       {% if cfg.galileo_sync_activo %}checked{% endif %} onchange="this.form.submit()">
             </div>
         </div>
         <div class="row g-2 align-items-end">
             <div class="col-md-3">
                 <label class="form-label small mb-1">Intervalo (minutos, mínimo 5)</label>
-                <input type="number" name="suplai_sync_intervalo" class="form-control form-control-sm"
-                       value="{{ cfg.suplai_sync_intervalo }}" min="5">
+                <input type="number" name="galileo_sync_intervalo" class="form-control form-control-sm"
+                       value="{{ cfg.galileo_sync_intervalo }}" min="5">
             </div>
             <div class="col-md-3">
                 <label class="form-label small mb-1">Lista de precios (grilla)</label>
                 {% if listas %}
-                <select name="suplai_lista_precio" class="form-select form-select-sm">
+                <select name="galileo_lista_precio" class="form-select form-select-sm">
                     {% for l in listas %}
-                    <option value="{{ l.lista_id }}" {% if l.lista_id == cfg.suplai_lista_precio %}selected{% endif %}>
+                    <option value="{{ l.lista_id }}" {% if l.lista_id == cfg.galileo_lista_precio %}selected{% endif %}>
                         {{ l.nombre }} (id {{ l.lista_id }}){% if not l.activa %} — inactiva{% endif %}
                     </option>
                     {% endfor %}
                 </select>
                 {% else %}
-                <input type="text" name="suplai_lista_precio" class="form-control form-control-sm"
-                       value="{{ cfg.suplai_lista_precio }}" placeholder="id de lista, ej: 1">
+                <input type="text" name="galileo_lista_precio" class="form-control form-control-sm"
+                       value="{{ cfg.galileo_lista_precio }}" placeholder="id de lista, ej: 1">
                 {% endif %}
             </div>
             <div class="col-md-4">
                 <div class="form-check mt-4">
-                    <input class="form-check-input" type="checkbox" name="suplai_sync_precios"
-                           id="syncPrecios" {% if cfg.suplai_sync_precios %}checked{% endif %}>
+                    <input class="form-check-input" type="checkbox" name="galileo_sync_precios"
+                           id="syncPrecios" {% if cfg.galileo_sync_precios %}checked{% endif %}>
                     <label class="form-check-label small" for="syncPrecios">
                         Actualizar también precios (apagado = solo stock)
                     </label>
@@ -58,17 +58,17 @@
 
 <div class="panel-card mb-4">
     <h2 class="h6 fw-bold mb-3"><i class="bi bi-clock-history"></i> Estado</h2>
-    {% if cfg.suplai_ultimo_sync %}
-        <p class="mb-2"><strong>Último sync:</strong> {{ cfg.suplai_ultimo_sync|date:'d/m/Y H:i' }}</p>
+    {% if cfg.galileo_ultimo_sync %}
+        <p class="mb-2"><strong>Último sync:</strong> {{ cfg.galileo_ultimo_sync|date:'d/m/Y H:i' }}</p>
         {% if ultimo %}
         <ul class="list-group list-group-flush mb-0">
             {% if ultimo.error %}
             <li class="list-group-item text-danger"><i class="bi bi-exclamation-triangle"></i> Error: {{ ultimo.error }}</li>
             {% else %}
             <li class="list-group-item d-flex justify-content-between">
-                <span>Lista de precios</span><strong>{{ ultimo.lista_precio|default:cfg.suplai_lista_precio }}</strong></li>
+                <span>Lista de precios</span><strong>{{ ultimo.lista_precio|default:cfg.galileo_lista_precio }}</strong></li>
             <li class="list-group-item d-flex justify-content-between">
-                <span>Productos en Suplai</span><strong>{{ ultimo.filas_suplai }}</strong></li>
+                <span>Productos en Galileo</span><strong>{{ ultimo.filas_galileo }}</strong></li>
             <li class="list-group-item d-flex justify-content-between">
                 <span>Actualizados</span><strong>{{ ultimo.actualizados }}</strong></li>
             <li class="list-group-item d-flex justify-content-between">
@@ -78,7 +78,7 @@
             <li class="list-group-item d-flex justify-content-between">
                 <span>Bajas (stock=0)</span><strong>{{ ultimo.bajas }}</strong></li>
             <li class="list-group-item d-flex justify-content-between">
-                <span>Locales sin match en Suplai</span><strong>{{ ultimo.sin_match }}</strong></li>
+                <span>Locales sin match en Galileo</span><strong>{{ ultimo.sin_match }}</strong></li>
             {% endif %}
         </ul>
         {% endif %}
@@ -95,7 +95,7 @@
             <i class="bi bi-eye"></i> Previsualizar (dry-run)
         </button>
         <button name="accion" value="sync_ahora" class="btn-cta btn-sm"
-                onclick="return confirm('¿Sincronizar ahora desde Suplai?')">
+                onclick="return confirm('¿Sincronizar ahora desde Galileo?')">
             <i class="bi bi-arrow-repeat"></i> Sincronizar ahora
         </button>
     </form>
@@ -106,10 +106,10 @@
 
 <div class="panel-card mb-4">
     <h2 class="h6 fw-bold mb-2"><i class="bi bi-plugin"></i> Webhook (opcional)</h2>
-    <p class="small mb-1">Si el sistema Suplai puede avisar cambios, que haga un POST a:</p>
+    <p class="small mb-1">Si el sistema Galileo puede avisar cambios, que haga un POST a:</p>
     <code class="small d-block mb-2">{{ webhook_url }}</code>
     <small class="text-muted">
-        Con <code>Authorization: Bearer &lt;SUPLAI_WEBHOOK_TOKEN&gt;</code> y body
+        Con <code>Authorization: Bearer &lt;GALILEO_WEBHOOK_TOKEN&gt;</code> y body
         <code>{"action": "sync"}</code> o <code>{"items": [{"sku": "...", "stock": N}]}</code>.
         El token está en el <code>.env</code> del servidor.
     </small>
@@ -124,10 +124,10 @@
     <ul class="list-group list-group-flush mb-3">
         <li class="list-group-item d-flex justify-content-between">
             <span><i class="bi bi-tag"></i> Lista de precios usada</span>
-            <strong>{{ reporte.lista_precio|default:cfg.suplai_lista_precio }}</strong></li>
+            <strong>{{ reporte.lista_precio|default:cfg.galileo_lista_precio }}</strong></li>
         <li class="list-group-item d-flex justify-content-between">
-            <span><i class="bi bi-database"></i> Filas en Suplai</span>
-            <strong>{{ reporte.filas_suplai }}</strong></li>
+            <span><i class="bi bi-database"></i> Filas en Galileo</span>
+            <strong>{{ reporte.filas_galileo }}</strong></li>
         <li class="list-group-item d-flex justify-content-between">
             <span><i class="bi bi-arrow-repeat"></i> Actualizados</span>
             <strong>{{ reporte.actualizados }}</strong></li>
@@ -141,7 +141,7 @@
             <span><i class="bi bi-pause-circle"></i> Bajas (stock=0)</span>
             <strong>{{ reporte.bajas|length }}</strong></li>
         <li class="list-group-item d-flex justify-content-between">
-            <span><i class="bi bi-skip-forward"></i> Sin match en Suplai (sin tocar)</span>
+            <span><i class="bi bi-skip-forward"></i> Sin match en Galileo (sin tocar)</span>
             <strong>{{ reporte.sin_match }}</strong></li>
     </ul>
     {% if reporte.preview %}

@@ -18,7 +18,7 @@ from .models import (Product, Category, Oferta, CarruselImages, Pedido,
 from .context_processors import subs_visibles
 from . import tienda_cart
 from .whatsapp import wa_url, mensaje_pedido
-from .utils import MPCheckOut, CuentaMpTest
+from .utils import MPCheckOut
 from .views import obtener_orden_configurado
 
 

@@ -1373,15 +1373,15 @@ def mercadopago(request):
     return render(request, 'panel/mercadopago.html', context)
 
 
-# ---------- Suplai (solo admin) ----------
+# ---------- Galileo (solo admin) ----------
 
 @panel_access
-def suplai(request):
-    """Configuración y control del sync de stock/precios con Suplai"""
+def galileo(request):
+    """Configuración y control del sync de stock/precios con Galileo"""
     if not _solo_admin(request):
         return redirect('panel')
 
-    from .suplai import sync_suplai
+    from .galileo import sync_galileo
 
     cfg = ConfiguracionTienda.get()
     context = {'rol': request.rol, 'cfg': cfg}
@@ -1389,49 +1389,49 @@ def suplai(request):
     if request.method == 'POST':
         accion = request.POST.get('accion', 'guardar')
         if accion == 'guardar':
-            cfg.suplai_sync_activo = 'suplai_sync_activo' in request.POST
-            cfg.suplai_sync_precios = 'suplai_sync_precios' in request.POST
-            lista = request.POST.get('suplai_lista_precio', '').strip()
+            cfg.galileo_sync_activo = 'galileo_sync_activo' in request.POST
+            cfg.galileo_sync_precios = 'galileo_sync_precios' in request.POST
+            lista = request.POST.get('galileo_lista_precio', '').strip()
             if lista:
-                cfg.suplai_lista_precio = lista
+                cfg.galileo_lista_precio = lista
             try:
-                cfg.suplai_sync_intervalo = max(
-                    5, int(request.POST.get('suplai_sync_intervalo') or 30))
+                cfg.galileo_sync_intervalo = max(
+                    5, int(request.POST.get('galileo_sync_intervalo') or 30))
             except ValueError:
                 pass
             cfg.save()
             messages.success(request, 'Configuración guardada.')
-            return redirect('panel_suplai')
+            return redirect('panel_galileo')
         elif accion == 'preview':
             try:
-                context['reporte'] = sync_suplai(
-                    aplicar=False, sync_precios=cfg.suplai_sync_precios)
+                context['reporte'] = sync_galileo(
+                    aplicar=False, sync_precios=cfg.galileo_sync_precios)
             except Exception as e:
-                messages.error(request, f'No se pudo conectar con Suplai: {e}')
+                messages.error(request, f'No se pudo conectar con Galileo: {e}')
         elif accion == 'sync_ahora':
             try:
-                context['reporte'] = sync_suplai(
+                context['reporte'] = sync_galileo(
                     aplicar=True, usuario=request.user,
-                    sync_precios=cfg.suplai_sync_precios)
+                    sync_precios=cfg.galileo_sync_precios)
                 messages.success(request, 'Sync aplicado.')
             except Exception as e:
                 messages.error(request, f'Error al sincronizar: {e}')
 
     ultimo = None
-    if cfg.suplai_ultimo_reporte:
+    if cfg.galileo_ultimo_reporte:
         try:
-            ultimo = json.loads(cfg.suplai_ultimo_reporte)
+            ultimo = json.loads(cfg.galileo_ultimo_reporte)
         except (json.JSONDecodeError, TypeError):
             pass
 
     context['ultimo'] = ultimo
     context['webhook_url'] = request.build_absolute_uri('/api/suplai/webhook/')
     try:
-        from .suplai import fetch_listas_precios
+        from .galileo import fetch_listas_precios
         context['listas'] = fetch_listas_precios()
     except Exception:
         context['listas'] = []
-    return render(request, 'panel/suplai.html', context)
+    return render(request, 'panel/galileo.html', context)
 
 
 @panel_access

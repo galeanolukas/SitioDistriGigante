@@ -1442,21 +1442,21 @@ class ConfiguracionTienda(models.Model):
     tema = models.CharField(max_length=20, choices=TEMA_CHOICES, default='normal',
                             verbose_name="Tema decorativo del sitio")
 
-    # Sync con el sistema Suplai (stock/precios)
-    suplai_sync_activo = models.BooleanField(
-        default=False, verbose_name="Sync automático con Suplai",
-        help_text="Actualiza stock y precios desde Suplai periódicamente")
-    suplai_sync_intervalo = models.PositiveIntegerField(
+    # Sync con el ERP Galileo (stock/precios)
+    galileo_sync_activo = models.BooleanField(
+        default=False, verbose_name="Sync automático con Galileo",
+        help_text="Actualiza stock y precios desde el ERP Galileo periódicamente")
+    galileo_sync_intervalo = models.PositiveIntegerField(
         default=30, verbose_name="Intervalo de sync (minutos)")
-    suplai_sync_precios = models.BooleanField(
+    galileo_sync_precios = models.BooleanField(
         default=True, verbose_name="Actualizar también precios",
         help_text="Si está apagado solo se actualiza el stock")
-    suplai_lista_precio = models.CharField(
-        max_length=64, default='1', verbose_name="Lista de precios Suplai",
+    galileo_lista_precio = models.CharField(
+        max_length=64, default='1', verbose_name="Lista de precios Galileo",
         help_text="lista_id de SUPLAI_PRECIOS usada como precio de venta")
-    suplai_ultimo_sync = models.DateTimeField(
-        null=True, blank=True, verbose_name="Último sync Suplai")
-    suplai_ultimo_reporte = models.TextField(
+    galileo_ultimo_sync = models.DateTimeField(
+        null=True, blank=True, verbose_name="Último sync Galileo")
+    galileo_ultimo_reporte = models.TextField(
         blank=True, verbose_name="Reporte del último sync")
 
     # Horarios de atención del local

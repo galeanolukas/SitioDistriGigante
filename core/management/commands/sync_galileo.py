@@ -1,14 +1,14 @@
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand, CommandError
 
-from core.suplai import sync_suplai, correr_auto
+from core.galileo import sync_galileo, correr_auto
 
 
 class Command(BaseCommand):
-    help = ("Sincroniza stock y precios desde el sistema Suplai "
+    help = ("Sincroniza stock y precios desde el sistema Galileo "
             "(MySQL remoto). Actualiza productos existentes por numero/sku, "
             "crea los nuevos y pone stock=0 a los inactivos o sin precio. "
-            "Los productos locales que no existen en Suplai no se tocan.")
+            "Los productos locales que no existen en Galileo no se tocan.")
 
     def add_arguments(self, parser):
         parser.add_argument('--apply', action='store_true',
@@ -25,7 +25,7 @@ class Command(BaseCommand):
             try:
                 r = correr_auto()
             except Exception as e:
-                raise CommandError(f'No se pudo sincronizar con Suplai: {e}')
+                raise CommandError(f'No se pudo sincronizar con Galileo: {e}')
             if r is None:
                 self.stdout.write('Sync automático desactivado o no venció '
                                   'el intervalo: nada que hacer.')
@@ -33,20 +33,20 @@ class Command(BaseCommand):
         else:
             usuario = User.objects.filter(is_superuser=True).first()
             try:
-                r = sync_suplai(aplicar=options['apply'], usuario=usuario,
+                r = sync_galileo(aplicar=options['apply'], usuario=usuario,
                                 sync_precios=not options['solo_stock'])
             except Exception as e:
-                raise CommandError(f'No se pudo sincronizar con Suplai: {e}')
+                raise CommandError(f'No se pudo sincronizar con Galileo: {e}')
 
         modo = 'APLICANDO' if r['aplicado'] else 'DRY-RUN'
-        self.stdout.write(f'\n{modo}: {r["filas_suplai"]} productos en Suplai\n')
+        self.stdout.write(f'\n{modo}: {r["filas_galileo"]} productos en Galileo\n')
         self.stdout.write(f'  Actualizados: {r["actualizados"]}')
         self.stdout.write(f'  Sin cambios: {r["sin_cambios"]}')
         self.stdout.write(f'  Nuevos: {r["nuevos"]}')
         self.stdout.write(f'  Bajas (stock=0): {len(r["bajas"])}')
         for p in r['bajas'][:20]:
             self.stdout.write(f'      #{p.numero} {p.nombre}')
-        self.stdout.write(f'  Sin match en Suplai (sin tocar): {r["sin_match"]}')
+        self.stdout.write(f'  Sin match en Galileo (sin tocar): {r["sin_match"]}')
 
         if not r['aplicado']:
             self.stdout.write('\nCambios de stock (primeros 20):')

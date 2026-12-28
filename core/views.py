@@ -1467,25 +1467,26 @@ def mercadopago_webhook(request):
 
 @csrf_exempt
 @require_POST
-def suplai_webhook(request):
+def galileo_webhook(request):
     """
-    Webhook del sistema Suplai (stock).
+    Webhook del ERP Galileo (stock).
 
     Auth: header 'Authorization: Bearer <token>', 'X-Webhook-Token' o campo
     'token' del JSON, validado contra SUPLAI_WEBHOOK_TOKEN del entorno.
 
     Payloads:
-      {"action": "sync"}               -> corre sync completo desde la base remota
+      {"action": "sync"}               -> corre sync completo desde la base del ERP
       {"action": "sync", "dry_run": 1} -> solo reporta lo que cambiaría
       {"items": [{"sku": "10202", "stock": 44, "precio": 9760}, ...]}
                                        -> actualización directa de stock/precio
     """
     from decouple import config
-    from .suplai import sync_suplai, aplicar_items
+    from .galileo import sync_galileo, aplicar_items
 
-    token_esperado = config('SUPLAI_WEBHOOK_TOKEN', default='')
+    token_esperado = config('GALILEO_WEBHOOK_TOKEN',
+                            default=config('SUPLAI_WEBHOOK_TOKEN', default=''))
     if not token_esperado:
-        return JsonResponse({'error': 'Webhook deshabilitado: falta SUPLAI_WEBHOOK_TOKEN'}, status=503)
+        return JsonResponse({'error': 'Webhook deshabilitado: falta GALILEO_WEBHOOK_TOKEN'}, status=503)
 
     try:
         data = json.loads(request.body) if request.body else {}
@@ -1511,8 +1512,8 @@ def suplai_webhook(request):
             })
 
         if data.get('action', 'sync') == 'sync':
-            r = sync_suplai(aplicar=not data.get('dry_run'),
-                            sync_precios=ConfiguracionTienda.get().suplai_sync_precios)
+            r = sync_galileo(aplicar=not data.get('dry_run'),
+                            sync_precios=ConfiguracionTienda.get().galileo_sync_precios)
             return JsonResponse({
                 'status': 'ok',
                 'aplicado': r['aplicado'],
@@ -1525,7 +1526,7 @@ def suplai_webhook(request):
 
         return JsonResponse({'error': f"Acción desconocida: {data.get('action')}"}, status=400)
     except Exception as e:
-        print(f"Error en webhook de Suplai: {str(e)}")
+        print(f"Error en webhook de Galileo: {str(e)}")
         return JsonResponse({'error': str(e)}, status=500)
 
 
