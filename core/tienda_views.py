@@ -315,6 +315,21 @@ def checkout(request):
                     )
                 pedido.actualizar_pedido()
 
+                viejo_id = request.session.pop('reemplaza_pedido', None)
+                if viejo_id:
+                    viejo = Pedido.objects.filter(
+                        id=viejo_id,
+                        estado__in=('pendiente', 'aprobado'),
+                        pagado=False).first()
+                    if viejo and Cliente.normalizar_telefono(
+                            viejo.contacto_telefono) == \
+                            Cliente.normalizar_telefono(pedido.contacto_telefono):
+                        viejo.estado = 'cancelado'
+                        viejo.save(update_fields=['estado'])
+                        messages.success(request,
+                            f"El pedido #{viejo.id} anterior se anuló — "
+                            f"quedó reemplazado por el #{pedido.id}.")
+
             request.session.setdefault('pedidos_tienda', []).append(pedido.id)
             tienda_cart.limpiar(request.session)
             return redirect('pedido_confirmado', pedido_id=pedido.id)
@@ -423,6 +438,74 @@ def mis_pedidos(request):
         'wa_consulta_numero': cfg.whatsapp_numero,
     }
     return render(request, 'tienda/mis_pedidos.html', context)
+
+
+def _tel_coincide_pedido(request, pedido):
+    """El teléfono enviado coincide con el del pedido (identidad cliente)."""
+    tel = Cliente.normalizar_telefono(
+        request.POST.get('telefono') or request.GET.get('telefono', ''))
+    return bool(tel) and tel == Cliente.normalizar_telefono(
+        pedido.contacto_telefono)
+
+
+def _volver_mis_pedidos(tel):
+    from django.urls import reverse
+    return redirect(f"{reverse('mis_pedidos')}?telefono={tel}")
+
+
+@require_POST
+def pedido_anular(request, pedido_id):
+    """El cliente anula su pedido desde mis-pedidos.
+    Solo pendiente/aprobado y sin pagar (los pagos se gestionan a mano)."""
+    pedido = get_object_or_404(Pedido, id=pedido_id)
+    tel = request.POST.get('telefono', '').strip()
+    if not _tel_coincide_pedido(request, pedido):
+        messages.error(request, "No pudimos verificar tu teléfono.")
+        return redirect('mis_pedidos')
+    if pedido.pagado or pedido.estado not in ('pendiente', 'aprobado'):
+        messages.error(request,
+            f"El pedido #{pedido.id} no se puede anular desde acá "
+            f"({'pagado' if pedido.pagado else pedido.get_estado_display()}) — "
+            "consultanos por WhatsApp.")
+        return _volver_mis_pedidos(tel)
+    pedido.estado = 'cancelado'
+    pedido.save(update_fields=['estado'])
+    messages.success(request, f"Pedido #{pedido.id} anulado.")
+    return _volver_mis_pedidos(tel)
+
+
+@require_POST
+def pedido_editar_carrito(request, pedido_id):
+    """Carga los ítems del pedido en el carrito para corregirlo.
+    Al confirmar el nuevo pedido, el anterior se anula solo."""
+    pedido = get_object_or_404(Pedido, id=pedido_id)
+    tel = request.POST.get('telefono', '').strip()
+    if not _tel_coincide_pedido(request, pedido):
+        messages.error(request, "No pudimos verificar tu teléfono.")
+        return redirect('mis_pedidos')
+    if pedido.pagado or pedido.estado not in ('pendiente', 'aprobado'):
+        messages.error(request,
+            f"El pedido #{pedido.id} ya no se puede editar "
+            f"({'pagado' if pedido.pagado else pedido.get_estado_display()}) — "
+            "consultanos por WhatsApp.")
+        return _volver_mis_pedidos(tel)
+    tienda_cart.limpiar(request.session)
+    for det in pedido.detalles_pedido.all():
+        tienda_cart.agregar(request.session, det.producto_id, det.cantidad)
+    request.session['reemplaza_pedido'] = pedido.id
+    c = pedido.cliente
+    request.session['checkout_data'] = {
+        'nombre': (c.nombre if c else pedido.contacto_nombre) or '',
+        'telefono': pedido.contacto_telefono or tel,
+        'dni': c.dni if c else '',
+        'direccion': c.direccion if c else '',
+        'localidad': c.localidad if c else '',
+    }
+    messages.info(request,
+        f"Cargamos el pedido #{pedido.id} en tu carrito — ajustá lo que "
+        "necesites y confirmá de nuevo. Al confirmar, el pedido anterior "
+        "se anula solo.")
+    return redirect('tienda_carrito')
 
 
 def trabaja(request):

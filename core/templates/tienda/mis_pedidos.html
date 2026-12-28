@@ -86,6 +86,23 @@
             </div>
         </div>
 
+        {% if not pedido.pagado and pedido.estado in "pendiente,aprobado" %}
+        <div class="d-flex gap-2 mt-2">
+            <form method="post" action="{% url 'pedido_editar_carrito' pedido.id %}" class="flex-fill m-0">
+                {% csrf_token %}<input type="hidden" name="telefono" value="{{ telefono }}">
+                <button class="btn btn-sm btn-outline-primary w-100" title="Corregir productos del pedido">
+                    <i class="bi bi-pencil-square"></i> Corregir en el carrito
+                </button>
+            </form>
+            <form method="post" action="{% url 'pedido_anular' pedido.id %}" class="flex-fill m-0"
+                  onsubmit="return confirm('⚠ ¿Anular el pedido #{{ pedido.id }}?\n\nSi querías corregirlo, usá el botón «Corregir en el carrito» que lo reemplaza sin perderlo.')">
+                {% csrf_token %}<input type="hidden" name="telefono" value="{{ telefono }}">
+                <button class="btn btn-sm btn-outline-danger w-100" title="Anular este pedido">
+                    <i class="bi bi-x-lg"></i> Anular
+                </button>
+            </form>
+        </div>
+        {% endif %}
         <div class="d-flex gap-2 mt-2">
             {% if pedido.metodo_pago == 'mercadopago' and not pedido.pagado %}
             <a class="btn btn-sm btn-primary flex-fill"
