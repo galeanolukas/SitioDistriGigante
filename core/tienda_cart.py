@@ -76,7 +76,7 @@ def detalle(session):
     items, total, cantidad = [], 0, 0
     for pid, qty in cart.items():
         product = productos.get(int(pid))
-        if not product:
+        if not product or product.stock <= 0:
             continue
         precio, oferta = precio_producto(product)
         subtotal = precio * qty

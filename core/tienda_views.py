@@ -134,6 +134,14 @@ def api_carrito(request):
     cantidad = data.get('cantidad', 1)
 
     product = get_object_or_404(Product, id=product_id, activo=True)
+    if product.stock <= 0:
+        items, total, count = tienda_cart.detalle(request.session)
+        return JsonResponse({
+            'ok': False,
+            'error': 'Este producto está sin stock en este momento.',
+            'count': count,
+            'total': float(total),
+        }, status=400)
     if accion == 'set':
         tienda_cart.establecer(request.session, product_id, cantidad)
     else:

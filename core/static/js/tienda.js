@@ -186,6 +186,8 @@
                         refresh(data);
                         toast('Producto agregado al pedido');
                         if (qvModal) qvModal.hide();
+                    } else if (data.error) {
+                        toast(data.error);
                     }
                 });
             return;
@@ -207,6 +209,8 @@
                     if (data.ok) {
                         refresh(data);
                         toast('Producto agregado al pedido');
+                    } else if (data.error) {
+                        toast(data.error);
                     }
                 });
             return;
@@ -234,6 +238,8 @@
                         toast('Producto agregado al pedido');
                         btn.classList.add('added');
                         setTimeout(function () { btn.classList.remove('added'); }, 1200);
+                    } else if (data.error) {
+                        toast(data.error);
                     }
                 });
             return;
@@ -247,7 +253,10 @@
             var nueva = parseInt(span.textContent, 10) + parseInt(qty.dataset.qty, 10);
             postCart({ action: 'set', product_id: qty.dataset.productId, cantidad: nueva })
                 .then(function (data) {
-                    if (!data.ok) return;
+                    if (!data.ok) {
+                        if (data.error) toast(data.error);
+                        return;
+                    }
                     refresh(data);
                     updateTotals(data);
                     if (data.item_cantidad <= 0) {

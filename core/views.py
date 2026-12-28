@@ -1141,7 +1141,10 @@ def calculate_total_price(cart):
 @login_required
 @require_POST
 def agregar_al_carrito(request, product_id):
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, activo=True)
+    if product.stock <= 0:
+        messages.error(request, "<h5>Este producto está sin stock.</h5>")
+        return redirect('/catalogo')
     cart = Cart.objects.get_or_create(user=request.user)[0]
     cart_item, item_created = CartItem.objects.get_or_create(cart=cart, product=product)
 
@@ -1996,7 +1999,7 @@ def delete_product(request, product_id):
 
 def product_detail(request, product_id):
     precio_x_unidad = 0
-    product = get_object_or_404(Product, id=product_id)
+    product = get_object_or_404(Product, id=product_id, activo=True)
     ofertas = Oferta.objects.all()
 
     try:
