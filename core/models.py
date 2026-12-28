@@ -124,6 +124,10 @@ class Pedido(models.Model):
     total_precio = models.DecimalField(max_digits=10, decimal_places=0, default=0, verbose_name="Total de Precio")
     pagado = models.BooleanField(default=False)
     fecha_pago = models.DateTimeField(null=True, blank=True, verbose_name="Fecha de pago")
+    mp_payment_id = models.CharField(max_length=50, blank=True,
+                                     verbose_name="N° operación MercadoPago")
+    mp_medio = models.CharField(max_length=40, blank=True,
+                                verbose_name="Medio de pago MP")
     fecha_entrega = models.DateTimeField(null=True, blank=True, verbose_name="Fecha de entrega")
     metodo_pago = models.CharField(max_length=20, choices=METODO_PAGO_CHOICES, default='acordado',
                                  verbose_name="Método de pago")

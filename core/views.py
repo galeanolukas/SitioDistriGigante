@@ -1424,12 +1424,19 @@ def mercadopago_webhook(request):
                             # Actualizar estado del pedido según el estado del pago
                             payment_status = payment.get('status')
                             
+                            pedido.mp_payment_id = str(payment_id)
+                            pedido.mp_medio = (payment.get('payment_method_id')
+                                               or payment.get('payment_type_id') or '')
+
                             if payment_status == 'approved':
-                                if not pedido.pagado and pedido.estado != 'cancelado':
+                                recien_pagado = (not pedido.pagado
+                                                 and pedido.estado != 'cancelado')
+                                if recien_pagado:
                                     pedido.pagado = True
                                     pedido.fecha_pago = timezone.now()
-                                    pedido.save()
+                                pedido.save()
 
+                                if recien_pagado:
                                     # Vaciar carrito
                                     try:
                                         cart = Cart.objects.get(user=pedido.user)
@@ -1441,9 +1448,10 @@ def mercadopago_webhook(request):
                                     enviar_email_confirmacion_compra(pedido, "Pago Exitoso")
 
                                     print(f"Pedido #{pedido.id} marcado como pagado vía webhook")
-
-                            elif payment_status == 'rejected':
-                                print(f"Pago rechazado para pedido #{pedido.id} — queda pendiente de pago")
+                            else:
+                                pedido.save(update_fields=['mp_payment_id', 'mp_medio'])
+                                if payment_status == 'rejected':
+                                    print(f"Pago rechazado para pedido #{pedido.id} — queda pendiente de pago")
                                 
                         except (ValueError, Pedido.DoesNotExist) as e:
                             print(f"No se encontró pedido para external_reference {external_reference}: {e}")

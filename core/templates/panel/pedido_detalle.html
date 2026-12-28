@@ -57,6 +57,9 @@
             <p class="small mb-1 text-muted"><i class="bi bi-geo-alt"></i> Retira en: {{ pedido.opcion_envio.retiro_direccion }}</p>
             {% endif %}
             <p class="small mb-1"><strong>Pago:</strong> {{ pedido.get_metodo_pago_display }}</p>
+            {% if pedido.mp_payment_id %}
+            <p class="small mb-1 text-muted"><strong>MP op.:</strong> {{ pedido.mp_payment_id }}{% if pedido.mp_medio %} ({{ pedido.mp_medio }}){% endif %}</p>
+            {% endif %}
             {% if pedido.fecha_pago %}<p class="small mb-1 text-muted"><strong>Cobrado:</strong> {{ pedido.fecha_pago|date:'d/m/Y H:i' }}</p>{% endif %}
             {% if pedido.fecha_entrega %}<p class="small mb-1 text-muted"><strong>Entregado:</strong> {{ pedido.fecha_entrega|date:'d/m/Y H:i' }}</p>{% endif %}
             <p class="small mb-1"><strong>Vendedor:</strong> {{ pedido.vendedor.username|default:'—' }}</p>
