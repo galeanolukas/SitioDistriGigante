@@ -1,7 +1,7 @@
-"""Sincronización de stock y precios con el sistema Galileo (ERP) (MySQL remoto).
+"""Sincronización de stock y precios con Galileo, el ERP (MySQL remoto).
 
 La base remota (`srv561.hstgr.io`) es el sistema que maneja el stock real
-de los productos. `sync_suplai()` trae `SUPLAI_PRODUCTOS` y actualiza los
+de los productos. `sync_galileo()` trae `SUPLAI_PRODUCTOS` (tabla del ERP) y actualiza los
 `Product` locales matcheando `sku` contra `numero`, con la misma semántica
 que `importer.importar_lista_precios` (antes la lista venía por Excel).
 
