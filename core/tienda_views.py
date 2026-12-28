@@ -134,6 +134,12 @@ def api_carrito(request):
     cantidad = data.get('cantidad', 1)
 
     product = get_object_or_404(Product, id=product_id, activo=True)
+    cfg_t = ConfiguracionTienda.get()
+    if cfg_t.pedidos_pausados and accion == 'add':
+        return JsonResponse({
+            'ok': False,
+            'error': f"Pedidos pausados — {cfg_t.pedidos_pausa_texto()}",
+        }, status=400)
     if product.stock <= 0:
         items, total, count = tienda_cart.detalle(request.session)
         return JsonResponse({
@@ -237,6 +243,10 @@ def checkout(request):
         return redirect('tienda_carrito')
 
     cfg = ConfiguracionTienda.get()
+    if cfg.pedidos_pausados:
+        messages.warning(request,
+            f"Pedidos pausados temporalmente — {cfg.pedidos_pausa_texto()}")
+        return redirect('tienda_carrito')
     opciones_envio = OpcionEnvio.objects.filter(activo=True)
     mp_disponible = cfg.mp_habilitado and MercadoPagoCuenta.objects.filter(activa=True).exists()
     datos = request.session.get('checkout_data', {})

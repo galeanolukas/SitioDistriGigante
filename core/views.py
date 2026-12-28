@@ -1142,6 +1142,11 @@ def calculate_total_price(cart):
 @require_POST
 def agregar_al_carrito(request, product_id):
     product = get_object_or_404(Product, id=product_id, activo=True)
+    cfg_t = ConfiguracionTienda.get()
+    if cfg_t.pedidos_pausados:
+        messages.error(request,
+            f"<h5>Pedidos pausados — {cfg_t.pedidos_pausa_texto()}</h5>")
+        return redirect('/catalogo')
     if product.stock <= 0:
         messages.error(request, "<h5>Este producto está sin stock.</h5>")
         return redirect('/catalogo')

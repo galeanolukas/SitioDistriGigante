@@ -77,7 +77,42 @@
             <i class="bi bi-door-closed"></i> Forzar cerrado
         </button>
     </form>
-    <details>
+    <div class="mt-3 pt-3 border-top">
+        <div class="d-flex align-items-center gap-2 mb-2">
+            <strong><i class="bi bi-pause-circle"></i> Pedidos del sitio</strong>
+            {% if cfg.pedidos_pausados %}
+                <span class="badge text-bg-danger">PAUSADOS</span>
+            {% else %}
+                <span class="badge text-bg-success">Tomando pedidos</span>
+            {% endif %}
+        </div>
+        <form method="post" class="d-flex flex-wrap align-items-end gap-2">
+            {% csrf_token %}
+            <input type="hidden" name="accion" value="pedidos_pausa">
+            <div class="form-check form-switch pb-1">
+                <input class="form-check-input" type="checkbox" name="pedidos_pausados" id="ppSwitch"
+                       {% if cfg.pedidos_pausados %}checked{% endif %}>
+                <label class="form-check-label small" for="ppSwitch">Pausar pedidos</label>
+            </div>
+            <div>
+                <label class="form-label small mb-0">Reapertura estimada</label>
+                <input type="date" name="pedidos_reapertura" class="form-control form-control-sm"
+                       value="{{ cfg.pedidos_reapertura|date:'Y-m-d' }}">
+            </div>
+            <div class="flex-grow-1" style="min-width:220px">
+                <label class="form-label small mb-0">Mensaje al cliente (opcional)</label>
+                <input type="text" name="pedidos_pausa_mensaje" class="form-control form-control-sm"
+                       maxlength="200" value="{{ cfg.pedidos_pausa_mensaje }}"
+                       placeholder="Ej: por la alta demanda cerramos hasta que ingrese nuevo stock">
+            </div>
+            <button class="btn btn-sm btn-primary">Guardar</button>
+        </form>
+        {% if cfg.pedidos_pausados %}
+        <p class="small text-muted mt-2 mb-0"><i class="bi bi-eye"></i> El cliente ve:
+            <em>«{{ cfg.pedidos_pausa_texto }}»</em></p>
+        {% endif %}
+    </div>
+    <details class="mt-3">
         <summary class="small text-muted" style="cursor:pointer">Configurar horarios y días de atención</summary>
         <form method="post" class="row g-2 align-items-end mt-2">
             {% csrf_token %}

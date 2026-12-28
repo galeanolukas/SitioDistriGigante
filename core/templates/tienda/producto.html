@@ -62,8 +62,10 @@
                     <span id="detCantidad">1</span>
                     <button type="button" id="detMas">+</button>
                 </div>
-                <button class="btn-cta mt-0" id="detAgregar" data-product-id="{{ product.id }}">
-                    <i class="bi bi-cart-plus"></i> Agregar al pedido
+                <button class="btn-cta mt-0" id="detAgregar" data-product-id="{{ product.id }}"
+                        {% if tienda_cfg.pedidos_pausados %}disabled{% endif %}>
+                    <i class="bi bi-cart-plus"></i>
+                    {% if tienda_cfg.pedidos_pausados %}Pedidos pausados{% else %}Agregar al pedido{% endif %}
                 </button>
             </div>
 

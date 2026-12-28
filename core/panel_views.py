@@ -145,6 +145,23 @@ def home(request):
             cfg.tema = tema
             cfg.save(update_fields=['tema'])
             messages.success(request, f"Tema '{cfg.get_tema_display()}' activado.")
+        elif accion == 'pedidos_pausa':
+            cfg.pedidos_pausados = 'pedidos_pausados' in request.POST
+            fecha = request.POST.get('pedidos_reapertura', '').strip()
+            try:
+                cfg.pedidos_reapertura = (
+                    datetime.strptime(fecha, '%Y-%m-%d').date()
+                    if fecha else None)
+            except ValueError:
+                pass
+            cfg.pedidos_pausa_mensaje = request.POST.get(
+                'pedidos_pausa_mensaje', '').strip()[:200]
+            cfg.save(update_fields=['pedidos_pausados', 'pedidos_reapertura',
+                                    'pedidos_pausa_mensaje'])
+            if cfg.pedidos_pausados:
+                messages.success(request, "Pedidos PAUSADOS — el sitio no toma pedidos nuevos.")
+            else:
+                messages.success(request, "Pedidos reanudados — el sitio vuelve a tomar pedidos.")
         elif accion == 'estado':
             estado = request.POST.get('forzar_estado')
             if estado in ('auto', 'abierto', 'cerrado'):

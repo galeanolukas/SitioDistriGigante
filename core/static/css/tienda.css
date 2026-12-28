@@ -394,6 +394,7 @@ body {
     transition: background .15s;
 }
 .btn-add:hover { background: var(--accent-dark); }
+.btn-add:disabled { background: #999; cursor: not-allowed; }
 .btn-add.added { background: var(--wa); }
 
 /* ---------- Carrito ---------- */

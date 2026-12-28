@@ -1488,6 +1488,15 @@ class ConfiguracionTienda(models.Model):
         verbose_name="Compra mínima",
         help_text="Monto mínimo de productos para poder pedir (0 = sin mínimo)")
 
+    pedidos_pausados = models.BooleanField(
+        default=False, verbose_name="Pedidos pausados",
+        help_text="Corta la toma de pedidos en la tienda (demanda/stock)")
+    pedidos_reapertura = models.DateField(
+        null=True, blank=True, verbose_name="Reapertura estimada")
+    pedidos_pausa_mensaje = models.CharField(
+        max_length=200, blank=True, verbose_name="Mensaje de pausa",
+        help_text="Motivo que ve el cliente; vacío usa uno genérico")
+
     importar_excluir = models.CharField(
         max_length=300, blank=True, default='pack surtido, surtido manaos',
         verbose_name="Artículos a excluir al importar listas",
@@ -1535,6 +1544,16 @@ class ConfiguracionTienda(models.Model):
             return None
         ahora = ahora or timezone.localtime()
         return Feriado.motivo_de(ahora.date())
+
+    def pedidos_pausa_texto(self):
+        """Mensaje que ve el cliente cuando los pedidos están pausados."""
+        txt = (self.pedidos_pausa_mensaje or '').strip() or (
+            "Estamos con una alta demanda y esperando el ingreso de "
+            "nuevo stock.")
+        if self.pedidos_reapertura:
+            txt += (f" Retomamos aprox. el "
+                    f"{self.pedidos_reapertura.strftime('%d/%m/%Y')}.")
+        return txt
 
     def proxima_apertura(self, ahora=None):
         """Próximo datetime de apertura según horario (None si está abierto)."""

@@ -102,6 +102,15 @@
     {% endif %}
 
     <main class="container-fluid catalog-wrap py-3 pb-5">
+        {% if tienda_cfg.pedidos_pausados %}
+        <div class="alert alert-warning d-flex align-items-start gap-2 mb-3" role="alert">
+            <i class="bi bi-pause-circle fs-5"></i>
+            <div>
+                <strong>Pedidos pausados temporalmente.</strong>
+                {{ tienda_cfg.pedidos_pausa_texto }}
+            </div>
+        </div>
+        {% endif %}
         {% if messages %}
             {% for message in messages %}
             <div class="alert alert-{{ message.tags|default:'info' }} alert-dismissible fade show">
@@ -211,8 +220,10 @@
                                 <span id="qvCantidad">1</span>
                                 <button type="button" id="qvMas">+</button>
                             </div>
-                            <button class="btn-cta mt-0" id="qvAgregar">
-                                <i class="bi bi-plus-lg"></i> Agregar
+                            <button class="btn-cta mt-0" id="qvAgregar"
+                                    {% if tienda_cfg.pedidos_pausados %}disabled{% endif %}>
+                                <i class="bi bi-plus-lg"></i>
+                                {% if tienda_cfg.pedidos_pausados %}Pausado{% else %}Agregar{% endif %}
                             </button>
                         </div>
                         <a id="qvDetalle" href="#" class="btn-secundario mt-2">

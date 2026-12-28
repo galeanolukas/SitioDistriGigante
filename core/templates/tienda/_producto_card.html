@@ -31,7 +31,8 @@
             {% endif %}
         </div>
     </div>
-    <button class="btn-add" data-add-cart data-product-id="{{ product.id }}">
-        <i class="bi bi-plus-lg"></i> Agregar
+    <button class="btn-add" data-add-cart data-product-id="{{ product.id }}"
+            {% if tienda_cfg.pedidos_pausados %}disabled{% endif %}>
+        <i class="bi bi-plus-lg"></i> {% if tienda_cfg.pedidos_pausados %}Pausado{% else %}Agregar{% endif %}
     </button>
 </div>
